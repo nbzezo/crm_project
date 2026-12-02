@@ -360,39 +360,42 @@ export default function ContractsPage() {
           </ul>
         </>
       ) : (
-        <div className="tr-scroll overflow-x-auto rounded-lg border border-tr-border bg-tr-panel shadow-sm">
-          <table className="w-full min-w-[880px] text-sm">
+        <div className="tr-scroll overflow-x-auto rounded-panel border border-tr-border bg-tr-panel shadow-sm">
+          <table className="w-full min-w-[760px] text-sm">
             <TableHead>
               <tr>
-                <th scope="col" className="px-4 py-2">
+                <th scope="col" className="px-3 py-2">
                   Hợp đồng
                 </th>
-                <th scope="col" className="px-4 py-2">
+                <th scope="col" className="px-3 py-2">
                   Khách hàng
                 </th>
-                <th scope="col" className="px-4 py-2 text-right">
+                <th scope="col" className="px-3 py-2 text-right">
                   Giá trị
                 </th>
-                <th scope="col" className="px-4 py-2">
+                <th scope="col" className="px-3 py-2">
                   Hiệu lực
                 </th>
-                <th scope="col" className="px-4 py-2">
+                <th scope="col" className="px-3 py-2">
                   Còn lại
                 </th>
-                <th scope="col" className="px-4 py-2">
+                <th scope="col" className="px-3 py-2">
                   Trạng thái
                 </th>
-                <th scope="col" className="px-4 py-2"></th>
+                <th scope="col" className="px-3 py-2"></th>
               </tr>
             </TableHead>
             <tbody className="divide-y divide-tr-border">
               {filteredContracts.map((c) => (
                 <tr key={c.id} className="transition hover:bg-tr-hover">
-                  <td className="px-4 py-2">
+                  {/* Gioi han cot ten + cho khach hang/hieu luc xuong dong: bang phai vua
+                      1280px khi sidebar mo (1.46.1 — truoc do tran va cat cot thao tac). */}
+                  <td className="max-w-[13rem] px-3 py-2">
                     <button
                       type="button"
                       onClick={() => setForm({ open: true, contract: c })}
-                      className="group flex items-center gap-2 text-left"
+                      title={c.name}
+                      className="group flex max-w-full min-w-0 items-center gap-2 text-left"
                     >
                       <FileSignature
                         size={14}
@@ -407,7 +410,7 @@ export default function ContractsPage() {
                       <div className="mt-0.5 pl-[22px] text-xs text-tr-muted">Số {c.number}</div>
                     )}
                   </td>
-                  <td className="px-4 py-2 whitespace-nowrap">
+                  <td className="px-3 py-2">
                     <Link
                       to={`/customers/${c.customer_id}`}
                       className="text-tr-primary hover:underline"
@@ -415,13 +418,14 @@ export default function ContractsPage() {
                       {c.customer_name}
                     </Link>
                   </td>
-                  <td className="px-4 py-2 text-right font-medium tabular-nums whitespace-nowrap">
+                  <td className="px-3 py-2 text-right font-medium tabular-nums whitespace-nowrap">
                     {formatVND(c.value_vnd)}
                   </td>
-                  <td className="px-4 py-2 text-xs whitespace-nowrap text-tr-muted">
-                    {formatDate(c.start_date) || '—'} → {formatDate(c.end_date) || '—'}
+                  <td className="px-3 py-2 text-xs text-tr-muted">
+                    <span className="whitespace-nowrap">{formatDate(c.start_date) || '—'} →</span>{' '}
+                    <span className="whitespace-nowrap">{formatDate(c.end_date) || '—'}</span>
                   </td>
-                  <td className="px-4 py-2 text-xs whitespace-nowrap">
+                  <td className="px-3 py-2 text-xs whitespace-nowrap">
                     {c.days_left === null || c.days_left === undefined ? (
                       <span className="text-tr-muted">—</span>
                     ) : (
@@ -432,20 +436,19 @@ export default function ContractsPage() {
                       </span>
                     )}
                   </td>
-                  <td className="px-4 py-2">
+                  <td className="px-3 py-2">
                     <ColorBadge color={CONTRACT_STATUS_COLORS[c.status]}>
                       {`● ${t.contractStatus[c.status]}`}
                     </ColorBadge>
                   </td>
-                  <td className="px-4 py-2">
+                  <td className="px-3 py-2">
                     <div className="flex items-center justify-end gap-1">
-                      <Button
-                        size="sm"
-                        variant="ghost"
+                      <IconButton
                         onClick={() => setForm({ open: true, contract: c })}
+                        label={`Xem hợp đồng: ${c.name}`}
                       >
-                        <Eye size={13} /> Xem
-                      </Button>
+                        <Eye size={16} aria-hidden="true" />
+                      </IconButton>
                       <IconButton
                         onClick={(e) => setMenuFor({ id: c.id, anchor: e.currentTarget })}
                         label={`Thao tác khác: ${c.name}`}
