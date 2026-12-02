@@ -18,7 +18,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { Button, IconButton, Input, Select, focusRing } from '../common/ui';
+import { Button, focusRing, IconButton, Input, Select, SkeletonList } from '../common/ui';
 import { Modal } from '../common/Modal';
 import { ConfirmDialog } from '../common/ConfirmDialog';
 import { Popover, PopoverItem, usePopover } from '../common/Popover';
@@ -153,7 +153,7 @@ export function PostCard({
         <div className="mb-2 flex flex-wrap items-center gap-2 text-xs font-semibold">
           {post.is_pinned && (
             <span className="inline-flex items-center gap-1 rounded-compact bg-tr-warning/25 px-2 py-0.5 text-tr-text">
-              <Pin size={12} aria-hidden="true" /> Đã ghim
+              <Pin size={14} aria-hidden="true" /> Đã ghim
             </span>
           )}
           {KIND_BADGE[post.kind] && (
@@ -218,7 +218,7 @@ export function PostCard({
           aria-haspopup="menu"
           aria-expanded={menu.open}
         >
-          <MoreHorizontal size={18} aria-hidden="true" />
+          <MoreHorizontal size={16} aria-hidden="true" />
         </IconButton>
         <Popover
           open={menu.open}
@@ -483,7 +483,7 @@ export function PostCard({
                 className="flex items-center gap-3 rounded-control border border-dashed border-tr-border px-3 py-2"
               >
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[11px] font-semibold text-tr-subtle">
+                  <span className="block text-xs font-semibold text-tr-subtle">
                     {LINK_TYPE_LABEL[link.type]}
                   </span>
                   <span
@@ -524,7 +524,7 @@ export function PostCard({
           onClick={() => openCard(post.task_card_id!)}
           className={`mt-3 inline-flex items-center gap-1.5 rounded-control bg-tr-success/15 px-2.5 py-1 text-xs font-semibold text-tr-text hover:bg-tr-success/25 ${focusRing}`}
         >
-          <Check size={13} aria-hidden="true" /> Đã tạo công việc · Mở
+          <Check size={14} aria-hidden="true" /> Đã tạo công việc · Mở
         </button>
       )}
 
@@ -860,7 +860,7 @@ function Comments({ post, showAll }: { post: FeedPost; showAll: boolean }) {
               {comment.author_name ?? 'Người dùng đã rời'}
               {comment.is_answer && (
                 <span className="ml-2 inline-flex items-center gap-0.5 text-tr-success">
-                  <Check size={12} aria-hidden="true" /> Câu trả lời được chọn
+                  <Check size={14} aria-hidden="true" /> Câu trả lời được chọn
                 </span>
               )}
             </div>
@@ -1081,7 +1081,7 @@ function AcksDialog({ postId, onClose }: { postId: number; onClose: () => void }
   return (
     <Modal open onClose={onClose} title="Xác nhận đã đọc" width="max-w-lg">
       {acks.isLoading ? (
-        <p className="text-sm text-tr-muted">Đang tải…</p>
+        <SkeletonList />
       ) : (
         <div className="space-y-4">
           <section>

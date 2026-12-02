@@ -211,7 +211,7 @@ export function DocumentMetadataDrawer({
             onClick={() => assist.mutate()}
             title="AI đọc nội dung tệp và điền các trường còn trống"
           >
-            <Sparkles size={15} aria-hidden="true" />
+            <Sparkles size={16} aria-hidden="true" />
             {assist.isPending ? 'Đang đọc…' : 'Đọc bằng AI'}
           </Button>
           <span className="flex-1" />
@@ -221,7 +221,7 @@ export function DocumentMetadataDrawer({
             disabled={!form?.name.trim() || save.isPending}
             onClick={() => save.mutate()}
           >
-            <Save size={15} aria-hidden="true" /> {save.isPending ? 'Đang lưu…' : 'Lưu thay đổi'}
+            <Save size={16} aria-hidden="true" /> {save.isPending ? 'Đang lưu…' : 'Lưu thay đổi'}
           </Button>
         </>
       }
@@ -236,7 +236,7 @@ export function DocumentMetadataDrawer({
           {aiResult && (
             <div className="rounded-control border border-tr-border bg-tr-hover px-3 py-2 text-xs text-tr-subtle">
               <span className="inline-flex items-center gap-1 font-semibold text-tr-text">
-                <Sparkles size={12} aria-hidden="true" />
+                <Sparkles size={14} aria-hidden="true" />
                 {aiResult.filled.length > 0
                   ? `AI đã điền: ${aiResult.filled.join(', ')}`
                   : 'Các trường đã có nội dung nên AI không ghi đè'}

@@ -333,7 +333,7 @@ export function DealRevenuePlanPanel({ deal }: { deal: Deal }) {
                               onClick={() => setFillFor(fillFor === line.key ? null : line.key)}
                               className={`rounded-control p-1.5 text-tr-muted hover:bg-tr-hover hover:text-tr-primary ${focusRing}`}
                             >
-                              <Wand2 size={15} aria-hidden="true" />
+                              <Wand2 size={16} aria-hidden="true" />
                             </button>
                           )}
                         </div>
@@ -390,7 +390,7 @@ export function DealRevenuePlanPanel({ deal }: { deal: Deal }) {
                           }}
                           className={`rounded-control p-1.5 text-tr-muted hover:bg-tr-hover hover:text-tr-danger ${focusRing}`}
                         >
-                          <Trash2 size={15} aria-hidden="true" />
+                          <Trash2 size={16} aria-hidden="true" />
                         </button>
                       )}
                     </td>
@@ -453,7 +453,7 @@ export function DealRevenuePlanPanel({ deal }: { deal: Deal }) {
                 ]);
               }}
             >
-              <Plus size={15} aria-hidden="true" /> Thêm dịch vụ
+              <Plus size={16} aria-hidden="true" /> Thêm dịch vụ
             </Button>
             <span className="flex-1" />
             {dirty && (

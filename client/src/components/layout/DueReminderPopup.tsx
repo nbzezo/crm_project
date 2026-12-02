@@ -297,7 +297,7 @@ export function DueReminderPopup() {
           title={single ? 'Đóng, nhắc lại sau 10 phút' : 'Đóng, nhắc lại tất cả sau 10 phút'}
           className={`absolute top-3 right-3 flex h-11 w-11 items-center justify-center rounded-control text-tr-muted transition hover:bg-tr-hover hover:text-tr-text fine:h-8 fine:w-8 ${focusRing}`}
         >
-          <X size={18} aria-hidden="true" />
+          <X size={16} aria-hidden="true" />
         </button>
 
         <div className="flex items-start gap-3 pr-8">
@@ -376,7 +376,7 @@ function SingleReminder({ reminder, onAction, onOpen }: ItemProps) {
         {showCardTitle && <p>Việc: {reminder.card_title}</p>}
         {context && (
           <p className="flex items-center gap-1.5">
-            <Building2 size={13} aria-hidden="true" /> {context}
+            <Building2 size={14} aria-hidden="true" /> {context}
           </p>
         )}
         {reminder.note && <p className="whitespace-pre-line">{reminder.note}</p>}
@@ -465,11 +465,11 @@ function ReminderRow({ reminder, onAction, onOpen }: ItemProps) {
           aria-expanded={snoozePop.open}
           onClick={snoozePop.toggle}
         >
-          Hoãn <ChevronDown size={12} aria-hidden="true" />
+          Hoãn <ChevronDown size={14} aria-hidden="true" />
         </Button>
         {openLabel && (
           <Button size="sm" variant="ghost" aria-label={`${openLabel}: ${name}`} onClick={onOpen}>
-            <ExternalLink size={13} aria-hidden="true" />
+            <ExternalLink size={14} aria-hidden="true" />
           </Button>
         )}
       </div>

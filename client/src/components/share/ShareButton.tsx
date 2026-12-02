@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, Copy, Eye, Link2, Lock, Mail, Send, Share2, ShieldCheck } from 'lucide-react';
 import { api, qs } from '../../api/client';
 import { Modal } from '../common/Modal';
-import { Button, Field, FormError, IconButton, Input, Select } from '../common/ui';
+import { Button, Field, FormError, IconButton, Input, Select, SkeletonList } from '../common/ui';
 import { usePermissionCheck } from '../../lib/permissions';
 import { formatDateTime } from '../../lib/format';
 import {
@@ -58,7 +58,7 @@ export function ShareButton({
   entityId,
   label,
   variant = 'icon',
-  size = 15,
+  size = 16,
 }: {
   entityType: ShareEntityType;
   entityId: number;
@@ -192,7 +192,7 @@ export function ShareDialog({
             Đã tạo liên kết
             {created.has_password && (
               <span className="ml-2 inline-flex items-center gap-1 text-xs font-normal text-tr-muted">
-                <Lock size={12} aria-hidden="true" /> có mật khẩu
+                <Lock size={14} aria-hidden="true" /> có mật khẩu
               </span>
             )}
           </p>
@@ -205,9 +205,9 @@ export function ShareDialog({
             />
             <Button variant="primary" onClick={() => void copy(created.url)}>
               {copied ? (
-                <Check size={15} aria-hidden="true" />
+                <Check size={16} aria-hidden="true" />
               ) : (
-                <Copy size={15} aria-hidden="true" />
+                <Copy size={16} aria-hidden="true" />
               )}
               {copied ? 'Đã chép' : 'Sao chép'}
             </Button>
@@ -236,7 +236,7 @@ export function ShareDialog({
 
       <section aria-label="Tạo liên kết mới" className="mb-5">
         <h3 className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-tr-text">
-          <Link2 size={15} aria-hidden="true" /> Tạo liên kết mới
+          <Link2 size={16} aria-hidden="true" /> Tạo liên kết mới
         </h3>
         <FormError error={create.error} />
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -315,7 +315,7 @@ export function ShareDialog({
             disabled={create.isPending || (password.length > 0 && password.length < 4)}
             onClick={() => create.mutate()}
           >
-            <ShieldCheck size={15} aria-hidden="true" />
+            <ShieldCheck size={16} aria-hidden="true" />
             {create.isPending ? 'Đang tạo…' : 'Tạo liên kết'}
           </Button>
         </div>
@@ -324,7 +324,7 @@ export function ShareDialog({
       <section aria-label="Liên kết đã tạo">
         <h3 className="mb-2 text-sm font-semibold text-tr-text">Liên kết đã tạo</h3>
         {links.isLoading ? (
-          <p className="text-sm text-tr-muted">Đang tải…</p>
+          <SkeletonList lines={2} />
         ) : (links.data ?? []).length === 0 ? (
           <p className="text-sm text-tr-muted">Chưa có liên kết nào.</p>
         ) : (
@@ -404,7 +404,7 @@ export function ShareLinkItem({
             className="inline-flex items-center gap-1 text-xs text-tr-muted"
             title="Có mật khẩu"
           >
-            <Lock size={12} aria-hidden="true" /> mật khẩu
+            <Lock size={14} aria-hidden="true" /> mật khẩu
           </span>
         )}
         {!link.allow_download && <span className="text-xs text-tr-muted">chỉ xem</span>}
@@ -432,9 +432,9 @@ export function ShareLinkItem({
             aria-label={`Sao chép liên kết …${link.token_hint}`}
           >
             {copied ? (
-              <Check size={13} aria-hidden="true" />
+              <Check size={14} aria-hidden="true" />
             ) : (
-              <Copy size={13} aria-hidden="true" />
+              <Copy size={14} aria-hidden="true" />
             )}
             {copied ? 'Đã chép liên kết' : 'Sao chép liên kết'}
           </Button>
@@ -451,7 +451,7 @@ export function ShareLinkItem({
           onClick={() => setShowViews((v) => !v)}
           aria-expanded={showViews}
         >
-          <Eye size={13} aria-hidden="true" /> {showViews ? 'Ẩn lượt mở' : 'Xem lượt mở'}
+          <Eye size={14} aria-hidden="true" /> {showViews ? 'Ẩn lượt mở' : 'Xem lượt mở'}
         </Button>
         {link.status !== 'revoked' && (
           <Button
@@ -478,7 +478,7 @@ export function ShareLinkItem({
       {showViews && (
         <div className="mt-2 text-xs text-tr-subtle">
           {views.isLoading ? (
-            'Đang tải…'
+            <SkeletonList lines={2} />
           ) : (views.data ?? []).length === 0 ? (
             'Chưa ai mở liên kết này.'
           ) : (

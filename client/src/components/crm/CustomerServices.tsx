@@ -64,7 +64,7 @@ export function CustomerServices({ customerId }: { customerId: number }) {
           className="ml-auto"
           onClick={() => setForm({ open: true, line: null })}
         >
-          <Plus size={15} /> Thêm dịch vụ sử dụng
+          <Plus size={16} /> Thêm dịch vụ sử dụng
         </Button>
       </div>
 
@@ -133,7 +133,7 @@ export function CustomerServices({ customerId }: { customerId: number }) {
             ))}
           </div>
 
-          <div className="hidden overflow-x-auto rounded-lg border border-tr-border bg-tr-panel md:block">
+          <div className="hidden overflow-x-auto rounded-panel border border-tr-border bg-tr-panel md:block">
             <table className="w-full text-sm">
               <TableHead>
                 <tr>

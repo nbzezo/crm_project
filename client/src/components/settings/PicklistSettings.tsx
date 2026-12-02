@@ -216,7 +216,7 @@ function PicklistEditor({ list, title, hint }: { list: PicklistKey; title: strin
                   onChange={(event) =>
                     patch.mutate({ id: item.id, is_active: event.target.checked })
                   }
-                  className="h-4 w-4 rounded border-tr-border"
+                  className="h-4 w-4 rounded-compact border-tr-border"
                 />
                 Đang dùng
               </label>
@@ -258,7 +258,7 @@ function PicklistEditor({ list, title, hint }: { list: PicklistKey; title: strin
             />
           </Field>
           <Button type="submit" disabled={!newLabel.trim() || create.isPending}>
-            <Plus size={15} aria-hidden="true" /> Thêm
+            <Plus size={16} aria-hidden="true" /> Thêm
           </Button>
         </form>
       )}

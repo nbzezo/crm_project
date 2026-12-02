@@ -55,7 +55,7 @@ export function AttendeesField({
         onClick={pop.toggle}
         className={`inline-flex items-center gap-1 rounded-full border border-dashed border-tr-border px-2 py-0.5 text-xs text-tr-subtle transition hover:bg-tr-hover ${focusRing}`}
       >
-        <UserPlus size={12} /> {selected.length === 0 ? 'Người tham dự' : '+'}
+        <UserPlus size={14} /> {selected.length === 0 ? 'Người tham dự' : '+'}
       </button>
 
       <Popover open={pop.open} anchor={pop.anchor} onClose={pop.close} title="Người tham dự">

@@ -31,6 +31,7 @@ import { invalidateCalendar, invalidateCardViews } from '../../lib/queryKeys';
 import { useUiStore } from '../../stores/uiStore';
 import type { CardStatus, NotificationFeed, NotificationItem } from '../../types';
 import { Popover, usePopover } from '../common/Popover';
+import { Tabs } from '../common/Tabs';
 import { topbarIconActive, topbarIconBase, topbarIconIdle } from './topbarStyles';
 
 type Tab = 'unread' | 'read';
@@ -350,14 +351,14 @@ export function ReminderBell() {
         aria-haspopup="dialog"
       >
         {unreadCount > 0 ? (
-          <BellRing size={18} aria-hidden="true" />
+          <BellRing size={20} aria-hidden="true" />
         ) : (
-          <Bell size={18} aria-hidden="true" />
+          <Bell size={20} aria-hidden="true" />
         )}
         {unreadCount > 0 && (
           <span
             aria-hidden="true"
-            className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-tr-danger px-1 text-[10px] leading-none font-bold text-tr-on-danger ring-2 ring-tr-surface"
+            className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center tr-count-badge rounded-full bg-tr-danger px-1 text-tr-on-danger ring-2 ring-tr-surface"
           >
             {unreadCount > 99 ? '99+' : unreadCount}
           </span>
@@ -444,128 +445,124 @@ export function ReminderBell() {
             )}
           </div>
 
-          <div className="flex items-center justify-between border-b border-tr-border px-3">
-            <div className="flex" role="tablist" aria-label="Trạng thái thông báo">
-              {(['unread', 'read'] as Tab[]).map((value) => (
+          {/* Tabs dung chung (1.47.0); panel la vung loc + danh sach, giu bo cuc cot. */}
+          <Tabs
+            value={tab}
+            onChange={setTab}
+            items={[
+              { value: 'unread', label: `Chưa đọc (${unreadCount})` },
+              { value: 'read', label: 'Đã đọc' },
+            ]}
+            ariaLabel="Trạng thái thông báo"
+            idPrefix="notification-tabs"
+            className="px-3"
+            panelClassName="flex min-h-0 flex-1 flex-col"
+            actions={
+              <>
+                {tab === 'unread' && unreadCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      readAll.mutate(
+                        visibleByPreference.filter((item) => !item.is_read).map((item) => item.key)
+                      )
+                    }
+                    disabled={readAll.isPending}
+                    className="mr-3 flex min-h-9 items-center gap-1 rounded-control px-2 text-xs font-medium text-tr-primary transition hover:bg-tr-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tr-primary disabled:opacity-50"
+                  >
+                    <CheckCheck size={14} aria-hidden="true" />
+                    Đọc tất cả
+                  </button>
+                )}
+              </>
+            }
+          >
+            <div className="tr-scroll flex shrink-0 gap-1 overflow-x-auto border-b border-tr-border px-3 py-2">
+              {FILTERS.map((option) => (
                 <button
-                  key={value}
+                  key={option.value}
                   type="button"
-                  role="tab"
-                  aria-selected={tab === value}
-                  onClick={() => setTab(value)}
-                  className={`relative min-h-11 px-3 text-xs font-medium transition focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-tr-primary ${
-                    tab === value ? 'text-tr-primary' : 'text-tr-muted hover:text-tr-text'
+                  onClick={() => setFilter(option.value)}
+                  className={`min-h-8 shrink-0 rounded-full border px-3 text-xs font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tr-primary ${
+                    filter === option.value
+                      ? 'border-tr-primary bg-tr-primary text-tr-on-primary'
+                      : 'border-tr-border bg-tr-panel text-tr-muted hover:bg-tr-hover hover:text-tr-text'
                   }`}
                 >
-                  {value === 'unread' ? `Chưa đọc (${unreadCount})` : 'Đã đọc'}
-                  {tab === value && (
-                    <span className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-tr-primary" />
-                  )}
+                  {option.label}
                 </button>
               ))}
             </div>
-            {tab === 'unread' && unreadCount > 0 && (
-              <button
-                type="button"
-                onClick={() =>
-                  readAll.mutate(
-                    visibleByPreference.filter((item) => !item.is_read).map((item) => item.key)
-                  )
-                }
-                disabled={readAll.isPending}
-                className="flex min-h-9 items-center gap-1 rounded-control px-2 text-xs font-medium text-tr-primary transition hover:bg-tr-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tr-primary disabled:opacity-50"
-              >
-                <CheckCheck size={14} aria-hidden="true" />
-                Đọc tất cả
-              </button>
-            )}
-          </div>
 
-          <div className="tr-scroll flex shrink-0 gap-1 overflow-x-auto border-b border-tr-border px-3 py-2">
-            {FILTERS.map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                onClick={() => setFilter(option.value)}
-                className={`min-h-8 shrink-0 rounded-full border px-3 text-xs font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tr-primary ${
-                  filter === option.value
-                    ? 'border-tr-primary bg-tr-primary text-tr-on-primary'
-                    : 'border-tr-border bg-tr-panel text-tr-muted hover:bg-tr-hover hover:text-tr-text'
-                }`}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
-
-          <div className="tr-scroll min-h-0 flex-1 overflow-y-auto">
-            {isPending && <NotificationSkeleton />}
-            {error && !isPending && (
-              <div className="flex min-h-56 flex-col items-center justify-center px-6 text-center">
-                <ShieldAlert size={30} className="mb-2 text-tr-danger" aria-hidden="true" />
-                <p className="text-sm font-medium text-tr-text">Chưa tải được thông báo</p>
-                <button
-                  type="button"
-                  onClick={() => queryClient.invalidateQueries({ queryKey: ['notifications'] })}
-                  className="mt-2 rounded-control px-3 py-2 text-xs font-medium text-tr-primary hover:bg-tr-hover"
-                >
-                  Thử lại
-                </button>
-              </div>
-            )}
-            {!isPending && !error && groups.length === 0 && (
-              <div className="flex min-h-56 flex-col items-center justify-center px-6 text-center">
-                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-tr-success/10 text-tr-success">
-                  <CheckCheck size={24} aria-hidden="true" />
+            <div className="tr-scroll min-h-0 flex-1 overflow-y-auto">
+              {isPending && <NotificationSkeleton />}
+              {error && !isPending && (
+                <div className="flex min-h-56 flex-col items-center justify-center px-6 text-center">
+                  <ShieldAlert size={30} className="mb-2 text-tr-danger" aria-hidden="true" />
+                  <p className="text-sm font-medium text-tr-text">Chưa tải được thông báo</p>
+                  <button
+                    type="button"
+                    onClick={() => queryClient.invalidateQueries({ queryKey: ['notifications'] })}
+                    className="mt-2 rounded-control px-3 py-2 text-xs font-medium text-tr-primary hover:bg-tr-hover"
+                  >
+                    Thử lại
+                  </button>
                 </div>
-                <p className="text-sm font-semibold text-tr-text">
-                  {tab === 'unread' ? 'Không có việc cần xử lý' : 'Chưa có thông báo đã đọc'}
-                </p>
-                <p className="mt-1 max-w-64 text-xs text-tr-muted">
-                  {filter === 'all'
-                    ? 'Thông báo mới từ lịch, công việc và CRM sẽ xuất hiện tại đây.'
-                    : 'Hãy thử chọn một nhóm thông báo khác.'}
-                </p>
-              </div>
-            )}
-            {!isPending &&
-              !error &&
-              groups.map((group) => (
-                <section key={group.key} aria-labelledby={`notification-group-${group.key}`}>
-                  <div className="sticky top-0 z-10 flex items-center justify-between border-y border-tr-border bg-tr-surface/95 px-3 py-1.5 backdrop-blur first:border-t-0">
-                    <h3
-                      id={`notification-group-${group.key}`}
-                      className="text-xs font-semibold text-tr-subtle"
-                    >
-                      {group.label}
-                    </h3>
-                    <span className="text-xs text-tr-muted">{group.items.length}</span>
+              )}
+              {!isPending && !error && groups.length === 0 && (
+                <div className="flex min-h-56 flex-col items-center justify-center px-6 text-center">
+                  <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-tr-success/10 text-tr-success">
+                    <CheckCheck size={24} aria-hidden="true" />
                   </div>
-                  {group.items.map((item) => (
-                    <NotificationRow
-                      key={item.key}
-                      item={item}
-                      snoozeOpen={snoozeKey === item.key}
-                      busy={stateMutation.isPending || completeMutation.isPending}
-                      onOpen={() => openItem(item)}
-                      onToggleRead={() => stateMutation.mutate({ item, is_read: !item.is_read })}
-                      onToggleSnooze={() =>
-                        setSnoozeKey((current) => (current === item.key ? null : item.key))
-                      }
-                      onSnooze={(option) => {
-                        stateMutation.mutate({
-                          item,
-                          is_read: false,
-                          snoozed_until: snoozeValue(option),
-                        });
-                        setSnoozeKey(null);
-                      }}
-                      onComplete={() => completeMutation.mutate(item)}
-                    />
-                  ))}
-                </section>
-              ))}
-          </div>
+                  <p className="text-sm font-semibold text-tr-text">
+                    {tab === 'unread' ? 'Không có việc cần xử lý' : 'Chưa có thông báo đã đọc'}
+                  </p>
+                  <p className="mt-1 max-w-64 text-xs text-tr-muted">
+                    {filter === 'all'
+                      ? 'Thông báo mới từ lịch, công việc và CRM sẽ xuất hiện tại đây.'
+                      : 'Hãy thử chọn một nhóm thông báo khác.'}
+                  </p>
+                </div>
+              )}
+              {!isPending &&
+                !error &&
+                groups.map((group) => (
+                  <section key={group.key} aria-labelledby={`notification-group-${group.key}`}>
+                    <div className="sticky top-0 z-10 flex items-center justify-between border-y border-tr-border bg-tr-surface/95 px-3 py-1.5 backdrop-blur first:border-t-0">
+                      <h3
+                        id={`notification-group-${group.key}`}
+                        className="text-xs font-semibold text-tr-subtle"
+                      >
+                        {group.label}
+                      </h3>
+                      <span className="text-xs text-tr-muted">{group.items.length}</span>
+                    </div>
+                    {group.items.map((item) => (
+                      <NotificationRow
+                        key={item.key}
+                        item={item}
+                        snoozeOpen={snoozeKey === item.key}
+                        busy={stateMutation.isPending || completeMutation.isPending}
+                        onOpen={() => openItem(item)}
+                        onToggleRead={() => stateMutation.mutate({ item, is_read: !item.is_read })}
+                        onToggleSnooze={() =>
+                          setSnoozeKey((current) => (current === item.key ? null : item.key))
+                        }
+                        onSnooze={(option) => {
+                          stateMutation.mutate({
+                            item,
+                            is_read: false,
+                            snoozed_until: snoozeValue(option),
+                          });
+                          setSnoozeKey(null);
+                        }}
+                        onComplete={() => completeMutation.mutate(item)}
+                      />
+                    ))}
+                  </section>
+                ))}
+            </div>
+          </Tabs>
 
           <button
             type="button"
@@ -575,7 +572,7 @@ export function ReminderBell() {
             }}
             className="flex min-h-11 shrink-0 items-center justify-center gap-2 border-t border-tr-border px-4 text-xs font-semibold text-tr-primary transition hover:bg-tr-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-tr-primary"
           >
-            <CalendarClock size={15} aria-hidden="true" />
+            <CalendarClock size={16} aria-hidden="true" />
             Mở lịch công việc
           </button>
         </div>
@@ -631,7 +628,7 @@ function NotificationRow({
                 : 'bg-tr-warning/10 text-tr-warning'
           }`}
         >
-          <Icon size={15} aria-hidden="true" />
+          <Icon size={16} aria-hidden="true" />
         </div>
         <button
           type="button"
@@ -661,7 +658,7 @@ function NotificationRow({
                   : 'text-tr-muted'
               }`}
             >
-              <Clock3 size={11} aria-hidden="true" />
+              <Clock3 size={14} aria-hidden="true" />
               {dueLabel(item)}
             </span>
             {urgent && (
@@ -701,7 +698,7 @@ function NotificationRow({
               className="flex h-8 w-8 items-center justify-center rounded-control text-tr-muted transition hover:bg-tr-success/10 hover:text-tr-success focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tr-primary disabled:opacity-50"
               aria-label={`Hoàn thành: ${item.title}`}
             >
-              <Check size={15} aria-hidden="true" />
+              <Check size={16} aria-hidden="true" />
             </button>
           )}
         </div>
@@ -736,9 +733,9 @@ function NotificationSkeleton() {
         <div key={index} className="flex animate-pulse gap-3">
           <div className="h-8 w-8 rounded-full bg-tr-hover-strong" />
           <div className="flex-1 space-y-2">
-            <div className="h-3 w-3/4 rounded bg-tr-hover-strong" />
-            <div className="h-3 w-full rounded bg-tr-hover-strong" />
-            <div className="h-2.5 w-1/2 rounded bg-tr-hover-strong" />
+            <div className="h-3 w-3/4 rounded-compact bg-tr-hover-strong" />
+            <div className="h-3 w-full rounded-compact bg-tr-hover-strong" />
+            <div className="h-2.5 w-1/2 rounded-compact bg-tr-hover-strong" />
           </div>
         </div>
       ))}

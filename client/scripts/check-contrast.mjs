@@ -41,7 +41,11 @@ const SOLID_SURFACES = ['--tr-panel', '--tr-surface', '--tr-list'];
  * Muc chu thanh ben nam tren mot lop panel BAN TRONG SUOT, lop do lai nam tren
  * shell gradient — phai tron ca hai lop roi moi do.
  */
-const LAYERED = [{ fg: '--tr-nav-text', over: ['--tr-nav-panel'], base: '--tr-shell-gradient' }];
+const LAYERED = [
+  { fg: '--tr-nav-text', over: ['--tr-nav-panel'], base: '--tr-shell-gradient' },
+  /* Badge tone `neutral` (1.47.0): chu phu tren nen hover-strong (rgba) phu len panel. */
+  { fg: '--tr-subtle', over: ['--tr-hover-strong'], base: '--tr-panel' },
+];
 
 /**
  * Mau ngu nghia con duoc dung LAM MUC CHU tren chinh no pha loang 10% — cac the

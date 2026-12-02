@@ -349,7 +349,7 @@ export function EmailSettings() {
               className="mt-2 inline-flex items-center gap-1 text-tr-primary hover:underline"
             >
               {provider.helpLabel}
-              <ExternalLink size={12} aria-hidden />
+              <ExternalLink size={14} aria-hidden />
             </a>
           </div>
         ) : null}

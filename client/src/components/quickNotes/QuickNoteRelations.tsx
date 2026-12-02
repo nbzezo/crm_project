@@ -68,7 +68,7 @@ export function QuickNoteRelations({
               key={r.id}
               className="inline-flex items-center gap-1 rounded-full bg-tr-hover px-2.5 py-1 text-xs text-tr-text"
             >
-              <Link2 size={11} className="text-tr-primary" aria-hidden="true" />
+              <Link2 size={14} className="text-tr-primary" aria-hidden="true" />
               {TYPE_OPTIONS.find((t) => t.value === r.object_type)?.label} ·{' '}
               {r.object_label ?? `#${r.object_id}`}
               <button
@@ -77,7 +77,7 @@ export function QuickNoteRelations({
                 onClick={() => removeRelation(r)}
                 className="rounded-full p-0.5 hover:bg-tr-hover-strong"
               >
-                <X size={11} />
+                <X size={14} />
               </button>
             </span>
           ))}

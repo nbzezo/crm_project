@@ -436,7 +436,7 @@ export function DealForm({
                   type="checkbox"
                   checked={onHold}
                   onChange={(e) => setOnHold(e.target.checked)}
-                  className="h-4 w-4 rounded border-tr-border"
+                  className="h-4 w-4 rounded-compact border-tr-border"
                 />
                 Tạm dừng cơ hội này
               </label>
@@ -518,7 +518,7 @@ export function DealForm({
                   checked={handoverReady}
                   onChange={(e) => setHandoverReady(e.target.checked)}
                   disabled={handoverManaged}
-                  className="h-4 w-4 rounded border-tr-border"
+                  className="h-4 w-4 rounded-compact border-tr-border"
                 />
                 Hồ sơ bàn giao đã đủ
               </label>

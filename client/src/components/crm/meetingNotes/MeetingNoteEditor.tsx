@@ -406,7 +406,7 @@ export function MeetingNoteEditor({
         <div className="mt-4 rounded-panel border border-tr-primary/20 bg-tr-panel p-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-sm font-semibold text-tr-text">
-              <Sparkles size={15} className="text-tr-primary" aria-hidden="true" /> Tóm tắt bằng AI
+              <Sparkles size={16} className="text-tr-primary" aria-hidden="true" /> Tóm tắt bằng AI
             </div>
             <Button
               variant="primary"
@@ -423,7 +423,7 @@ export function MeetingNoteEditor({
             {summary.action_items.length > 0 && (
               <div>
                 <div className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-tr-muted">
-                  <ListChecks size={13} aria-hidden="true" /> Việc cần làm
+                  <ListChecks size={14} aria-hidden="true" /> Việc cần làm
                 </div>
                 <ul className="space-y-1.5">
                   {summary.action_items.map((item, index) => {
@@ -440,7 +440,7 @@ export function MeetingNoteEditor({
                         {proposal &&
                           (done ? (
                             <span className="flex items-center gap-1 text-xs text-tr-success">
-                              <CheckCircle2 size={13} /> Đã tạo
+                              <CheckCircle2 size={14} /> Đã tạo
                             </span>
                           ) : (
                             <Button

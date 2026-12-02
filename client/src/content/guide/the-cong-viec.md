@@ -5,14 +5,14 @@ tên việc ở trang [Công việc](/huong-dan?bai=cong-viec).
 
 ## Bố cục
 
-| Vị trí | Là gì |
-|---|---|
+| Vị trí            | Là gì                                              |
+| ----------------- | -------------------------------------------------- |
 | Góc trên bên trái | **Chip tên cột** — bấm để chuyển thẻ sang cột khác |
-| Cạnh tiêu đề | **Vòng tròn hoàn thành** — bấm là xong việc |
-| Dưới tiêu đề | Hàng nút **Thêm · Ngày · Ưu tiên · Khách hàng** |
-| Giữa | Mô tả, việc cần làm, việc con, đính kèm |
-| Bên phải | **Nhận xét và hoạt động** |
-| Menu `···` | Di chuyển · Sao chép · Lưu trữ · Xóa |
+| Cạnh tiêu đề      | **Vòng tròn hoàn thành** — bấm là xong việc        |
+| Dưới tiêu đề      | Hàng nút **Thêm · Ngày · Ưu tiên · Khách hàng**    |
+| Giữa              | Mô tả, việc cần làm, việc con, đính kèm            |
+| Bên phải          | **Nhận xét và hoạt động**                          |
+| Menu `···`        | Di chuyển · Sao chép · Lưu trữ · Xóa               |
 
 ## Các ô trên thẻ
 

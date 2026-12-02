@@ -83,7 +83,7 @@ export function ThemeOptionItems({ onPicked }: { onPicked: () => void }) {
           key={value}
           role="menuitemradio"
           checked={value === mode}
-          icon={<Icon size={15} />}
+          icon={<Icon size={16} />}
           onClick={() => {
             setMode(value);
             onPicked();
@@ -97,7 +97,7 @@ export function ThemeOptionItems({ onPicked }: { onPicked: () => void }) {
                 }`}
               >
                 {label}
-                {value === mode && <Check size={13} aria-label="Đang chọn" />}
+                {value === mode && <Check size={14} aria-label="Đang chọn" />}
               </span>
               <span className="block truncate text-xs text-tr-muted">{description}</span>
             </span>

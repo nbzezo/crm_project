@@ -111,7 +111,7 @@ export function CustomerAiLookup({
           className="shrink-0"
           disabled={effectiveQuery.length < 2 || lookup.isPending}
         >
-          <Search size={15} aria-hidden="true" />
+          <Search size={16} aria-hidden="true" />
           {lookup.isPending ? 'Đang tìm…' : 'Tìm'}
         </Button>
       </form>
@@ -162,7 +162,7 @@ export function CustomerAiLookup({
                         <span className="break-words">{value}</span>{' '}
                         {result.sources[field] === 'registry' ? (
                           <span className="inline-flex items-center gap-0.5 text-xs text-tr-success">
-                            <BadgeCheck size={12} aria-hidden="true" /> Đã xác thực
+                            <BadgeCheck size={14} aria-hidden="true" /> Đã xác thực
                           </span>
                         ) : (
                           <span className="text-xs text-tr-warning">AI · cần kiểm tra</span>
@@ -188,7 +188,7 @@ export function CustomerAiLookup({
           {result.web_sources.length > 0 && (
             <div className="mt-2 text-xs text-tr-subtle">
               <p className="inline-flex items-center gap-1 font-medium text-tr-text">
-                <Globe size={12} aria-hidden="true" /> Nguồn trên web
+                <Globe size={14} aria-hidden="true" /> Nguồn trên web
               </p>
               <ul className="mt-0.5 space-y-0.5">
                 {result.web_sources.map((source) => (
@@ -220,7 +220,7 @@ export function CustomerAiLookup({
       {applied.length > 0 && !result && (
         <p className="mt-2 text-xs text-tr-subtle">
           <span className="inline-flex items-center gap-1 font-semibold text-tr-text">
-            <Sparkles size={12} aria-hidden="true" /> Đã điền: {applied.join(', ')}
+            <Sparkles size={14} aria-hidden="true" /> Đã điền: {applied.join(', ')}
           </span>{' '}
           — hãy kiểm tra trước khi lưu.
         </p>

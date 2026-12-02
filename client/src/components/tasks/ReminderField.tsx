@@ -74,7 +74,7 @@ export function ReminderField({
             aria-label="Bỏ giờ nhắc"
             className={`mr-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-tr-muted hover:bg-tr-hover hover:text-tr-text ${focusRing}`}
           >
-            <X size={13} aria-hidden="true" />
+            <X size={14} aria-hidden="true" />
           </button>
         )}
       </div>

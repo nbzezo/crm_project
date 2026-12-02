@@ -5,11 +5,11 @@ hồ sơ khách hàng nào. Nó tách hẳn khỏi sổ danh bạ dùng chung c�
 
 ## Khác gì Nội bộ & đối tác
 
-| | Danh bạ cá nhân | [Nội bộ & đối tác](/huong-dan?bai=khach-hang) |
-|---|---|---|
-| Ai thấy | Chỉ bạn | Mọi người trong phạm vi quyền |
-| Dùng để | Lưu số của người bạn hay liên lạc | Gắn vào cơ hội, hợp đồng, công việc |
-| Nguồn | Bạn tự thêm, hoặc nhập từ Google / tệp | Người trong công ty cùng nhập |
+|         | Danh bạ cá nhân                        | [Nội bộ & đối tác](/huong-dan?bai=khach-hang) |
+| ------- | -------------------------------------- | --------------------------------------------- |
+| Ai thấy | Chỉ bạn                                | Mọi người trong phạm vi quyền                 |
+| Dùng để | Lưu số của người bạn hay liên lạc      | Gắn vào cơ hội, hợp đồng, công việc           |
+| Nguồn   | Bạn tự thêm, hoặc nhập từ Google / tệp | Người trong công ty cùng nhập                 |
 
 Một người có thể nằm ở cả hai chỗ, và hai bên không ảnh hưởng nhau.
 

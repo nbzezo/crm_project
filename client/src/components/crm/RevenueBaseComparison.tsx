@@ -30,7 +30,7 @@ const MODE_OPTIONS: { value: Mode; label: string }[] = [
 ];
 
 const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1);
-const AXIS_PROPS = { tick: { fontSize: 11 }, tickLine: false };
+const AXIS_PROPS = { tick: { fontSize: 12 }, tickLine: false };
 
 function periodOf(year: number, month: number): string {
   return `${year}-${String(month).padStart(2, '0')}`;
@@ -219,12 +219,12 @@ export function RevenueBaseComparison({
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {kpis.map((kpi) => (
-          <div key={kpi.label} className="rounded-lg border border-tr-border bg-tr-panel p-3">
+          <div key={kpi.label} className="rounded-panel border border-tr-border bg-tr-panel p-3">
             <div className="text-xs font-medium text-tr-subtle">{kpi.label}</div>
             <div className="mt-1 text-lg font-semibold tabular-nums text-tr-text">{kpi.value}</div>
           </div>
         ))}
-        <div className="rounded-lg border border-tr-border bg-tr-panel p-3">
+        <div className="rounded-panel border border-tr-border bg-tr-panel p-3">
           <div className="text-xs font-medium text-tr-subtle">
             {mode === 'year' ? 'Chênh lệch dự kiến' : 'Chênh lệch'}
           </div>
@@ -235,7 +235,7 @@ export function RevenueBaseComparison({
             <Change value={sumValue} reference={sumReference || null} />
           </div>
         </div>
-        <div className="rounded-lg border border-tr-border bg-tr-panel p-3">
+        <div className="rounded-panel border border-tr-border bg-tr-panel p-3">
           {mode === 'year' ? (
             <>
               <div className="text-xs font-medium text-tr-subtle">Tỷ lệ hoàn thành</div>
@@ -499,7 +499,7 @@ function MonthCompare({
   return (
     <td className="px-2 py-1 text-right whitespace-nowrap" title={title}>
       <div className="tabular-nums">{formatVNDShort(amount)}</div>
-      <div className="text-[11px]">
+      <div className="text-xs">
         <Change value={amount} reference={reference} />
         {mode === 'same' && same?.approx && <span className="text-tr-muted"> ≈</span>}
       </div>

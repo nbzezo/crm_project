@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Tag } from 'lucide-react';
 import { api } from '../../api/client';
 import { Popover, usePopover } from '../common/Popover';
-import { focusRing } from '../common/ui';
+import { focusRing, Segmented } from '../common/ui';
 import { contrastInk } from '../../lib/format';
 import { t } from '../../i18n/vi';
 import type { Label, LabelEntity } from '../../types';
@@ -54,10 +54,10 @@ export function LabelFilter({
         onClick={pop.toggle}
         className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-control border border-tr-border bg-tr-panel px-3 py-1.5 text-sm text-tr-text transition hover:bg-tr-hover fine:min-h-[32px] ${focusRing}`}
       >
-        <Tag size={15} />
+        <Tag size={16} />
         {t.card.labels}
         {value.ids.length > 0 && (
-          <span className="rounded bg-tr-primary px-1.5 text-xs text-tr-on-primary">
+          <span className="rounded-compact bg-tr-primary px-1.5 text-xs text-tr-on-primary">
             {value.ids.length}
           </span>
         )}
@@ -145,25 +145,17 @@ export function LabelModeToggle({
   return (
     <div className="flex items-center gap-2">
       <span className="text-xs text-tr-muted">{t.labels.filterMode}</span>
-      <div className="ml-auto inline-flex overflow-hidden rounded-control border border-tr-border">
-        {(['or', 'and'] as LabelMatchMode[]).map((value) => (
-          <button
-            key={value}
-            type="button"
-            disabled={disabled}
-            aria-pressed={mode === value}
-            title={value === 'and' ? t.labels.filterAndHint : t.labels.filterOrHint}
-            onClick={() => onChange(value)}
-            className={`px-2 py-1 text-xs font-medium transition disabled:opacity-50 ${
-              mode === value
-                ? 'bg-tr-primary text-tr-on-primary'
-                : 'bg-tr-panel text-tr-subtle hover:bg-tr-hover'
-            } ${focusRing}`}
-          >
-            {value === 'and' ? t.labels.filterAnd : t.labels.filterOr}
-          </button>
-        ))}
-      </div>
+      <Segmented
+        className="ml-auto"
+        label={t.labels.filterMode}
+        value={mode}
+        disabled={disabled}
+        onChange={onChange}
+        options={[
+          { value: 'or', label: t.labels.filterOr, title: t.labels.filterOrHint },
+          { value: 'and', label: t.labels.filterAnd, title: t.labels.filterAndHint },
+        ]}
+      />
     </div>
   );
 }

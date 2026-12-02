@@ -33,7 +33,7 @@ export function CarryOverPanel({ data }: { data: FocusData }) {
     <Panel
       title={
         <span className="flex items-center gap-1.5">
-          <AlertTriangle size={15} className="text-tr-danger" aria-hidden="true" />
+          <AlertTriangle size={16} className="text-tr-danger" aria-hidden="true" />
           Tồn từ trước kỳ
           <span className="text-sm font-normal text-tr-muted">
             ({data.summary.carry_over_count})
@@ -109,7 +109,7 @@ export function AttentionPanel({
                   className={`group flex w-full min-w-0 items-start gap-2 rounded-control px-1 py-1.5 text-left transition hover:bg-tr-hover ${focusRing}`}
                 >
                   <Icon
-                    size={15}
+                    size={16}
                     className={`mt-0.5 shrink-0 ${SEVERITY_TONE[item.severity]}`}
                     aria-hidden="true"
                   />
@@ -392,7 +392,7 @@ export function WorkloadPanel({ data }: { data: FocusData }) {
     <Panel
       title={
         <span className="flex items-center gap-1.5">
-          <Users size={15} aria-hidden="true" /> Tải công việc của nhóm trong kỳ
+          <Users size={16} aria-hidden="true" /> Tải công việc của nhóm trong kỳ
         </span>
       }
     >

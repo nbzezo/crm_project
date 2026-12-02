@@ -83,7 +83,7 @@ const router = createBrowserRouter([
       },
       /* Bang tin nhom (1.33.0): moi nguoi dang nhap deu co — ranh gioi la thanh vien
          nhom, may chu tu kiem. Cung mot trang cho moi duong con; trang tu doc tham so.
-         `visibleHeading`: cot menu da co <h1>/<h2> rieng. */
+         `visibleHeading`: FeedPage render PageHeader (h1) o cot noi dung. */
       ...[
         'feed',
         'feed/:section',
@@ -93,7 +93,7 @@ const router = createBrowserRouter([
       ].map((path) => ({
         path,
         element: <FeedPage />,
-        handle: { title: t.nav.feed, visibleHeading: false, fullHeight: true },
+        handle: { title: t.nav.feed, visibleHeading: true, fullHeight: true },
       })),
       {
         path: 'boards',
@@ -108,8 +108,8 @@ const router = createBrowserRouter([
           title: 'Chi tiết luồng việc',
           mobileChrome: 'no-topbar',
           fullHeight: true,
-          /* Chua co h1 nhin thay (nen bang chiem ca trang) — giu h1 an cua App.tsx. */
-          visibleHeading: false,
+          /* h1 la ten bang trong thanh tieu de (BoardPage). */
+          visibleHeading: true,
         },
       },
       {
@@ -167,7 +167,7 @@ const router = createBrowserRouter([
         handle: {
           permission: 'tasks:read',
           title: t.nav.calendar,
-          visibleHeading: false,
+          visibleHeading: true,
           fullHeight: true,
         },
       },
@@ -216,7 +216,7 @@ const router = createBrowserRouter([
       {
         path: 'org-directory',
         element: <OrgDirectoryPage />,
-        handle: { permission: 'contacts:read', title: t.nav.orgDirectory, visibleHeading: false },
+        handle: { permission: 'contacts:read', title: t.nav.orgDirectory, visibleHeading: true },
       },
       {
         /* Moi nguoi dang nhap deu co danh ba rieng — khong dat `permission`. */

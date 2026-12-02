@@ -273,7 +273,7 @@ export function DocumentUploadManager({
           </p>
         </div>
         <Button variant="primary" onClick={() => inputRef.current?.click()}>
-          <Upload size={15} aria-hidden="true" /> Chọn nhiều tệp
+          <Upload size={16} aria-hidden="true" /> Chọn nhiều tệp
         </Button>
       </div>
 
@@ -462,11 +462,11 @@ export function DocumentUploadManager({
             {queue.map((item) => (
               <li key={item.id} className="flex items-center gap-3 px-3 py-2.5">
                 {item.status === 'done' ? (
-                  <CheckCircle2 size={17} className="text-tr-success" />
+                  <CheckCircle2 size={16} className="text-tr-success" />
                 ) : item.status === 'error' || item.status === 'cancelled' ? (
-                  <CircleX size={17} className="text-tr-danger" />
+                  <CircleX size={16} className="text-tr-danger" />
                 ) : (
-                  <Upload size={17} className="text-tr-primary" />
+                  <Upload size={16} className="text-tr-primary" />
                 )}
                 <div className="min-w-0 flex-1">
                   <div className="flex justify-between gap-3 text-xs">
@@ -508,7 +508,7 @@ export function DocumentUploadManager({
                       }
                       className={`rounded-control p-1.5 text-tr-muted hover:bg-tr-hover hover:text-tr-primary ${focusRing}`}
                     >
-                      <RefreshCw size={15} />
+                      <RefreshCw size={16} />
                     </button>
                   )}
                 {(item.status === 'waiting' || item.status === 'uploading') && (
@@ -518,7 +518,7 @@ export function DocumentUploadManager({
                     onClick={() => cancel(item.id)}
                     className={`rounded-control p-1.5 text-tr-muted hover:bg-tr-hover hover:text-tr-danger ${focusRing}`}
                   >
-                    <X size={15} />
+                    <X size={16} />
                   </button>
                 )}
                 {item.status !== 'uploading' && item.status !== 'waiting' && (
@@ -530,7 +530,7 @@ export function DocumentUploadManager({
                     }
                     className={`rounded-control p-1.5 text-tr-muted hover:bg-tr-hover hover:text-tr-danger ${focusRing}`}
                   >
-                    <Trash2 size={15} />
+                    <Trash2 size={16} />
                   </button>
                 )}
               </li>

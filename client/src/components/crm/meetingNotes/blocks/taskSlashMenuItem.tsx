@@ -30,7 +30,7 @@ export function taskSlashMenuItem(
      * dong phan cach vo hinh — an toan va van tach ro item nay khoi "Sơ đồ".
      */
     group: '',
-    icon: <ListTodo size={18} />,
+    icon: <ListTodo size={16} />,
     onItemClick: () => {
       // Xoa ky tu "/" con lai (giong cach moi muc slash khac lam), giu con
       // tro dung tai cho — modal se giu tieu diem cho toi khi luu/dong nen vi

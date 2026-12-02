@@ -19,14 +19,14 @@ thái vẫn là của hôm qua.
 
 Khi tạo dự án, hệ thống **gợi ý** một trong hai mẫu:
 
-| Mẫu | Dành cho | Số bước |
-|---|---|---|
+| Mẫu         | Dành cho  | Số bước             |
+| ----------- | --------- | ------------------- |
 | **Model A** | Dự án lớn | 9 bước, P01 đến P09 |
-| **Model B** | Dự án nhỏ | 5 bước |
+| **Model B** | Dự án nhỏ | 5 bước              |
 
 Trong màn Cài đặt, hai mẫu này ghi là **Mô hình A** và **Mô hình B** — cùng một thứ.
 
-Gợi ý dựa trên **4 ngưỡng** cấu hình ở *Cài đặt → Triển khai dự án*:
+Gợi ý dựa trên **4 ngưỡng** cấu hình ở _Cài đặt → Triển khai dự án_:
 
 - Giá trị hợp đồng
 - Số ngày thực hiện
@@ -44,7 +44,7 @@ Gợi ý dựa trên **4 ngưỡng** cấu hình ở *Cài đặt → Triển kh
 
 ## Đổi ngưỡng
 
-Ngưỡng nằm ở *Cài đặt → Triển khai dự án* và cần quyền cấu hình. Đổi ngưỡng **không** làm thay đổi
+Ngưỡng nằm ở _Cài đặt → Triển khai dự án_ và cần quyền cấu hình. Đổi ngưỡng **không** làm thay đổi
 các dự án đã tạo — nó chỉ ảnh hưởng tới gợi ý cho dự án mới.
 
 ## Liên quan

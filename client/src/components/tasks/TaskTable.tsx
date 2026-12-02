@@ -203,7 +203,7 @@ export function TaskTable({
               >
                 {task.parent_id && (
                   <CornerDownRight
-                    size={13}
+                    size={14}
                     className="shrink-0 text-tr-muted"
                     aria-hidden="true"
                   />
@@ -427,7 +427,7 @@ export function TaskTable({
             ))}
           </select>
           <Button size="sm" variant="danger" onClick={() => setConfirmBulkDelete(true)}>
-            <Trash2 size={13} aria-hidden="true" /> {t.common.delete}
+            <Trash2 size={14} aria-hidden="true" /> {t.common.delete}
           </Button>
           <Button size="sm" variant="ghost" onClick={() => setSelected(new Set())}>
             {t.common.clearSelection}
@@ -521,11 +521,11 @@ export function TaskTable({
                           >
                             {flexRender(header.column.columnDef.header, header.getContext())}
                             {sorted === 'asc' ? (
-                              <ArrowUp size={12} aria-hidden="true" />
+                              <ArrowUp size={14} aria-hidden="true" />
                             ) : sorted === 'desc' ? (
-                              <ArrowDown size={12} aria-hidden="true" />
+                              <ArrowDown size={14} aria-hidden="true" />
                             ) : (
-                              <ChevronsUpDown size={12} className="opacity-40" aria-hidden="true" />
+                              <ChevronsUpDown size={14} className="opacity-40" aria-hidden="true" />
                             )}
                           </button>
                         ) : (

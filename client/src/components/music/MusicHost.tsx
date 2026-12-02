@@ -24,7 +24,7 @@ function LinkPlayer({ link }: { link: MusicLink }) {
       title={`Đang phát: ${link.title}`}
       allow="autoplay; encrypted-media; fullscreen"
       referrerPolicy="strict-origin-when-cross-origin"
-      className="h-full w-full rounded-xl border-0"
+      className="h-full w-full rounded-panel border-0"
     />
   );
 }

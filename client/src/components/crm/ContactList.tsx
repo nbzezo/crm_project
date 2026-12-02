@@ -250,7 +250,7 @@ export const ContactList = forwardRef<
               setOpen(true);
             }}
           >
-            <Plus size={15} /> {t.contact.addContact}
+            <Plus size={16} /> {t.contact.addContact}
           </Button>
         </div>
       )}
@@ -279,7 +279,7 @@ export const ContactList = forwardRef<
             <div
               key={c.id}
               id={`contact-card-${c.id}`}
-              className={`group rounded-lg border bg-tr-panel p-3 shadow-sm ${
+              className={`group rounded-panel border bg-tr-panel p-3 shadow-sm ${
                 c.id === highlightId
                   ? 'border-tr-primary ring-2 ring-tr-primary/40'
                   : 'border-tr-border'
@@ -290,22 +290,22 @@ export const ContactList = forwardRef<
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="truncate font-medium text-tr-text">{c.full_name}</span>
                     {!!c.is_primary && (
-                      <span className="inline-flex items-center gap-0.5 rounded bg-tr-warning/15 px-1.5 py-0.5 text-xs font-medium text-tr-warning">
+                      <span className="inline-flex items-center gap-0.5 rounded-compact bg-tr-warning/15 px-1.5 py-0.5 text-xs font-medium text-tr-warning">
                         <Star size={10} /> {t.contact.primary}
                       </span>
                     )}
                     {c.id === myContactId && (
-                      <span className="rounded bg-tr-primary/15 px-1.5 py-0.5 text-xs font-medium text-tr-primary">
+                      <span className="rounded-compact bg-tr-primary/15 px-1.5 py-0.5 text-xs font-medium text-tr-primary">
                         Tôi
                       </span>
                     )}
                     {c.is_active === 0 && (
-                      <span className="rounded bg-tr-hover px-1.5 py-0.5 text-xs text-tr-muted">
+                      <span className="rounded-compact bg-tr-hover px-1.5 py-0.5 text-xs text-tr-muted">
                         Ngừng hoạt động
                       </span>
                     )}
                     {c.buying_role && (
-                      <span className="rounded bg-tr-hover px-1.5 py-0.5 text-xs text-tr-subtle">
+                      <span className="rounded-compact bg-tr-hover px-1.5 py-0.5 text-xs text-tr-subtle">
                         {t.buyingRole[c.buying_role] ?? c.buying_role}
                       </span>
                     )}
@@ -323,21 +323,21 @@ export const ContactList = forwardRef<
                     }}
                     label={`${t.common.edit}: ${c.full_name}`}
                   >
-                    <Pencil size={13} aria-hidden="true" />
+                    <Pencil size={14} aria-hidden="true" />
                   </IconButton>
                   <IconButton
                     onClick={() => openTaskComposer({ context: { contact_id: c.id } })}
                     label={`Tạo công việc cho ${c.full_name}`}
                     title="Tạo công việc"
                   >
-                    <ListPlus size={13} aria-hidden="true" />
+                    <ListPlus size={14} aria-hidden="true" />
                   </IconButton>
                   <IconButton
                     onClick={() => setDeleteId(c.id)}
                     label={`${t.common.delete}: ${c.full_name}`}
                     tone="danger"
                   >
-                    <Trash2 size={13} aria-hidden="true" />
+                    <Trash2 size={14} aria-hidden="true" />
                   </IconButton>
                 </div>
               </div>
@@ -348,7 +348,7 @@ export const ContactList = forwardRef<
                     href={`tel:${c.phone}`}
                     className="flex items-center gap-1.5 text-tr-subtle hover:text-tr-primary"
                   >
-                    <Phone size={13} /> {c.phone}
+                    <Phone size={14} /> {c.phone}
                   </a>
                 )}
                 {c.email && (
@@ -356,12 +356,12 @@ export const ContactList = forwardRef<
                     href={`mailto:${c.email}`}
                     className="flex items-center gap-1.5 text-tr-subtle hover:text-tr-primary"
                   >
-                    <Mail size={13} /> {c.email}
+                    <Mail size={14} /> {c.email}
                   </a>
                 )}
                 {c.zalo && (
                   <span className="flex items-center gap-1.5 text-tr-subtle">
-                    <MessageCircle size={13} /> Zalo: {c.zalo}
+                    <MessageCircle size={14} /> Zalo: {c.zalo}
                   </span>
                 )}
                 {c.linkedin && (
@@ -371,7 +371,7 @@ export const ContactList = forwardRef<
                     rel="noreferrer"
                     className="flex items-center gap-1.5 text-tr-subtle hover:text-tr-primary"
                   >
-                    <Linkedin size={13} /> LinkedIn
+                    <Linkedin size={14} /> LinkedIn
                   </a>
                 )}
               </div>
@@ -486,7 +486,7 @@ export const ContactList = forwardRef<
                 type="checkbox"
                 checked={form.is_primary}
                 onChange={(e) => set('is_primary', e.target.checked)}
-                className="h-4 w-4 rounded border-tr-border"
+                className="h-4 w-4 rounded-compact border-tr-border"
               />
               {t.contact.primary}
             </label>
@@ -495,7 +495,7 @@ export const ContactList = forwardRef<
                 type="checkbox"
                 checked={form.is_active}
                 onChange={(e) => set('is_active', e.target.checked)}
-                className="h-4 w-4 rounded border-tr-border"
+                className="h-4 w-4 rounded-compact border-tr-border"
               />
               Đang hoạt động
               <span className="text-xs text-tr-muted">(tắt thì ẩn khỏi ô giao việc)</span>
@@ -562,17 +562,17 @@ function CompactMemberRow({
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="truncate text-sm font-medium text-tr-text">{c.full_name}</span>
           {c.id === myContactId && (
-            <span className="rounded bg-tr-primary/15 px-1.5 py-0.5 text-xs font-medium text-tr-primary">
+            <span className="rounded-compact bg-tr-primary/15 px-1.5 py-0.5 text-xs font-medium text-tr-primary">
               Tôi
             </span>
           )}
           {!!c.is_primary && (
-            <span className="inline-flex items-center gap-0.5 rounded bg-tr-warning/15 px-1.5 py-0.5 text-xs font-medium text-tr-warning">
+            <span className="inline-flex items-center gap-0.5 rounded-compact bg-tr-warning/15 px-1.5 py-0.5 text-xs font-medium text-tr-warning">
               <Star size={10} /> {t.contact.primary}
             </span>
           )}
           {c.is_active === 0 && (
-            <span className="rounded bg-tr-hover px-1.5 py-0.5 text-xs text-tr-muted">
+            <span className="rounded-compact bg-tr-hover px-1.5 py-0.5 text-xs text-tr-muted">
               Ngừng hoạt động
             </span>
           )}
@@ -581,7 +581,7 @@ function CompactMemberRow({
       </div>
       {c.relationship && (
         <span
-          className={`hidden shrink-0 rounded px-1.5 py-0.5 text-xs font-medium whitespace-nowrap sm:inline-block ${
+          className={`hidden shrink-0 rounded-compact px-1.5 py-0.5 text-xs font-medium whitespace-nowrap sm:inline-block ${
             RELATIONSHIP_BADGE_CLASS[c.relationship] ?? 'bg-tr-hover text-tr-subtle'
           }`}
         >
@@ -591,17 +591,17 @@ function CompactMemberRow({
       {showUnit && <UnitPicker contact={c} />}
       <div className="flex shrink-0 gap-0.5 opacity-100 transition group-hover:opacity-100 hoverable:opacity-0 hoverable:focus-within:opacity-100">
         <IconButton onClick={onEdit} label={`${t.common.edit}: ${c.full_name}`}>
-          <Pencil size={13} aria-hidden="true" />
+          <Pencil size={14} aria-hidden="true" />
         </IconButton>
         <IconButton
           onClick={onCreateTask}
           label={`Tạo công việc cho ${c.full_name}`}
           title="Tạo công việc"
         >
-          <ListPlus size={13} aria-hidden="true" />
+          <ListPlus size={14} aria-hidden="true" />
         </IconButton>
         <IconButton onClick={onDelete} label={`${t.common.delete}: ${c.full_name}`} tone="danger">
-          <Trash2 size={13} aria-hidden="true" />
+          <Trash2 size={14} aria-hidden="true" />
         </IconButton>
       </div>
     </div>

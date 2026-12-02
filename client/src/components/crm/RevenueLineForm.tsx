@@ -244,7 +244,7 @@ export function RevenueLineForm({
                   onClick={() => setCatalogOpen(true)}
                   className="inline-flex items-center gap-1 text-xs font-medium text-tr-primary hover:underline"
                 >
-                  <Settings2 size={12} /> {t.service.manage}
+                  <Settings2 size={14} /> {t.service.manage}
                 </button>
               </span>
             }

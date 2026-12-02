@@ -9,20 +9,20 @@ Trello: kéo thả thẻ giữa các cột, đổi tên tại chỗ, mọi thi�
 2. Bấm **Tạo bảng**, nhập tên.
 3. Chọn dự án nếu bảng này thuộc một dự án (để trống cũng được).
 
-Một bảng thuộc **0 hoặc 1 dự án**. Nếu một dự án chỉ có một luồng việc thì luồng đó là *ngầm* — bạn
+Một bảng thuộc **0 hoặc 1 dự án**. Nếu một dự án chỉ có một luồng việc thì luồng đó là _ngầm_ — bạn
 không phải chọn gì.
 
 ## Trên một bảng
 
 ![Bảng Kanban với các cột và thẻ](/guide/img/bang-kanban.jpg)
 
-| Thao tác | Ở đâu |
-|---|---|
-| Đổi **phông nền** (10 màu đơn + 6 chuyển sắc) | Menu bảng |
-| Đổi tên bảng | Bấm thẳng vào tên |
-| **Gắn sao** (bảng hiện ở thanh bên) | Biểu tượng sao cạnh tên |
-| **Lưu trữ** hoặc **Xóa** bảng | Menu bảng |
-| Bật/tắt hiện tên trên nhãn | Nút trên bảng — thanh màu ↔ có chữ, giống Trello |
+| Thao tác                                      | Ở đâu                                            |
+| --------------------------------------------- | ------------------------------------------------ |
+| Đổi **phông nền** (10 màu đơn + 6 chuyển sắc) | Menu bảng                                        |
+| Đổi tên bảng                                  | Bấm thẳng vào tên                                |
+| **Gắn sao** (bảng hiện ở thanh bên)           | Biểu tượng sao cạnh tên                          |
+| **Lưu trữ** hoặc **Xóa** bảng                 | Menu bảng                                        |
+| Bật/tắt hiện tên trên nhãn                    | Nút trên bảng — thanh màu ↔ có chữ, giống Trello |
 
 ## Cột
 
@@ -44,7 +44,7 @@ Bấm **Thêm thẻ** ở chân một cột để tạo nhanh, hoặc mở
 Kéo thẻ giữa các cột và trong cùng một cột để sắp lại thứ tự. Thẻ có việc con hiện huy hiệu `x/y`;
 việc con không hiện thành thẻ riêng trên bảng.
 
-> **Mẹo** Bảng chỉ là một *dạng xem* của dữ liệu. Cùng số việc đó xem được bằng Lịch, Dòng thời gian
+> **Mẹo** Bảng chỉ là một _dạng xem_ của dữ liệu. Cùng số việc đó xem được bằng Lịch, Dòng thời gian
 > hoặc Bảng tính mà không rời khỏi bảng — xem
 > [Bộ lọc và bốn dạng xem](/huong-dan?bai=loc-va-dang-xem).
 

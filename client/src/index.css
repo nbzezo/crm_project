@@ -894,7 +894,7 @@
 
 /* Moi bang: dau cot chu hoa nho, ke duoi dam. Ap cho ca <thead> thuan lan TableHead. */
 [data-theme='mono'] table > thead > tr > th {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -1029,6 +1029,32 @@ select.tr-field-control {
   :root {
     --tr-fab-clearance: calc(2rem + 56px + 16px);
   }
+}
+
+/* Tieu de trang trung ten voi thanh tren cung (PageHeader): duoi md chi con cho
+   trinh doc man hinh — thanh tren da hien dung ten do, lap lai la mat mot hang.
+   Theme Don sac giu tieu de lon tren mobile theo mockup 1a/1e. */
+@media (max-width: 767px) {
+  :root:not([data-theme='mono']) .tr-title-dup {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
+}
+
+/* Huy hieu dem tren icon (chuong thong bao, thanh tab mobile, menu Them): ngoai le
+   duy nhat cua thang chu >= 12px — o 12px so "99+" tran khoi vong tron 16px. Dat
+   ten o day thay vi `text-[10px]` tuy y (check-ui-system chan text-[Npx] < 12). */
+.tr-count-badge {
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
 }
 
 /* Dai cuon NGANG (Tabs, cac nut chon man hinh): mep phai mo dan khi con muc phia
@@ -1267,6 +1293,13 @@ select.tr-field-control {
   font-size: 0.875rem;
   color: var(--tr-text);
 }
+/* Bo goc theo thang token (1.47.0): FullCalendar mac dinh 3px cho su kien va
+   link "+N" — ngoai thang 2/6/8/12/16. */
+.fc .fc-event,
+.fc .fc-more-link {
+  border-radius: var(--radius-compact);
+}
+
 .fc .fc-toolbar-title {
   font-size: 1.125rem;
   font-weight: 600;
@@ -1439,7 +1472,7 @@ select.tr-field-control {
 }
 .fc .fc-timegrid-event .fc-event-time {
   flex-shrink: 0;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
 }
 .fc .fc-timegrid-event .fc-event-title-container {
   min-width: 0;

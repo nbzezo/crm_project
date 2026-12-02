@@ -57,9 +57,9 @@ export function AttachmentSection({
           {attachments.map((doc) => (
             <li
               key={doc.id}
-              className="group flex items-center gap-2 rounded-md border border-tr-border bg-tr-card px-2 py-1.5"
+              className="group flex items-center gap-2 rounded-control-inner border border-tr-border bg-tr-card px-2 py-1.5"
             >
-              <FileText size={15} className="shrink-0 text-tr-muted" />
+              <FileText size={16} className="shrink-0 text-tr-muted" />
               <div className="min-w-0 flex-1">
                 <div className="truncate text-sm text-tr-text">{doc.name}</div>
                 <div className="truncate text-xs text-tr-muted">
@@ -69,7 +69,7 @@ export function AttachmentSection({
               </div>
               <a
                 href={`/api/documents/${doc.id}/download`}
-                className="shrink-0 rounded p-1 text-tr-subtle transition hover:bg-tr-hover-strong hover:text-tr-primary"
+                className="shrink-0 rounded-control p-1 text-tr-subtle transition hover:bg-tr-hover-strong hover:text-tr-primary"
                 title="Tải về"
               >
                 <Download size={14} />
@@ -99,7 +99,7 @@ export function AttachmentSection({
       <button
         onClick={() => inputRef.current?.click()}
         disabled={upload.isPending}
-        className="inline-flex items-center gap-1 rounded px-1 py-1 text-sm text-tr-subtle transition hover:text-tr-text disabled:opacity-50"
+        className="inline-flex items-center gap-1 rounded-control px-1 py-1 text-sm text-tr-subtle transition hover:text-tr-text disabled:opacity-50"
       >
         <Upload size={14} /> {upload.isPending ? 'Đang tải lên…' : 'Đính kèm tệp'}
       </button>

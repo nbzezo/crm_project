@@ -77,7 +77,7 @@ export function HandoverPanel({ dealId }: { dealId: number }) {
             disabled={applyTemplate.isPending}
             onClick={() => applyTemplate.mutate()}
           >
-            <Plus size={15} aria-hidden="true" />
+            <Plus size={16} aria-hidden="true" />
             {applyTemplate.isPending ? 'Đang tạo…' : 'Dùng mẫu chuẩn'}
           </Button>
         </div>
@@ -111,7 +111,7 @@ export function HandoverPanel({ dealId }: { dealId: number }) {
                     item.is_done ? 'text-tr-success' : 'text-tr-muted hover:text-tr-primary'
                   }`}
                 >
-                  {item.is_done ? <CircleCheck size={17} /> : <CircleDashed size={17} />}
+                  {item.is_done ? <CircleCheck size={16} /> : <CircleDashed size={16} />}
                 </button>
 
                 <div className="min-w-0 flex-1 py-0.5">
@@ -156,7 +156,7 @@ export function HandoverPanel({ dealId }: { dealId: number }) {
               aria-label="Nội dung mục bàn giao mới"
             />
             <Button type="submit" disabled={!draft.trim() || addItem.isPending}>
-              <Plus size={15} aria-hidden="true" /> Thêm
+              <Plus size={16} aria-hidden="true" /> Thêm
             </Button>
           </form>
         </>

@@ -200,7 +200,7 @@ export function OrgChartSettings() {
             </span>
           ) : null}
           <span className="flex items-center gap-1 text-xs text-tr-muted">
-            <Users size={12} aria-hidden />
+            <Users size={14} aria-hidden />
             {t.orgChart.members.replace('{n}', String(unit.member_count))}
           </span>
           {unit.head_name ? (
@@ -281,7 +281,7 @@ export function OrgChartSettings() {
                     tone="danger"
                     onClick={() => setConfirmKind(kind)}
                   >
-                    <Trash2 size={13} aria-hidden />
+                    <Trash2 size={14} aria-hidden />
                   </IconButton>
                 )}
               </li>

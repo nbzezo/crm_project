@@ -97,7 +97,7 @@ export default function SettingsPage() {
       <label
         className={`flex h-11 items-center gap-2 rounded-control border border-tr-border bg-tr-panel px-2.5 fine:h-9 ${focusRing} focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-tr-primary`}
       >
-        <Search size={15} className="shrink-0 text-tr-muted" aria-hidden="true" />
+        <Search size={16} className="shrink-0 text-tr-muted" aria-hidden="true" />
         <input
           ref={searchRef}
           type="search"
@@ -124,7 +124,7 @@ export default function SettingsPage() {
             <X size={14} aria-hidden="true" />
           </button>
         ) : (
-          <kbd className="hidden rounded border border-tr-border px-1.5 text-[11px] text-tr-muted md:inline">
+          <kbd className="hidden rounded-compact border border-tr-border px-1.5 text-xs text-tr-muted md:inline">
             /
           </kbd>
         )}
@@ -153,7 +153,7 @@ export default function SettingsPage() {
           }
           className="mb-3 flex min-h-11 items-center gap-2 rounded-control px-2 text-sm font-medium text-tr-primary md:hidden"
         >
-          <ChevronLeft size={18} aria-hidden="true" /> Cài đặt
+          <ChevronLeft size={16} aria-hidden="true" /> Cài đặt
         </button>
       )}
 
@@ -167,7 +167,7 @@ export default function SettingsPage() {
         items={shownTabs.map((item, index) => ({
           value: item.key,
           label: item.label,
-          icon: <item.icon size={15} aria-hidden="true" />,
+          icon: <item.icon size={16} aria-hidden="true" />,
           /* Chi muc DAU TIEN cua moi nhom mang tieu de. Dang tim thi bo tieu de:
              ket qua xep theo do khop, khong theo nhom. */
           group: query

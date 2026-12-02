@@ -10,12 +10,13 @@ import {
   ListTree,
   Paperclip,
 } from 'lucide-react';
-import { PRIORITY_COLORS, t } from '../../i18n/vi';
+import { t } from '../../i18n/vi';
 import { contrastInk, formatDateShort, isOverdue, todayStr } from '../../lib/format';
 import { useUiStore } from '../../stores/uiStore';
 import { AssigneeChip } from '../tasks/AssigneePicker';
 import { CardStatusChip } from '../tasks/CardStatusControl';
 import type { Card, Label } from '../../types';
+import { PriorityBadge } from '../common/ui';
 
 interface Props {
   card: Card;
@@ -137,24 +138,19 @@ export function CardBody({ card, labels, dragging }: Props) {
             blockedReason={card.blocked_reason}
           />
           {(card.priority === 'urgent' || card.priority === 'high') && (
-            <span
-              className="inline-flex items-center rounded-compact px-1 py-0.5 text-xs font-semibold"
-              style={{ color: PRIORITY_COLORS[card.priority] }}
-            >
-              {t.priority[card.priority]}
-            </span>
+            <PriorityBadge priority={card.priority} small />
           )}
           {card.due_date && (
             <span
               className={`inline-flex items-center gap-1 rounded-compact px-1 py-0.5 ${dueClass}`}
             >
-              <Clock size={12} aria-hidden="true" />
+              <Clock size={14} aria-hidden="true" />
               {formatDateShort(card.due_date)}
             </span>
           )}
           {card.description && (
             <span title={t.card.description}>
-              <AlignLeft size={13} />
+              <AlignLeft size={14} />
             </span>
           )}
           {(card.subtask_total ?? 0) > 0 && (
@@ -164,7 +160,7 @@ export function CardBody({ card, labels, dragging }: Props) {
               }`}
               title="Việc con"
             >
-              <ListTree size={12} aria-hidden="true" />
+              <ListTree size={14} aria-hidden="true" />
               {card.subtask_done}/{card.subtask_total}
             </span>
           )}
@@ -175,7 +171,7 @@ export function CardBody({ card, labels, dragging }: Props) {
               }`}
               title={`Quy trình: bước ${card.flow_done}/${card.flow_total}`}
             >
-              <ListOrdered size={12} aria-hidden="true" />
+              <ListOrdered size={14} aria-hidden="true" />
               {card.flow_done}/{card.flow_total}
             </span>
           )}
@@ -186,19 +182,19 @@ export function CardBody({ card, labels, dragging }: Props) {
               }`}
               title={t.card.checklist}
             >
-              <CheckSquare size={12} aria-hidden="true" />
+              <CheckSquare size={14} aria-hidden="true" />
               {card.checklist_done}/{card.checklist_total}
             </span>
           )}
           {(card.attachment_total ?? 0) > 0 && (
             <span className="inline-flex items-center gap-1" title="Tệp đính kèm">
-              <Paperclip size={12} aria-hidden="true" />
+              <Paperclip size={14} aria-hidden="true" />
               {card.attachment_total}
             </span>
           )}
           {card.customer_name && (
             <span className="inline-flex max-w-[9rem] items-center gap-1 truncate">
-              <Building2 size={12} aria-hidden="true" />
+              <Building2 size={14} aria-hidden="true" />
               {card.customer_name}
             </span>
           )}

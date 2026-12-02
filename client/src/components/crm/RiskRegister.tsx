@@ -96,7 +96,7 @@ export function RiskRegister({ projectId, risks }: { projectId: number; risks: P
         </Select>
         <span className="flex-1" />
         <Button variant="primary" onClick={() => setCreating(true)}>
-          <Plus size={15} aria-hidden="true" /> Thêm mục
+          <Plus size={16} aria-hidden="true" /> Thêm mục
         </Button>
       </div>
 
@@ -123,11 +123,11 @@ export function RiskRegister({ projectId, risks }: { projectId: number; risks: P
                 className="group rounded-control border border-tr-border px-3 py-2.5"
               >
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded bg-tr-hover px-1.5 py-0.5 text-xs font-semibold text-tr-subtle">
+                  <span className="rounded-compact bg-tr-hover px-1.5 py-0.5 text-xs font-semibold text-tr-subtle">
                     {t.riskKind[risk.kind]}
                   </span>
                   <span
-                    className={`rounded px-1.5 py-0.5 text-xs font-semibold ${SEVERITY_TONE[risk.severity]}`}
+                    className={`rounded-compact px-1.5 py-0.5 text-xs font-semibold ${SEVERITY_TONE[risk.severity]}`}
                   >
                     {t.riskSeverity[risk.severity]}
                   </span>
@@ -179,7 +179,7 @@ export function RiskRegister({ projectId, risks }: { projectId: number; risks: P
                   )}
                   {risk.closed_at && (
                     <span className="inline-flex items-center gap-1 text-tr-success">
-                      <CircleCheck size={11} aria-hidden="true" />
+                      <CircleCheck size={14} aria-hidden="true" />
                       Đóng {formatDate(risk.closed_at.slice(0, 10))}
                     </span>
                   )}

@@ -226,7 +226,7 @@ export function VoiceNoteRecorder({
     <div className="flex flex-wrap items-center gap-1.5">
       {phase === 'idle' && (
         <Button size="sm" onClick={startRecording}>
-          <Mic size={13} aria-hidden="true" /> Ghi âm
+          <Mic size={14} aria-hidden="true" /> Ghi âm
         </Button>
       )}
 
@@ -247,15 +247,15 @@ export function VoiceNoteRecorder({
           </span>
           {phase === 'recording' ? (
             <Button size="sm" onClick={pauseRecording}>
-              <Pause size={13} aria-hidden="true" /> Tạm dừng
+              <Pause size={14} aria-hidden="true" /> Tạm dừng
             </Button>
           ) : (
             <Button size="sm" onClick={resumeRecording}>
-              <Play size={13} aria-hidden="true" /> Tiếp tục
+              <Play size={14} aria-hidden="true" /> Tiếp tục
             </Button>
           )}
           <Button size="sm" onClick={stopRecording}>
-            <Square size={13} aria-hidden="true" /> Kết thúc
+            <Square size={14} aria-hidden="true" /> Kết thúc
           </Button>
         </>
       )}
@@ -270,13 +270,13 @@ export function VoiceNoteRecorder({
                 'Đang lưu…'
               ) : (
                 <>
-                  <Save size={13} aria-hidden="true" /> Lưu ghi âm
+                  <Save size={14} aria-hidden="true" /> Lưu ghi âm
                 </>
               )}
             </Button>
           ) : (
             <span className="inline-flex items-center gap-1 text-xs text-tr-success">
-              <Check size={13} aria-hidden="true" /> Đã lưu
+              <Check size={14} aria-hidden="true" /> Đã lưu
             </span>
           )}
 
@@ -301,11 +301,11 @@ export function VoiceNoteRecorder({
               'Đang xử lý…'
             ) : templateKey ? (
               <>
-                <Sparkles size={13} aria-hidden="true" /> Tóm tắt
+                <Sparkles size={14} aria-hidden="true" /> Tóm tắt
               </>
             ) : (
               <>
-                <FileText size={13} aria-hidden="true" /> Chuyển văn bản
+                <FileText size={14} aria-hidden="true" /> Chuyển văn bản
               </>
             )}
           </Button>
@@ -314,7 +314,7 @@ export function VoiceNoteRecorder({
             onClick={discard}
             disabled={busy || deleting}
             aria-label="Xóa ghi âm"
-            className={`shrink-0 rounded p-1 text-tr-muted transition hover:text-tr-danger disabled:cursor-not-allowed disabled:opacity-50 ${focusRing}`}
+            className={`shrink-0 rounded-control p-1 text-tr-muted transition hover:text-tr-danger disabled:cursor-not-allowed disabled:opacity-50 ${focusRing}`}
           >
             <Trash2 size={14} aria-hidden="true" />
           </button>

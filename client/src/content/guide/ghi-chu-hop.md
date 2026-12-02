@@ -1,5 +1,5 @@
 Ghi chú họp là biên bản soạn **trong ứng dụng**, gắn với một Cơ hội, một Dự án, cả hai, hoặc đứng
-độc lập. Xem toàn bộ ở *Tài liệu → Trang tài liệu*, hoặc đúng ghi chú của một hồ sơ ngay trong tab
+độc lập. Xem toàn bộ ở _Tài liệu → Trang tài liệu_, hoặc đúng ghi chú của một hồ sơ ngay trong tab
 của hồ sơ đó.
 
 ![Tab Trang tài liệu với danh sách ghi chú họp](/guide/img/ghi-chu-hop-danh-sach.jpg)
@@ -11,11 +11,11 @@ Trình soạn thảo làm việc theo **khối**: mỗi đoạn, mỗi mục dan
 
 ## Ba thứ chèn được mà văn bản thường không có
 
-| Gõ | Chèn gì |
-|---|---|
-| `/` | Danh sách khối: tiêu đề, danh sách, bảng, sơ đồ, **tham chiếu công việc** |
-| `@` | Nhắc tên một **người liên hệ** |
-| `/` → sơ đồ | **Sơ đồ logic** (vẽ tay) hoặc **sơ đồ tư duy** |
+| Gõ          | Chèn gì                                                                   |
+| ----------- | ------------------------------------------------------------------------- |
+| `/`         | Danh sách khối: tiêu đề, danh sách, bảng, sơ đồ, **tham chiếu công việc** |
+| `@`         | Nhắc tên một **người liên hệ**                                            |
+| `/` → sơ đồ | **Sơ đồ logic** (vẽ tay) hoặc **sơ đồ tư duy**                            |
 
 ### Sơ đồ trong trang
 
@@ -49,8 +49,8 @@ Nút tóm tắt cho AI đọc cả ghi chú và trả về:
 1. **Nội dung tóm tắt**
 2. **Danh sách việc cần làm** — mỗi việc **chờ bạn duyệt** trước khi tạo thật
 
-Ngoài ra có bốn thao tác viết **inline** trên đoạn đang chọn: *Viết tiếp · Sửa ngữ pháp · Viết lại ·
-Rút gọn*.
+Ngoài ra có bốn thao tác viết **inline** trên đoạn đang chọn: _Viết tiếp · Sửa ngữ pháp · Viết lại ·
+Rút gọn_.
 
 ## Biên bản họp tính là một lần liên hệ
 

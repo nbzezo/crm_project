@@ -30,7 +30,7 @@ import { usePermissionCheck } from '../../lib/permissions';
 import { stageLabel } from '../../lib/crmConfig';
 import type { ForecastDeal, ForecastFigures, ForecastResponse } from '../../types';
 
-const AXIS_PROPS = { tick: { fontSize: 11 }, tickLine: false };
+const AXIS_PROPS = { tick: { fontSize: 12 }, tickLine: false };
 const NO_AM_LABEL = 'Chưa gán AM';
 
 const LAYERS: { key: keyof ForecastFigures; label: string; color: string }[] = [
@@ -115,7 +115,7 @@ export function RevenueForecastView({
               href={`/api/forecast/export.xlsx${qs({ year, am_user_id: amUserId || undefined })}`}
               className={`inline-flex items-center gap-1.5 rounded-control px-3 py-1.5 text-sm font-medium text-tr-subtle transition hover:bg-tr-hover ${focusRing}`}
             >
-              <Download size={15} aria-hidden="true" /> Xuất Excel
+              <Download size={16} aria-hidden="true" /> Xuất Excel
             </a>
           ) : undefined
         }
@@ -432,7 +432,7 @@ function Stat({
 }) {
   return (
     <div
-      className={`rounded-lg border bg-tr-panel p-3 ${strong ? 'border-tr-primary' : 'border-tr-border'}`}
+      className={`rounded-panel border bg-tr-panel p-3 ${strong ? 'border-tr-primary' : 'border-tr-border'}`}
     >
       <div className="text-xs font-medium text-tr-subtle">{label}</div>
       <div className={`mt-1 text-lg font-semibold tabular-nums ${tone ?? 'text-tr-text'}`}>

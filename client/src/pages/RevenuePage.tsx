@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from 'react-router';
 import {
@@ -25,6 +25,7 @@ import {
   FileText,
   Info,
   MoreHorizontal,
+  CalendarRange,
   Plus,
   Settings2,
 } from 'lucide-react';
@@ -41,8 +42,11 @@ import { RevenueForecastView } from '../components/crm/RevenueForecastView';
 import { usePermissionCheck } from '../lib/permissions';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
 import { PageHeader, PageShell } from '../components/common/PageShell';
+import { Badge, type BadgeTone } from '../components/common/Badge';
+import { Tabs } from '../components/common/Tabs';
 import { Popover, PopoverItem, usePopover } from '../components/common/Popover';
 import {
+  AddButton,
   Button,
   EmptyState,
   IconButton,
@@ -136,7 +140,7 @@ function periodOf(year: number, month: number): string {
 
 /* Mau truc/nhan lay tu token trong index.css (khoi `.recharts-*`), khong dat o day. */
 const AXIS_PROPS = {
-  tick: { fontSize: 11 },
+  tick: { fontSize: 12 },
   tickLine: false,
 };
 
@@ -199,14 +203,6 @@ export default function RevenuePage() {
   const groupSet = groupSetOf(view, kind);
   const group = view === 'total' || summaryView ? undefined : view === 'base' ? 'base' : kind;
   const [year, setYear] = useState(() => new Date().getFullYear());
-  /* Mo thang /revenue/base tren dien thoai: lua chon dang chon nam ngoai mep phai
-     cua dai cuon. Keo no vao tam nhin moi khi doi man hinh. */
-  const viewScrollRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    viewScrollRef.current
-      ?.querySelector<HTMLElement>('[aria-pressed="true"]')
-      ?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
-  }, [view]);
   const [term, setTerm] = useState('');
   const [status, setStatus] = useState('');
   const [serviceId, setServiceId] = useState('');
@@ -260,6 +256,7 @@ export default function RevenuePage() {
   /** Tháng đang mở menu "chuyển trạng thái cả cột". */
   const [bulkMonth, setBulkMonth] = useState<number | null>(null);
   const bulkPopover = usePopover();
+  const moreMenu = usePopover();
 
   /* Bộ lọc nghiệp vụ, dùng chung cho bảng, bảng tổng, KPI và file mẫu nhập. */
   const baseFilters = {
@@ -591,7 +588,9 @@ export default function RevenuePage() {
         {line.service_name || <span className="text-tr-muted">— chưa gán —</span>}
       </td>
       <td className="px-3 py-1.5">
-        <StatusChip status={line.status}>{t.serviceStatus[line.status] ?? line.status}</StatusChip>
+        <Badge tone={SERVICE_STATUS_TONE[line.status] ?? 'neutral'} dot>
+          {t.serviceStatus[line.status] ?? line.status}
+        </Badge>
       </td>
       <td
         className="bg-tr-surface px-3 py-1.5 text-right font-semibold tabular-nums text-tr-text"
@@ -678,7 +677,7 @@ export default function RevenuePage() {
             >
               {g.lines.length} dòng
               <ChevronDown
-                size={12}
+                size={14}
                 aria-hidden="true"
                 className={`transition-transform motion-reduce:transition-none ${open ? '' : '-rotate-90'}`}
               />
@@ -727,7 +726,7 @@ export default function RevenuePage() {
           onClick={() => setLineForm({ open: true, line: null, customerId: g.customer_id })}
           className={`inline-flex items-center gap-1 rounded-control-inner px-1 py-0.5 text-xs text-tr-primary hover:underline ${focusRing}`}
         >
-          <Plus size={12} aria-hidden="true" /> Thêm dòng doanh thu
+          <Plus size={14} aria-hidden="true" /> Thêm dòng doanh thu
         </button>
       </td>
       <td colSpan={20} />
@@ -741,42 +740,29 @@ export default function RevenuePage() {
         description={VIEW_DESCRIPTION[view]}
         align="center"
         actions={
-          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
-            <IconButton
-              label="Thao tác doanh thu"
-              className="order-5 justify-self-start md:hidden"
-              onClick={(event) => {
-                setBulkMonth(null);
-                bulkPopover.show(event);
-              }}
-            >
-              <MoreHorizontal size={18} aria-hidden="true" />
+          <div className="flex items-center gap-2">
+            {/* Dien thoai: thao tac phu gom vao menu "…", chi con nut Them chinh (1.47.0). */}
+            <div className="flex items-center gap-2 max-md:hidden">
+              <a
+                href="/api/export/revenues.csv"
+                className={`inline-flex items-center gap-1.5 rounded-control px-3 py-1.5 text-sm font-medium text-tr-subtle transition hover:bg-tr-hover ${focusRing}`}
+              >
+                <Download size={16} aria-hidden="true" /> Xuất CSV
+              </a>
+              <Button onClick={() => setImportOpen(true)}>
+                <FileSpreadsheet size={16} aria-hidden="true" /> Nhập Excel
+              </Button>
+              <Button onClick={() => setCatalogOpen(true)}>
+                <Settings2 size={16} aria-hidden="true" /> {t.service.manage}
+              </Button>
+            </div>
+            <IconButton label="Thao tác doanh thu" className="md:hidden" onClick={moreMenu.show}>
+              <MoreHorizontal size={16} aria-hidden="true" />
             </IconButton>
-            <a
-              href="/api/export/revenues.csv"
-              className={`order-4 inline-flex items-center gap-1.5 rounded-control px-3 py-1.5 text-sm font-medium text-tr-subtle transition hover:bg-tr-hover sm:order-none ${focusRing}`}
-            >
-              <Download size={15} aria-hidden="true" /> Xuất CSV
-            </a>
-            <Button
-              className="order-2 w-full sm:order-none sm:w-auto"
-              onClick={() => setImportOpen(true)}
-            >
-              <FileSpreadsheet size={15} aria-hidden="true" /> Nhập Excel
-            </Button>
-            <Button
-              className="order-3 w-full sm:order-none sm:w-auto"
-              onClick={() => setCatalogOpen(true)}
-            >
-              <Settings2 size={15} aria-hidden="true" /> {t.service.manage}
-            </Button>
-            <Button
-              variant="primary"
-              className="order-1 col-span-2 w-full sm:order-none sm:col-span-1 sm:w-auto"
+            <AddButton
+              label={t.revenue.newLine}
               onClick={() => setLineForm({ open: true, line: null })}
-            >
-              <Plus size={16} aria-hidden="true" /> {t.revenue.newLine}
-            </Button>
+            />
           </div>
         }
       />
@@ -788,637 +774,686 @@ export default function RevenuePage() {
         />
       )}
 
-      {/* Ba màn hình: Tổng / Mới + Mở rộng / Nền — mỗi màn hình có đường dẫn riêng. */}
-      <div className="flex flex-wrap items-center gap-2">
-        {/* Tren dien thoai 5 nut khong vua mot hang: cuon ngang, mep phai mo dan khi
-            con muc phia sau (tr-scroll-x-fade) de nguoi dung biet con "Doanh thu nền"… */}
-        <div
-          ref={viewScrollRef}
-          className="tr-scroll tr-scroll-x-fade max-w-full overflow-x-auto [&>div]:flex-nowrap"
-        >
-          <Segmented
-            label="Màn hình doanh thu"
-            value={view}
-            onChange={(next) => navigate(next === 'total' ? '/revenue' : `/revenue/${next}`)}
-            options={
-              canForecast ? VIEW_OPTIONS : VIEW_OPTIONS.filter((o) => o.value !== 'forecast')
-            }
-          />
-        </div>
+      {/* Ba man hinh Tong / Moi + Mo rong / Nen (+ KPI, Du bao) la cac PHAN NOI DUNG
+          khac nhau, moi phan co duong dan rieng -> Tabs (1.47.0), khong phai Segmented.
+          activation="manual": mui ten chi doi tieu diem, khong doi route tung buoc. */}
+      <Tabs
+        value={view}
+        onChange={(next) => navigate(next === 'total' ? '/revenue' : `/revenue/${next}`)}
+        items={(canForecast
+          ? VIEW_OPTIONS
+          : VIEW_OPTIONS.filter((o) => o.value !== 'forecast')
+        ).map((o) => ({ value: o.value, label: o.label }))}
+        ariaLabel="Màn hình doanh thu"
+        idPrefix="revenue-view"
+        activation="manual"
+        panelClassName="space-y-4"
+      >
         {view === 'new' && (
           <Segmented label="Loại hợp đồng" value={kind} onChange={setKind} options={KIND_OPTIONS} />
         )}
-      </div>
 
-      {/* Thanh lọc: năm, tìm kiếm, bộ lọc nghiệp vụ */}
-      <div className="grid grid-cols-2 items-center gap-2 rounded-panel border border-tr-border bg-tr-panel p-2.5 sm:flex sm:flex-wrap">
-        {/* min-w-36: sm:w-28 cu chi du cho "Năm 202" — so cuoi bi mui ten o chon che. */}
-        <div className="order-2 w-full sm:order-none sm:w-auto sm:min-w-36">
-          <Select
-            value={year}
-            onChange={(e) => setYear(Number(e.target.value))}
-            aria-label={t.revenue.year}
-          >
-            {yearOptions.map((y) => (
-              <option key={y} value={y}>
-                Năm {y}
-              </option>
-            ))}
-          </Select>
-        </div>
-        {view !== 'forecast' && (
-          <div className="order-1 col-span-2 min-w-0 sm:order-none sm:col-span-1 sm:min-w-[200px] sm:flex-1 sm:max-w-xs">
-            <Input
-              value={term}
-              onChange={(e) => setTerm(e.target.value)}
-              placeholder={t.revenue.searchPlaceholder}
-              aria-label={t.card.customer}
-            />
-          </div>
-        )}
-        {view !== 'forecast' && (
-          <div className="order-3 w-full sm:order-none sm:w-44">
+        {/* Thanh lọc: năm, tìm kiếm, bộ lọc nghiệp vụ */}
+        <div className="grid grid-cols-2 items-center gap-2 rounded-panel border border-tr-border bg-tr-panel p-2.5 sm:flex sm:flex-wrap">
+          {/* min-w-36: sm:w-28 cu chi du cho "Năm 202" — so cuoi bi mui ten o chon che. */}
+          <div className="order-2 w-full sm:order-none sm:w-auto sm:min-w-36">
             <Select
-              value={serviceId}
-              onChange={(e) => setServiceId(e.target.value)}
-              aria-label={t.revenue.service}
+              value={year}
+              onChange={(e) => setYear(Number(e.target.value))}
+              aria-label={t.revenue.year}
             >
-              <option value="">Mọi dịch vụ</option>
-              {services.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
+              {yearOptions.map((y) => (
+                <option key={y} value={y}>
+                  Năm {y}
                 </option>
               ))}
             </Select>
           </div>
-        )}
-        {view !== 'forecast' && (
-          <div className="order-4 w-full sm:order-none sm:w-40">
-            <Select
-              value={status}
-              onChange={(e) => setStatus(e.target.value)}
-              aria-label={t.revenue.status}
-            >
-              <option value="">{t.common.all}</option>
-              {SERVICE_STATUS_ORDER.map((s) => (
-                <option key={s} value={s}>
-                  {t.serviceStatus[s]}
-                </option>
-              ))}
-            </Select>
-          </div>
-        )}
-        <div className="order-5 w-full sm:order-none sm:w-36">
-          <Select value={am} onChange={(e) => setAm(e.target.value)} aria-label={t.revenue.am}>
-            <option value="">Mọi AM</option>
-            {ams.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.name}
-                {a.is_active ? '' : ' (đã nghỉ)'}
-              </option>
-            ))}
-            <option value="none">Chưa gán AM</option>
-          </Select>
-        </div>
-        {view !== 'forecast' && (
-          <div className="order-5 w-full sm:order-none sm:w-36">
-            <Select
-              value={contractKind}
-              onChange={(e) => setContractKind(e.target.value)}
-              aria-label={t.revenue.contractKind}
-            >
-              <option value="">Mọi loại HĐ</option>
-              {Object.entries(t.contractKind).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </Select>
-          </div>
-        )}
-        {view !== 'forecast' && (
-          <div className="order-5 w-full sm:order-none sm:w-36">
-            <Select
-              value={contractTerm}
-              onChange={(e) => setContractTerm(e.target.value)}
-              aria-label={t.revenue.contractTerm}
-            >
-              <option value="">Mọi thời hạn</option>
-              {Object.entries(t.contractTerm).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </Select>
-          </div>
-        )}
-        {/* KPI không lọc theo công nợ nên ẩn ô này ở màn KPI. */}
-        {!summaryView && (
-          <label
-            className="order-5 col-span-2 flex items-center gap-2 text-sm text-tr-text sm:order-none sm:col-span-1"
-            title={t.revenue.receivableHint}
-          >
-            <input
-              type="checkbox"
-              checked={debtOnly}
-              onChange={(e) => setDebtOnly(e.target.checked)}
-              className="h-4 w-4 rounded border-tr-border"
-            />
-            Chỉ dòng còn công nợ
-          </label>
-        )}
-        {customerIds.length > 0 && (
-          <span className="order-6 col-span-2 inline-flex items-center gap-1 rounded-control bg-tr-hover px-2 py-1 text-xs text-tr-text sm:order-none sm:col-span-1">
-            {customerIds.length === 1
-              ? (customerOptions.find((c) => c.id === customerIds[0])?.name ?? '1 khách hàng')
-              : `${customerIds.length} khách hàng`}
-            <button
-              type="button"
-              onClick={() => setCustomerIds([])}
-              aria-label="Bỏ lọc khách hàng"
-              className={`rounded-control-inner px-1 text-tr-muted hover:text-tr-primary ${focusRing}`}
-            >
-              ×
-            </button>
-          </span>
-        )}
-        {hasActiveFilters && (
-          <Button
-            className="order-6 col-span-2 sm:order-none sm:col-span-1"
-            variant="ghost"
-            size="sm"
-            onClick={clearFilters}
-          >
-            {t.common.clearFilter}
-          </Button>
-        )}
-      </div>
-
-      {view === 'forecast' ? (
-        <RevenueForecastView year={year} amUserId={am} />
-      ) : view === 'kpi' ? (
-        <RevenueKpiView year={year} filters={baseFilters} />
-      ) : (
-        <>
-          {/* Phễu doanh thu năm: cùng một khoản tiền đi qua các giai đoạn */}
-          <RevenueFunnelCards
-            total={total}
-            detailed
-            lineCount={summary?.line_count ?? 0}
-            year={year}
-          />
-
-          {view === 'total' && (
-            <RevenueGroupOverview year={year} summary={summary} comparison={comparison} />
-          )}
-          {view === 'base' && (
-            <RevenueBaseComparison year={year} data={comparison} isLoading={comparisonLoading} />
-          )}
-
-          <Panel
-            title={`Doanh thu theo tháng — năm ${year}`}
-            action={
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  aria-expanded={chartOpen}
-                  onClick={toggleChart}
-                  className={`rounded-control px-2.5 py-1 text-xs font-medium text-tr-subtle hover:bg-tr-hover ${focusRing}`}
-                >
-                  {chartOpen ? 'Ẩn biểu đồ' : 'Hiện biểu đồ'}
-                </button>
-                {chartOpen && (
-                  <Segmented
-                    label="Chế độ xem biểu đồ"
-                    value={chartView}
-                    onChange={setChartView}
-                    options={CHART_VIEW_OPTIONS}
-                  />
-                )}
-              </div>
-            }
-          >
-            {chartOpen && (
-              <div className="h-48">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart
-                    data={chartView === 'monthly' ? chartData : cumulativeChartData}
-                    margin={{ top: 4, right: 8, bottom: 0, left: 8 }}
-                  >
-                    <CartesianGrid vertical={false} />
-                    <XAxis dataKey="name" {...AXIS_PROPS} />
-                    <YAxis
-                      {...AXIS_PROPS}
-                      tickFormatter={(v: number) => formatVNDShort(v)}
-                      width={64}
-                    />
-                    <Tooltip content={<RevenueChartTooltip />} />
-                    <Legend wrapperStyle={{ fontSize: 12 }} />
-                    {REVENUE_STAGE_ORDER.map((stage) => (
-                      <Bar
-                        key={stage}
-                        dataKey={stage}
-                        stackId="revenue"
-                        name={t.revenueStage[stage]}
-                        fill={REVENUE_STAGE_COLORS[stage]}
-                      />
-                    ))}
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            )}
-            {/* Bieu do cot chong 4 giai doan: khong the doc bang ban phim hay trinh
-            doc man hinh neu khong co bang kem theo. */}
-            {chartOpen && (
-              <ChartDataTable
-                caption={`Doanh thu ${year} theo tháng — ${chartView === 'monthly' ? 'theo tháng' : 'lũy kế'}`}
-                valueLabel="Tổng"
-                rows={(chartView === 'monthly' ? chartData : cumulativeChartData).map((row) => ({
-                  name: row.name,
-                  value: REVENUE_STAGE_ORDER.map(
-                    (stage) => `${t.revenueStage[stage]} ${formatVNDShort(row[stage])}`
-                  ).join(' · '),
-                }))}
+          {view !== 'forecast' && (
+            <div className="order-1 col-span-2 min-w-0 sm:order-none sm:col-span-1 sm:min-w-[200px] sm:flex-1 sm:max-w-xs">
+              <Input
+                value={term}
+                onChange={(e) => setTerm(e.target.value)}
+                placeholder={t.revenue.searchPlaceholder}
+                aria-label={t.card.customer}
               />
-            )}
-          </Panel>
-
-          {/* Bảng nhập doanh thu 12 tháng */}
-          {loadingMore && (
-            <p role="status" className="text-xs text-tr-muted">
-              Đang tải {loadingMore.loaded.toLocaleString('vi-VN')} /{' '}
-              {loadingMore.total.toLocaleString('vi-VN')} dòng doanh thu — tổng chân bảng sẽ đủ khi
-              tải xong.
-            </p>
-          )}
-          {isLoading ? (
-            <div className="rounded-panel border border-tr-border bg-tr-panel">
-              <SkeletonRows rows={6} cols={6} />
             </div>
-          ) : lines.length === 0 ? (
-            hasActiveFilters ? (
-              <EmptyState
-                message={t.revenue.noResults}
-                action={
-                  <Button variant="secondary" onClick={clearFilters}>
-                    {t.common.clearFilter}
-                  </Button>
-                }
+          )}
+          {view !== 'forecast' && (
+            <div className="order-3 w-full sm:order-none sm:w-44">
+              <Select
+                value={serviceId}
+                onChange={(e) => setServiceId(e.target.value)}
+                aria-label={t.revenue.service}
+              >
+                <option value="">Mọi dịch vụ</option>
+                {services.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+              </Select>
+            </div>
+          )}
+          {view !== 'forecast' && (
+            <div className="order-4 w-full sm:order-none sm:w-40">
+              <Select
+                value={status}
+                onChange={(e) => setStatus(e.target.value)}
+                aria-label={t.revenue.status}
+              >
+                <option value="">{t.common.all}</option>
+                {SERVICE_STATUS_ORDER.map((s) => (
+                  <option key={s} value={s}>
+                    {t.serviceStatus[s]}
+                  </option>
+                ))}
+              </Select>
+            </div>
+          )}
+          <div className="order-5 w-full sm:order-none sm:w-36">
+            <Select value={am} onChange={(e) => setAm(e.target.value)} aria-label={t.revenue.am}>
+              <option value="">Mọi AM</option>
+              {ams.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.name}
+                  {a.is_active ? '' : ' (đã nghỉ)'}
+                </option>
+              ))}
+              <option value="none">Chưa gán AM</option>
+            </Select>
+          </div>
+          {view !== 'forecast' && (
+            <div className="order-5 w-full sm:order-none sm:w-36">
+              <Select
+                value={contractKind}
+                onChange={(e) => setContractKind(e.target.value)}
+                aria-label={t.revenue.contractKind}
+              >
+                <option value="">Mọi loại HĐ</option>
+                {Object.entries(t.contractKind).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </Select>
+            </div>
+          )}
+          {view !== 'forecast' && (
+            <div className="order-5 w-full sm:order-none sm:w-36">
+              <Select
+                value={contractTerm}
+                onChange={(e) => setContractTerm(e.target.value)}
+                aria-label={t.revenue.contractTerm}
+              >
+                <option value="">Mọi thời hạn</option>
+                {Object.entries(t.contractTerm).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </Select>
+            </div>
+          )}
+          {/* KPI không lọc theo công nợ nên ẩn ô này ở màn KPI. */}
+          {!summaryView && (
+            <label
+              className="order-5 col-span-2 flex items-center gap-2 text-sm text-tr-text sm:order-none sm:col-span-1"
+              title={t.revenue.receivableHint}
+            >
+              <input
+                type="checkbox"
+                checked={debtOnly}
+                onChange={(e) => setDebtOnly(e.target.checked)}
+                className="h-4 w-4 rounded-compact border-tr-border"
               />
-            ) : (
-              <EmptyState
-                message={t.revenue.noLines}
-                action={
-                  <Button variant="primary" onClick={() => setLineForm({ open: true, line: null })}>
-                    <Plus size={16} /> {t.revenue.newLine}
-                  </Button>
-                }
-              />
-            )
-          ) : (
-            <div className="overflow-hidden rounded-panel border border-tr-border bg-tr-panel shadow-sm">
-              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 border-b border-tr-border px-3 py-2 text-xs text-tr-muted">
-                <span className="hidden flex-wrap items-center gap-3 md:flex">
-                  <label className="flex items-center gap-2 text-sm font-medium text-tr-text">
-                    <input
-                      id="revenue-group-by-customer"
-                      type="checkbox"
-                      checked={groupByCustomer}
-                      onChange={(event) => toggleGroupByCustomer(event.target.checked)}
-                      className="h-4 w-4 rounded border-tr-border"
+              Chỉ dòng còn công nợ
+            </label>
+          )}
+          {customerIds.length > 0 && (
+            <span className="order-6 col-span-2 inline-flex items-center gap-1 rounded-control bg-tr-hover px-2 py-1 text-xs text-tr-text sm:order-none sm:col-span-1">
+              {customerIds.length === 1
+                ? (customerOptions.find((c) => c.id === customerIds[0])?.name ?? '1 khách hàng')
+                : `${customerIds.length} khách hàng`}
+              <button
+                type="button"
+                onClick={() => setCustomerIds([])}
+                aria-label="Bỏ lọc khách hàng"
+                className={`rounded-control-inner px-1 text-tr-muted hover:text-tr-primary ${focusRing}`}
+              >
+                ×
+              </button>
+            </span>
+          )}
+          {hasActiveFilters && (
+            <Button
+              className="order-6 col-span-2 sm:order-none sm:col-span-1"
+              variant="ghost"
+              size="sm"
+              onClick={clearFilters}
+            >
+              {t.common.clearFilter}
+            </Button>
+          )}
+        </div>
+
+        {view === 'forecast' ? (
+          <RevenueForecastView year={year} amUserId={am} />
+        ) : view === 'kpi' ? (
+          <RevenueKpiView year={year} filters={baseFilters} />
+        ) : (
+          <>
+            {/* Phễu doanh thu năm: cùng một khoản tiền đi qua các giai đoạn */}
+            <RevenueFunnelCards
+              total={total}
+              detailed
+              lineCount={summary?.line_count ?? 0}
+              year={year}
+            />
+
+            {view === 'total' && (
+              <RevenueGroupOverview year={year} summary={summary} comparison={comparison} />
+            )}
+            {view === 'base' && (
+              <RevenueBaseComparison year={year} data={comparison} isLoading={comparisonLoading} />
+            )}
+
+            <Panel
+              title={`Doanh thu theo tháng — năm ${year}`}
+              action={
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    aria-expanded={chartOpen}
+                    onClick={toggleChart}
+                    className={`rounded-control px-2.5 py-1 text-xs font-medium text-tr-subtle hover:bg-tr-hover ${focusRing}`}
+                  >
+                    {chartOpen ? 'Ẩn biểu đồ' : 'Hiện biểu đồ'}
+                  </button>
+                  {chartOpen && (
+                    <Segmented
+                      label="Chế độ xem biểu đồ"
+                      value={chartView}
+                      onChange={setChartView}
+                      options={CHART_VIEW_OPTIONS}
                     />
-                    Nhóm theo khách hàng
-                  </label>
-                  {groupByCustomer && multiLineGroups.length > 0 && (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => setCollapsed(new Set())}
-                        className={`rounded-control-inner px-1 py-0.5 hover:text-tr-primary ${focusRing}`}
-                      >
-                        Mở tất cả
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setCollapsed(new Set(multiLineGroups.map((g) => g.customer_id)))
-                        }
-                        className={`rounded-control-inner px-1 py-0.5 hover:text-tr-primary ${focusRing}`}
-                      >
-                        Thu gọn tất cả
-                      </button>
-                    </>
                   )}
-                </span>
-                <span className="inline-flex items-center gap-1.5" title={t.revenue.guideFlow}>
-                  <Info size={12} className="shrink-0" aria-hidden="true" />
-                  {t.revenue.guide}
-                </span>
-                <span className="flex flex-wrap items-center gap-3">
-                  {REVENUE_STAGE_ORDER.map((stage) => (
-                    <span key={stage} className="flex items-center gap-1.5">
-                      <RevenueStageGlyph stage={stage} />
-                      {t.revenueStage[stage]}
-                    </span>
-                  ))}
-                </span>
-              </div>
-              <div className="divide-y divide-tr-border md:hidden">
-                {lines.slice(0, renderLimit).map((line) => {
-                  const paid = MONTHS.filter(
-                    (month) => line.months[periodOf(year, month)]?.stage === 'paid'
-                  ).length;
-                  return (
-                    <button
-                      key={line.id}
-                      type="button"
-                      onClick={() => setMonthsFor(line)}
-                      className="flex min-h-24 w-full flex-col gap-2 px-3 py-3 text-left text-tr-text"
+                </div>
+              }
+            >
+              {chartOpen && (
+                <div className="h-48">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart
+                      data={chartView === 'monthly' ? chartData : cumulativeChartData}
+                      margin={{ top: 4, right: 8, bottom: 0, left: 8 }}
                     >
-                      <span className="flex w-full items-start justify-between gap-3">
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate text-sm font-semibold">
-                            {line.customer_name}
-                          </span>
-                          <span className="block truncate text-xs text-tr-muted">
-                            {line.service_name ?? 'Chưa gán dịch vụ'}
-                          </span>
-                        </span>
-                        <span className="shrink-0 text-sm font-semibold tabular-nums">
-                          {formatVNDShort(line.totals.amount_vnd)}
-                        </span>
-                      </span>
-                      <span className="grid h-2 w-full grid-cols-12 gap-0.5" aria-hidden="true">
-                        {MONTHS.map((month) => {
-                          const stage = line.months[periodOf(year, month)]?.stage;
-                          return (
-                            <span
-                              key={month}
-                              className={`rounded-full ${stage === 'paid' ? 'bg-tr-success' : stage ? 'bg-tr-warning' : 'bg-tr-hover-strong'}`}
-                            />
-                          );
-                        })}
-                      </span>
-                      <span className="text-xs text-tr-muted">Đã thu {paid}/12 tháng</span>
-                    </button>
-                  );
-                })}
+                      <CartesianGrid vertical={false} />
+                      <XAxis dataKey="name" {...AXIS_PROPS} />
+                      <YAxis
+                        {...AXIS_PROPS}
+                        tickFormatter={(v: number) => formatVNDShort(v)}
+                        width={64}
+                      />
+                      <Tooltip content={<RevenueChartTooltip />} />
+                      <Legend wrapperStyle={{ fontSize: 12 }} />
+                      {REVENUE_STAGE_ORDER.map((stage) => (
+                        <Bar
+                          key={stage}
+                          dataKey={stage}
+                          stackId="revenue"
+                          name={t.revenueStage[stage]}
+                          fill={REVENUE_STAGE_COLORS[stage]}
+                        />
+                      ))}
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              )}
+              {/* Bieu do cot chong 4 giai doan: khong the doc bang ban phim hay trinh
+            doc man hinh neu khong co bang kem theo. */}
+              {chartOpen && (
+                <ChartDataTable
+                  caption={`Doanh thu ${year} theo tháng — ${chartView === 'monthly' ? 'theo tháng' : 'lũy kế'}`}
+                  valueLabel="Tổng"
+                  rows={(chartView === 'monthly' ? chartData : cumulativeChartData).map((row) => ({
+                    name: row.name,
+                    value: REVENUE_STAGE_ORDER.map(
+                      (stage) => `${t.revenueStage[stage]} ${formatVNDShort(row[stage])}`
+                    ).join(' · '),
+                  }))}
+                />
+              )}
+            </Panel>
+
+            {/* Bảng nhập doanh thu 12 tháng */}
+            {loadingMore && (
+              <p role="status" className="text-xs text-tr-muted">
+                Đang tải {loadingMore.loaded.toLocaleString('vi-VN')} /{' '}
+                {loadingMore.total.toLocaleString('vi-VN')} dòng doanh thu — tổng chân bảng sẽ đủ
+                khi tải xong.
+              </p>
+            )}
+            {isLoading ? (
+              <div className="rounded-panel border border-tr-border bg-tr-panel">
+                <SkeletonRows rows={6} cols={6} />
               </div>
-              <div className="tr-scroll hidden max-h-[70vh] overflow-auto md:block">
-                <table className="w-full text-sm">
-                  <TableHead className="sticky top-0 z-20 shadow-[0_1px_0_var(--tr-border)]">
-                    <tr>
-                      <th
-                        scope="col"
-                        className="sticky top-0 left-0 z-30 min-w-64 border-r border-tr-border bg-tr-surface px-3 py-2.5"
-                      >
-                        <span className="flex items-center justify-between gap-2">
-                          {t.card.customer}
-                          <RevenueCustomerFilter
-                            options={customerOptions}
-                            selected={customerIds}
-                            onChange={setCustomerIds}
-                          />
-                        </span>
-                      </th>
-                      <th scope="col" className="px-3 py-2.5 whitespace-nowrap">
-                        {t.revenue.am}
-                      </th>
-                      <th scope="col" className="px-3 py-2.5 whitespace-nowrap">
-                        {t.revenue.contractKind}
-                      </th>
-                      <th scope="col" className="px-3 py-2.5 whitespace-nowrap">
-                        {t.revenue.contractTerm}
-                      </th>
-                      <th scope="col" className="px-3 py-2.5 whitespace-nowrap">
-                        {t.revenue.service}
-                      </th>
-                      <th scope="col" className="px-3 py-2.5 whitespace-nowrap">
-                        {t.revenue.status}
-                      </th>
-                      <th
-                        scope="col"
-                        className="px-3 py-2.5 text-right whitespace-nowrap"
-                        aria-sort={
-                          totalSort === 'desc'
-                            ? 'descending'
-                            : totalSort === 'asc'
-                              ? 'ascending'
-                              : 'none'
-                        }
-                      >
+            ) : lines.length === 0 ? (
+              hasActiveFilters ? (
+                <EmptyState
+                  message={t.revenue.noResults}
+                  action={
+                    <Button variant="secondary" onClick={clearFilters}>
+                      {t.common.clearFilter}
+                    </Button>
+                  }
+                />
+              ) : (
+                <EmptyState
+                  message={t.revenue.noLines}
+                  action={
+                    <Button
+                      variant="primary"
+                      onClick={() => setLineForm({ open: true, line: null })}
+                    >
+                      <Plus size={16} /> {t.revenue.newLine}
+                    </Button>
+                  }
+                />
+              )
+            ) : (
+              <div className="overflow-hidden rounded-panel border border-tr-border bg-tr-panel shadow-sm">
+                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 border-b border-tr-border px-3 py-2 text-xs text-tr-muted">
+                  <span className="hidden flex-wrap items-center gap-3 md:flex">
+                    <label className="flex items-center gap-2 text-sm font-medium text-tr-text">
+                      <input
+                        id="revenue-group-by-customer"
+                        type="checkbox"
+                        checked={groupByCustomer}
+                        onChange={(event) => toggleGroupByCustomer(event.target.checked)}
+                        className="h-4 w-4 rounded-compact border-tr-border"
+                      />
+                      Nhóm theo khách hàng
+                    </label>
+                    {groupByCustomer && multiLineGroups.length > 0 && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => setCollapsed(new Set())}
+                          className={`rounded-control-inner px-1 py-0.5 hover:text-tr-primary ${focusRing}`}
+                        >
+                          Mở tất cả
+                        </button>
                         <button
                           type="button"
                           onClick={() =>
-                            setTotalSort((prev) =>
-                              prev === null ? 'desc' : prev === 'desc' ? 'asc' : null
-                            )
+                            setCollapsed(new Set(multiLineGroups.map((g) => g.customer_id)))
                           }
-                          title="Sắp xếp theo doanh thu: lớn → nhỏ, nhỏ → lớn, mặc định"
-                          className={`inline-flex items-center gap-1 rounded-control-inner px-1 py-0.5 transition hover:bg-tr-hover hover:text-tr-primary ${totalSort ? 'text-tr-primary' : ''} ${focusRing}`}
+                          className={`rounded-control-inner px-1 py-0.5 hover:text-tr-primary ${focusRing}`}
                         >
-                          {t.revenue.total}
-                          {totalSort === 'desc' ? (
-                            <ArrowDown size={13} aria-hidden="true" />
-                          ) : totalSort === 'asc' ? (
-                            <ArrowUp size={13} aria-hidden="true" />
-                          ) : (
-                            <ArrowUpDown size={13} aria-hidden="true" className="text-tr-muted" />
-                          )}
+                          Thu gọn tất cả
                         </button>
-                      </th>
-                      <th scope="col" className="px-3 py-2.5 text-right whitespace-nowrap">
-                        {t.revenue.receivable}
-                      </th>
-                      {MONTHS.map((m) => (
+                      </>
+                    )}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5" title={t.revenue.guideFlow}>
+                    <Info size={14} className="shrink-0" aria-hidden="true" />
+                    {t.revenue.guide}
+                  </span>
+                  <span className="flex flex-wrap items-center gap-3">
+                    {REVENUE_STAGE_ORDER.map((stage) => (
+                      <span key={stage} className="flex items-center gap-1.5">
+                        <RevenueStageGlyph stage={stage} />
+                        {t.revenueStage[stage]}
+                      </span>
+                    ))}
+                  </span>
+                </div>
+                <div className="divide-y divide-tr-border md:hidden">
+                  {lines.slice(0, renderLimit).map((line) => {
+                    const paid = MONTHS.filter(
+                      (month) => line.months[periodOf(year, month)]?.stage === 'paid'
+                    ).length;
+                    return (
+                      <button
+                        key={line.id}
+                        type="button"
+                        onClick={() => setMonthsFor(line)}
+                        className="flex min-h-24 w-full flex-col gap-2 px-3 py-3 text-left text-tr-text"
+                      >
+                        <span className="flex w-full items-start justify-between gap-3">
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-sm font-semibold">
+                              {line.customer_name}
+                            </span>
+                            <span className="block truncate text-xs text-tr-muted">
+                              {line.service_name ?? 'Chưa gán dịch vụ'}
+                            </span>
+                          </span>
+                          <span className="shrink-0 text-sm font-semibold tabular-nums">
+                            {formatVNDShort(line.totals.amount_vnd)}
+                          </span>
+                        </span>
+                        <span className="grid h-2 w-full grid-cols-12 gap-0.5" aria-hidden="true">
+                          {MONTHS.map((month) => {
+                            const stage = line.months[periodOf(year, month)]?.stage;
+                            return (
+                              <span
+                                key={month}
+                                className={`rounded-full ${stage === 'paid' ? 'bg-tr-success' : stage ? 'bg-tr-warning' : 'bg-tr-hover-strong'}`}
+                              />
+                            );
+                          })}
+                        </span>
+                        <span className="text-xs text-tr-muted">Đã thu {paid}/12 tháng</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="tr-scroll hidden max-h-[70vh] overflow-auto md:block">
+                  <table className="w-full text-sm">
+                    <TableHead className="sticky top-0 z-20 shadow-[0_1px_0_var(--tr-border)]">
+                      <tr>
                         <th
                           scope="col"
-                          key={m}
-                          className="px-2 py-2.5 text-right whitespace-nowrap"
+                          className="sticky top-0 left-0 z-30 min-w-64 border-r border-tr-border bg-tr-surface px-3 py-2.5"
+                        >
+                          <span className="flex items-center justify-between gap-2">
+                            {t.card.customer}
+                            <RevenueCustomerFilter
+                              options={customerOptions}
+                              selected={customerIds}
+                              onChange={setCustomerIds}
+                            />
+                          </span>
+                        </th>
+                        <th scope="col" className="px-3 py-2.5 whitespace-nowrap">
+                          {t.revenue.am}
+                        </th>
+                        <th scope="col" className="px-3 py-2.5 whitespace-nowrap">
+                          {t.revenue.contractKind}
+                        </th>
+                        <th scope="col" className="px-3 py-2.5 whitespace-nowrap">
+                          {t.revenue.contractTerm}
+                        </th>
+                        <th scope="col" className="px-3 py-2.5 whitespace-nowrap">
+                          {t.revenue.service}
+                        </th>
+                        <th scope="col" className="px-3 py-2.5 whitespace-nowrap">
+                          {t.revenue.status}
+                        </th>
+                        <th
+                          scope="col"
+                          className="px-3 py-2.5 text-right whitespace-nowrap"
+                          aria-sort={
+                            totalSort === 'desc'
+                              ? 'descending'
+                              : totalSort === 'asc'
+                                ? 'ascending'
+                                : 'none'
+                          }
                         >
                           <button
-                            onClick={(e) => {
-                              setBulkMonth(m);
-                              bulkPopover.show(e);
-                            }}
-                            title={t.revenue.setStageForMonth}
-                            aria-label={`${t.revenue.setStageForMonth}: ${t.revenue.month} ${m}`}
-                            className={`rounded-control-inner px-1 py-0.5 transition hover:bg-tr-hover hover:text-tr-primary ${focusRing}`}
+                            type="button"
+                            onClick={() =>
+                              setTotalSort((prev) =>
+                                prev === null ? 'desc' : prev === 'desc' ? 'asc' : null
+                              )
+                            }
+                            title="Sắp xếp theo doanh thu: lớn → nhỏ, nhỏ → lớn, mặc định"
+                            className={`inline-flex items-center gap-1 rounded-control-inner px-1 py-0.5 transition hover:bg-tr-hover hover:text-tr-primary ${totalSort ? 'text-tr-primary' : ''} ${focusRing}`}
                           >
-                            {t.revenue.month} {m}
+                            {t.revenue.total}
+                            {totalSort === 'desc' ? (
+                              <ArrowDown size={14} aria-hidden="true" />
+                            ) : totalSort === 'asc' ? (
+                              <ArrowUp size={14} aria-hidden="true" />
+                            ) : (
+                              <ArrowUpDown size={14} aria-hidden="true" className="text-tr-muted" />
+                            )}
                           </button>
                         </th>
-                      ))}
-                      <th scope="col" className="px-2 py-2.5"></th>
-                    </tr>
-                  </TableHead>
-                  <tbody className="divide-y divide-tr-border">
-                    {tableRows
-                      .slice(0, renderLimit)
-                      .map((row) =>
-                        row.kind === 'line'
-                          ? renderLine(row.line, row.grouped)
-                          : row.kind === 'header'
-                            ? renderGroupHeader(row.group)
-                            : renderAddRow(row.group)
-                      )}
-                  </tbody>
-                  <tfoot className="sticky bottom-0 z-20 bg-tr-surface text-sm font-semibold shadow-[0_-1px_0_var(--tr-border)]">
-                    <tr>
-                      <td className="sticky bottom-0 left-0 z-30 border-r border-tr-border bg-tr-surface px-3 py-2 text-tr-subtle">
-                        {t.revenue.grandTotal}
-                      </td>
-                      {/* AM, loại HĐ, thời hạn, dịch vụ, tình trạng */}
-                      <td colSpan={5} />
-                      <td className="px-3 py-2 text-right tabular-nums text-tr-text">
-                        {formatVNDInput(grandTotal) || '0'}
-                      </td>
-                      <td />
-                      {monthTotals.map((value, i) => (
-                        <td key={i} className="px-2 py-2 text-right tabular-nums text-tr-text">
-                          {formatVNDInput(value) || '—'}
+                        <th scope="col" className="px-3 py-2.5 text-right whitespace-nowrap">
+                          {t.revenue.receivable}
+                        </th>
+                        {MONTHS.map((m) => (
+                          <th
+                            scope="col"
+                            key={m}
+                            className="px-2 py-2.5 text-right whitespace-nowrap"
+                          >
+                            <button
+                              onClick={(e) => {
+                                setBulkMonth(m);
+                                bulkPopover.show(e);
+                              }}
+                              title={t.revenue.setStageForMonth}
+                              aria-label={`${t.revenue.setStageForMonth}: ${t.revenue.month} ${m}`}
+                              className={`rounded-control-inner px-1 py-0.5 transition hover:bg-tr-hover hover:text-tr-primary ${focusRing}`}
+                            >
+                              {t.revenue.month} {m}
+                            </button>
+                          </th>
+                        ))}
+                        <th scope="col" className="px-2 py-2.5"></th>
+                      </tr>
+                    </TableHead>
+                    <tbody className="divide-y divide-tr-border">
+                      {tableRows
+                        .slice(0, renderLimit)
+                        .map((row) =>
+                          row.kind === 'line'
+                            ? renderLine(row.line, row.grouped)
+                            : row.kind === 'header'
+                              ? renderGroupHeader(row.group)
+                              : renderAddRow(row.group)
+                        )}
+                    </tbody>
+                    <tfoot className="sticky bottom-0 z-20 bg-tr-surface text-sm font-semibold shadow-[0_-1px_0_var(--tr-border)]">
+                      <tr>
+                        <td className="sticky bottom-0 left-0 z-30 border-r border-tr-border bg-tr-surface px-3 py-2 text-tr-subtle">
+                          {t.revenue.grandTotal}
                         </td>
-                      ))}
-                      <td />
-                    </tr>
-                  </tfoot>
-                </table>
+                        {/* AM, loại HĐ, thời hạn, dịch vụ, tình trạng */}
+                        <td colSpan={5} />
+                        <td className="px-3 py-2 text-right tabular-nums text-tr-text">
+                          {formatVNDInput(grandTotal) || '0'}
+                        </td>
+                        <td />
+                        {monthTotals.map((value, i) => (
+                          <td key={i} className="px-2 py-2 text-right tabular-nums text-tr-text">
+                            {formatVNDInput(value) || '—'}
+                          </td>
+                        ))}
+                        <td />
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+                {hiddenRevenueRows > 0 && (
+                  <LoadMoreSentinel
+                    hasMore
+                    loading={false}
+                    progress={renderLimit}
+                    onLoadMore={renderMoreRows}
+                    label={`Hiện thêm ${Math.min(hiddenRevenueRows, REVENUE_RENDER_STEP)} dòng (còn ${hiddenRevenueRows})`}
+                  />
+                )}
               </div>
-              {hiddenRevenueRows > 0 && (
-                <LoadMoreSentinel
-                  hasMore
-                  loading={false}
-                  progress={renderLimit}
-                  onLoadMore={renderMoreRows}
-                  label={`Hiện thêm ${Math.min(hiddenRevenueRows, REVENUE_RENDER_STEP)} dòng (còn ${hiddenRevenueRows})`}
-                />
-              )}
-            </div>
-          )}
-        </>
-      )}
-
-      {/* Chuyển trạng thái toàn bộ một tháng */}
-      <Popover
-        open={bulkPopover.open}
-        anchor={bulkPopover.anchor}
-        onClose={() => {
-          bulkPopover.close();
-          setBulkMonth(null);
-        }}
-        title={
-          bulkMonth === null
-            ? 'Chuyển trạng thái theo tháng'
-            : `${t.revenue.setStageForMonth} ${bulkMonth}/${year}`
-        }
-        onBack={bulkMonth === null ? undefined : () => setBulkMonth(null)}
-        width={260}
-      >
-        {bulkMonth === null ? (
-          <div className="grid grid-cols-3 gap-1">
-            {MONTHS.map((month) => (
-              <button
-                key={month}
-                type="button"
-                onClick={() => setBulkMonth(month)}
-                className={`min-h-11 rounded-control text-sm text-tr-text hover:bg-tr-hover ${focusRing}`}
-              >
-                Tháng {month}
-              </button>
-            ))}
-          </div>
-        ) : (
-          <>
-            <p className="mb-2 text-xs text-tr-muted">
-              {loadingMore
-                ? 'Bảng đang tải dở, đợi tải xong rồi mới chuyển trạng thái hàng loạt.'
-                : `Áp dụng cho ${lines.length} dòng đang hiển thị, chỉ với tháng đã có số liệu.`}
-            </p>
-            {!loadingMore &&
-              REVENUE_STAGE_ORDER.map((stage) => (
-                <PopoverItem
-                  key={stage}
-                  icon={
-                    <span
-                      className="inline-block h-2.5 w-2.5 rounded-full"
-                      style={{ backgroundColor: REVENUE_STAGE_COLORS[stage] }}
-                    />
-                  }
-                  onClick={() => {
-                    bulkStage.mutate({ period: periodOf(year, bulkMonth), stage });
-                    bulkPopover.close();
-                    setBulkMonth(null);
-                  }}
-                >
-                  {t.revenueStage[stage]}
-                </PopoverItem>
-              ))}
+            )}
           </>
         )}
-      </Popover>
 
-      <Suspense fallback={null}>
-        {lineForm.open && (
-          <RevenueLineForm
-            open
-            line={lineForm.line}
-            defaultCustomerId={lineForm.customerId}
-            year={year}
-            onClose={() => setLineForm({ open: false })}
-          />
-        )}
-        {monthsFor !== null && (
-          <MonthlyRevenueModal
-            open
-            line={monthsFor}
-            year={year}
-            onClose={() => setMonthsFor(null)}
-          />
-        )}
-        {catalogOpen && <ServiceCatalog open onClose={() => setCatalogOpen(false)} />}
-        {importOpen && (
-          <RevenueImportDialog
-            year={year}
-            filters={baseFilters}
-            onClose={() => setImportOpen(false)}
-          />
-        )}
-        {anchorFor !== null && (
-          <RevenueAnchorDialog line={anchorFor} year={year} onClose={() => setAnchorFor(null)} />
-        )}
-      </Suspense>
-      <ConfirmDialog
-        open={retroSave !== null}
-        title="Nhập bù trước mốc phân nhóm"
-        confirmLabel="Vẫn lưu"
-        message={
-          retroSave
-            ? `${formatPeriod(retroSave.period)} nằm trước tháng có doanh thu đầu tiên hiện tại (${formatPeriod(retroSave.line.anchor.first_period)}). Lưu số này sẽ lùi mốc về ${formatPeriod(retroSave.period)}: 12 tháng Mới / Mở rộng bắt đầu sớm hơn và một số tháng sẽ chuyển sang Nền, báo cáo các năm liên quan thay đổi theo.`
-            : ''
-        }
-        onCancel={() => setRetroSave(null)}
-        onConfirm={() => {
-          if (retroSave)
-            saveCell.mutate(
-              {
-                lineId: retroSave.line.id,
-                period: retroSave.period,
-                amount_vnd: retroSave.amount_vnd,
-              },
-              { onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['revenues'] }) }
-            );
-          setRetroSave(null);
-        }}
-      />
-      <ConfirmDialog
-        open={deleteId !== null}
-        message="Xóa dòng dịch vụ này? Toàn bộ doanh thu đã nhập của dòng sẽ bị xóa theo."
-        onCancel={() => setDeleteId(null)}
-        onConfirm={() => {
-          if (deleteId) remove.mutate(deleteId);
-          setDeleteId(null);
-        }}
-      />
+        {/* Menu "…" tren dien thoai: thao tac phu cua trang. */}
+        <Popover
+          open={moreMenu.open}
+          anchor={moreMenu.anchor}
+          onClose={moreMenu.close}
+          title="Thao tác doanh thu"
+          width={240}
+        >
+          <PopoverItem
+            icon={<FileSpreadsheet size={16} aria-hidden="true" />}
+            onClick={() => {
+              moreMenu.close();
+              setImportOpen(true);
+            }}
+          >
+            Nhập Excel
+          </PopoverItem>
+          <PopoverItem
+            icon={<Settings2 size={16} aria-hidden="true" />}
+            onClick={() => {
+              moreMenu.close();
+              setCatalogOpen(true);
+            }}
+          >
+            {t.service.manage}
+          </PopoverItem>
+          <PopoverItem
+            icon={<Download size={16} aria-hidden="true" />}
+            onClick={() => {
+              moreMenu.close();
+              window.location.href = '/api/export/revenues.csv';
+            }}
+          >
+            Xuất CSV
+          </PopoverItem>
+          <PopoverItem
+            icon={<CalendarRange size={16} aria-hidden="true" />}
+            onClick={() => {
+              const anchor = moreMenu.anchor;
+              moreMenu.close();
+              setBulkMonth(null);
+              bulkPopover.showAt(anchor);
+            }}
+          >
+            Chuyển trạng thái theo tháng
+          </PopoverItem>
+        </Popover>
+
+        {/* Chuyển trạng thái toàn bộ một tháng */}
+        <Popover
+          open={bulkPopover.open}
+          anchor={bulkPopover.anchor}
+          onClose={() => {
+            bulkPopover.close();
+            setBulkMonth(null);
+          }}
+          title={
+            bulkMonth === null
+              ? 'Chuyển trạng thái theo tháng'
+              : `${t.revenue.setStageForMonth} ${bulkMonth}/${year}`
+          }
+          onBack={bulkMonth === null ? undefined : () => setBulkMonth(null)}
+          width={260}
+        >
+          {bulkMonth === null ? (
+            <div className="grid grid-cols-3 gap-1">
+              {MONTHS.map((month) => (
+                <button
+                  key={month}
+                  type="button"
+                  onClick={() => setBulkMonth(month)}
+                  className={`min-h-11 rounded-control text-sm text-tr-text hover:bg-tr-hover ${focusRing}`}
+                >
+                  Tháng {month}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <>
+              <p className="mb-2 text-xs text-tr-muted">
+                {loadingMore
+                  ? 'Bảng đang tải dở, đợi tải xong rồi mới chuyển trạng thái hàng loạt.'
+                  : `Áp dụng cho ${lines.length} dòng đang hiển thị, chỉ với tháng đã có số liệu.`}
+              </p>
+              {!loadingMore &&
+                REVENUE_STAGE_ORDER.map((stage) => (
+                  <PopoverItem
+                    key={stage}
+                    icon={
+                      <span
+                        className="inline-block h-2.5 w-2.5 rounded-full"
+                        style={{ backgroundColor: REVENUE_STAGE_COLORS[stage] }}
+                      />
+                    }
+                    onClick={() => {
+                      bulkStage.mutate({ period: periodOf(year, bulkMonth), stage });
+                      bulkPopover.close();
+                      setBulkMonth(null);
+                    }}
+                  >
+                    {t.revenueStage[stage]}
+                  </PopoverItem>
+                ))}
+            </>
+          )}
+        </Popover>
+
+        <Suspense fallback={null}>
+          {lineForm.open && (
+            <RevenueLineForm
+              open
+              line={lineForm.line}
+              defaultCustomerId={lineForm.customerId}
+              year={year}
+              onClose={() => setLineForm({ open: false })}
+            />
+          )}
+          {monthsFor !== null && (
+            <MonthlyRevenueModal
+              open
+              line={monthsFor}
+              year={year}
+              onClose={() => setMonthsFor(null)}
+            />
+          )}
+          {catalogOpen && <ServiceCatalog open onClose={() => setCatalogOpen(false)} />}
+          {importOpen && (
+            <RevenueImportDialog
+              year={year}
+              filters={baseFilters}
+              onClose={() => setImportOpen(false)}
+            />
+          )}
+          {anchorFor !== null && (
+            <RevenueAnchorDialog line={anchorFor} year={year} onClose={() => setAnchorFor(null)} />
+          )}
+        </Suspense>
+        <ConfirmDialog
+          open={retroSave !== null}
+          title="Nhập bù trước mốc phân nhóm"
+          confirmLabel="Vẫn lưu"
+          message={
+            retroSave
+              ? `${formatPeriod(retroSave.period)} nằm trước tháng có doanh thu đầu tiên hiện tại (${formatPeriod(retroSave.line.anchor.first_period)}). Lưu số này sẽ lùi mốc về ${formatPeriod(retroSave.period)}: 12 tháng Mới / Mở rộng bắt đầu sớm hơn và một số tháng sẽ chuyển sang Nền, báo cáo các năm liên quan thay đổi theo.`
+              : ''
+          }
+          onCancel={() => setRetroSave(null)}
+          onConfirm={() => {
+            if (retroSave)
+              saveCell.mutate(
+                {
+                  lineId: retroSave.line.id,
+                  period: retroSave.period,
+                  amount_vnd: retroSave.amount_vnd,
+                },
+                { onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['revenues'] }) }
+              );
+            setRetroSave(null);
+          }}
+        />
+        <ConfirmDialog
+          open={deleteId !== null}
+          message="Xóa dòng dịch vụ này? Toàn bộ doanh thu đã nhập của dòng sẽ bị xóa theo."
+          onCancel={() => setDeleteId(null)}
+          onConfirm={() => {
+            if (deleteId) remove.mutate(deleteId);
+            setDeleteId(null);
+          }}
+        />
+      </Tabs>
     </PageShell>
   );
 }
@@ -1472,27 +1507,13 @@ function recomputeTotals(line: RevenueLine): RevenueLine {
   return { ...line, totals: totalsFromCells(Object.values(line.months)) };
 }
 
-/** Badge trạng thái dùng token semantic để tự đổi theo theme. */
-function StatusChip({ status, children }: { status: ServiceStatus; children: string }) {
-  const classes: Record<ServiceStatus, string> = {
-    using:
-      'border-service-status-using-fg/35 bg-service-status-using-bg text-service-status-using-fg',
-    pending:
-      'border-service-status-pending-fg/35 bg-service-status-pending-bg text-service-status-pending-fg',
-    paused:
-      'border-service-status-paused-fg/35 bg-service-status-paused-bg text-service-status-paused-fg',
-    stopped:
-      'border-service-status-stopped-fg/35 bg-service-status-stopped-bg text-service-status-stopped-fg',
-  };
-  return (
-    <span
-      className={`inline-flex w-fit items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap ${classes[status]}`}
-    >
-      <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
-      {children}
-    </span>
-  );
-}
+/** Trang thai dich vu -> tone y nghia cua `Badge` (1.47.0, thay StatusChip tu dung). */
+const SERVICE_STATUS_TONE: Record<ServiceStatus, BadgeTone> = {
+  using: 'success',
+  pending: 'warning',
+  paused: 'neutral',
+  stopped: 'danger',
+};
 
 function RevenueStageGlyph({ stage }: { stage: RevenueStage }) {
   const Glyph =
@@ -1503,7 +1524,7 @@ function RevenueStageGlyph({ stage }: { stage: RevenueStage }) {
         : stage === 'invoiced'
           ? FileText
           : CircleCheck;
-  return <Glyph size={12} aria-hidden="true" style={{ color: REVENUE_STAGE_COLORS[stage] }} />;
+  return <Glyph size={14} aria-hidden="true" style={{ color: REVENUE_STAGE_COLORS[stage] }} />;
 }
 
 /** Tooltip biểu đồ: liệt kê từng giai đoạn của tháng kèm tổng cộng — dễ đọc ở cả hai theme. */

@@ -89,7 +89,7 @@ export function ServiceCatalog({ open, onClose }: { open: boolean; onClose: () =
         </Button>
       }
     >
-      <div className="mb-4 grid grid-cols-1 gap-2 rounded-lg border border-tr-border bg-tr-surface p-3 sm:grid-cols-12">
+      <div className="mb-4 grid grid-cols-1 gap-2 rounded-panel border border-tr-border bg-tr-surface p-3 sm:grid-cols-12">
         <div className="sm:col-span-4">
           <Input
             value={draft.name}
@@ -124,12 +124,12 @@ export function ServiceCatalog({ open, onClose }: { open: boolean; onClose: () =
             disabled={!draft.name.trim() || save.isPending}
             onClick={() => save.mutate()}
           >
-            {editingId ? <Check size={15} /> : <Plus size={15} />}
+            {editingId ? <Check size={16} /> : <Plus size={16} />}
             {editingId ? t.common.save : t.common.add}
           </Button>
           {editingId && (
             <Button variant="ghost" onClick={reset} title={t.common.cancel}>
-              <X size={15} />
+              <X size={16} />
             </Button>
           )}
         </div>
@@ -138,7 +138,7 @@ export function ServiceCatalog({ open, onClose }: { open: boolean; onClose: () =
       {services.length === 0 ? (
         <EmptyState message={t.service.noServices} />
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-tr-border">
+        <div className="overflow-x-auto rounded-control border border-tr-border">
           <table className="w-full text-sm">
             <TableHead>
               <tr>

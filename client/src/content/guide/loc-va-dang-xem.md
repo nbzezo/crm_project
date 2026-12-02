@@ -3,12 +3,12 @@ Dạng xem lưu trong địa chỉ trang, nên F5 hay gửi link cho đồng ngh
 
 ## Bốn dạng xem
 
-| Dạng | Trả lời câu hỏi |
-|---|---|
-| **Kanban** | Việc đang nằm ở bước nào |
-| **Lịch** | Tuần này có gì đến hạn |
+| Dạng               | Trả lời câu hỏi                                 |
+| ------------------ | ----------------------------------------------- |
+| **Kanban**         | Việc đang nằm ở bước nào                        |
+| **Lịch**           | Tuần này có gì đến hạn                          |
 | **Dòng thời gian** | Việc nào chồng lên việc nào, cái gì chặn cái gì |
-| **Bảng tính** | So sánh nhiều việc theo cột, sắp xếp, nhìn số |
+| **Bảng tính**      | So sánh nhiều việc theo cột, sắp xếp, nhìn số   |
 
 Đổi dạng xem bằng chip cạnh tên bảng, hoặc thanh dock dưới đáy màn hình. Dữ liệu luôn là **của riêng
 bảng đó**.

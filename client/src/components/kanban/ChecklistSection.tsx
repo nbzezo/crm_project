@@ -73,13 +73,13 @@ export function ChecklistSection({ cardId, items }: { cardId: number; items: Che
         {items.map((item) => (
           <li
             key={item.id}
-            className="group flex items-center gap-2 rounded px-1 py-0.5 hover:bg-tr-hover"
+            className="group flex items-center gap-2 rounded-control px-1 py-0.5 hover:bg-tr-hover"
           >
             <input
               type="checkbox"
               checked={!!item.is_done}
               onChange={(e) => toggle.mutate({ id: item.id, is_done: e.target.checked })}
-              className="h-4 w-4 rounded border-tr-border text-tr-primary"
+              className="h-4 w-4 rounded-compact border-tr-border text-tr-primary"
             />
             <span
               className={`flex-1 text-sm ${item.is_done ? 'text-tr-muted line-through' : 'text-tr-text'}`}
@@ -93,14 +93,14 @@ export function ChecklistSection({ cardId, items }: { cardId: number; items: Che
               className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-tr-muted opacity-100 transition hover:bg-tr-hover hover:text-tr-primary hoverable:opacity-0 hoverable:group-hover:opacity-100 fine:h-7 fine:w-7"
               title="Chuyển thành việc con (có hạn và ưu tiên riêng)"
             >
-              <ArrowUpRight size={13} />
+              <ArrowUpRight size={14} />
             </button>
             <button
               onClick={() => remove.mutate(item.id)}
               aria-label="Xóa mục checklist"
               className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-tr-muted opacity-100 transition hover:bg-tr-hover hover:text-tr-danger hoverable:opacity-0 hoverable:group-hover:opacity-100 fine:h-7 fine:w-7"
             >
-              <Trash2 size={13} />
+              <Trash2 size={14} />
             </button>
           </li>
         ))}
@@ -126,7 +126,7 @@ export function ChecklistSection({ cardId, items }: { cardId: number; items: Che
         ) : (
           <button
             onClick={() => setAdding(true)}
-            className="inline-flex items-center gap-1 rounded px-1 py-1 text-sm text-tr-subtle hover:text-tr-text"
+            className="inline-flex items-center gap-1 rounded-control px-1 py-1 text-sm text-tr-subtle hover:text-tr-text"
           >
             <Plus size={14} /> {t.card.addChecklistItem}
           </button>

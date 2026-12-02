@@ -70,7 +70,7 @@ function SkipFlowDialog() {
             type="checkbox"
             checked={applyAll}
             onChange={(e) => setApplyAll(e.target.checked)}
-            className="h-4 w-4 rounded border-tr-border"
+            className="h-4 w-4 rounded-compact border-tr-border"
           />
           Áp dụng cho cả {rest} việc còn lại trong lần này
         </label>

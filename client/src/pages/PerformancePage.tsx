@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useState } from 'react';
+import { Fragment, useMemo, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router';
 import {
@@ -12,9 +12,17 @@ import {
 } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { api, qs } from '../api/client';
-import { EmptyState, ErrorState, Panel, Skeleton, focusRing } from '../components/common/ui';
+import {
+  EmptyState,
+  ErrorState,
+  focusRing,
+  Panel,
+  Segmented,
+  Skeleton,
+} from '../components/common/ui';
 import { ChartDataTable } from '../components/common/ChartDataTable';
-import { PageHeader } from '../components/common/PageShell';
+import { PageHeader, PageShell } from '../components/common/PageShell';
+import { Tabs } from '../components/common/Tabs';
 import { ReportRangePicker } from '../components/common/ReportRangePicker';
 import { t } from '../i18n/vi';
 import { formatDateShort, formatPercent, todayStr } from '../lib/format';
@@ -89,7 +97,7 @@ function Change({ totals }: { totals: PerfTotals }) {
       className={`ml-1 inline-flex items-center text-xs ${up ? 'text-tr-success' : 'text-tr-danger'}`}
       title={`Kỳ trước: ${totals.prev_completed}`}
     >
-      <Icon size={11} aria-hidden="true" />
+      <Icon size={14} aria-hidden="true" />
       {formatPercent(Math.abs(change))}
       <span className="sr-only">{up ? ' tăng' : ' giảm'} so với kỳ trước</span>
     </span>
@@ -226,9 +234,9 @@ export default function PerformancePage() {
 
   if (error)
     return (
-      <div className="p-6">
+      <PageShell>
         <ErrorState onRetry={() => refetch()} />
-      </div>
+      </PageShell>
     );
 
   const meInScope = data?.me != null && data.people.some((p) => p.contact_id === data.me);
@@ -278,8 +286,36 @@ export default function PerformancePage() {
   const subjectPerson = personId(subject);
   const onlyOne = (data?.people.length ?? 0) <= 1;
 
+  const screenItems = (
+    [
+      ['me', 'Của tôi', User],
+      ['team', 'Phòng ban', Building2],
+    ] as const
+  )
+    .filter(([key]) => key === 'team' || meInScope)
+    .map(([value, label, Icon]) => ({
+      value,
+      label,
+      icon: <Icon size={16} aria-hidden="true" />,
+    }));
+  /* Tabs dung chung (1.47.0): co nhom ma minh quan ly moi hien hai tab. */
+  const withScreenTabs = (content: ReactNode) =>
+    hasTeam ? (
+      <Tabs
+        value={screen}
+        onChange={setScreen}
+        items={screenItems}
+        ariaLabel="Màn hình hiệu suất"
+        idPrefix="performance"
+      >
+        {content}
+      </Tabs>
+    ) : (
+      content
+    );
+
   return (
-    <div className="space-y-4 p-6">
+    <PageShell>
       <PageHeader
         description={
           screen === 'me'
@@ -288,189 +324,148 @@ export default function PerformancePage() {
         }
       />
 
-      {hasTeam && (
-        <div
-          role="tablist"
-          aria-label="Màn hình hiệu suất"
-          className="flex gap-1 border-b border-tr-border"
-        >
-          {(
-            [
-              ['me', 'Của tôi', User],
-              ['team', 'Phòng ban', Building2],
-            ] as const
-          )
-            .filter(([key]) => key === 'team' || meInScope)
-            .map(([key, label, Icon]) => (
-              <button
-                key={key}
-                type="button"
-                role="tab"
-                aria-selected={screen === key}
-                onClick={() => setScreen(key)}
-                className={`-mb-px inline-flex min-h-11 items-center gap-1.5 border-b-2 px-3 text-sm font-medium transition fine:min-h-9 ${focusRing} ${
-                  screen === key
-                    ? 'border-tr-primary text-tr-text'
-                    : 'border-transparent text-tr-subtle hover:text-tr-text'
-                }`}
-              >
-                <Icon size={15} aria-hidden="true" />
-                {label}
-              </button>
-            ))}
-        </div>
-      )}
-
-      <div className="flex flex-wrap items-center gap-3">
-        <ReportRangePicker
-          rangeKey={rangeKey}
-          onRangeKeyChange={setRangeKey}
-          customFrom={customFrom}
-          onCustomFromChange={setCustomFrom}
-          customTo={customTo}
-          onCustomToChange={setCustomTo}
-        />
-        {screen === 'team' && options.length > 1 && (
-          <label className="flex items-center gap-2 text-sm text-tr-subtle">
-            Xem của
-            <select
-              value={subject}
-              onChange={(event) => selectSubject(event.target.value as Subject)}
-              className={`min-h-[44px] rounded-panel border border-tr-border bg-tr-panel px-2 text-sm text-tr-text fine:min-h-0 fine:py-1.5 ${focusRing}`}
-            >
-              {options.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {'   '.repeat(option.depth)}
-                  {option.label}
-                </option>
-              ))}
-              {subjectPerson != null && (
-                <option value={subject}>{personName(subjectPerson)}</option>
-              )}
-            </select>
-          </label>
-        )}
-      </div>
-
-      {isLoading || !data ? (
-        <div role="status" aria-label={t.common.loading} className="space-y-4">
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <Skeleton key={i} className="h-20 rounded-panel" />
-            ))}
-          </div>
-          <Skeleton className="h-64 rounded-panel" />
-        </div>
-      ) : screen === 'me' && !meInScope ? (
-        <EmptyState
-          message="Chưa có số liệu của riêng bạn."
-          hint="Tài khoản của bạn cần được gắn với một người trong Nội bộ & đối tác để có số liệu của chính mình."
-        />
-      ) : (
-        <>
-          <p className="flex flex-wrap items-center gap-1.5 text-sm text-tr-muted">
-            <Users size={14} aria-hidden="true" />
-            {screen === 'team' && (
-              <>
-                Phạm vi quyền: <strong className="text-tr-text">{SCOPE_LABEL[data.scope]}</strong>·
-                đang xem {selected.length} người ·
-              </>
-            )}{' '}
-            so với kỳ trước {formatDateShort(data.prev_from)} – {formatDateShort(data.prev_to)}
-          </p>
-
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <Tile
-              label="Hoàn thành"
-              value={String(totals.completed)}
-              hint={`Kỳ trước ${totals.prev_completed} · nhận mới ${totals.received}`}
+      {withScreenTabs(
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <ReportRangePicker
+              rangeKey={rangeKey}
+              onRangeKeyChange={setRangeKey}
+              customFrom={customFrom}
+              onCustomFromChange={setCustomFrom}
+              customTo={customTo}
+              onCustomToChange={setCustomTo}
             />
-            <Tile
-              label="Đúng hạn"
-              value={rate == null ? '—' : formatPercent(rate)}
-              hint={
-                rate == null
-                  ? 'Chưa có việc có hạn'
-                  : `${totals.on_time}/${totals.completed_with_due} việc có hạn`
-              }
-              tone={rateTone(rate)}
-            />
-            <Tile
-              label="Quá hạn đang mở"
-              value={String(totals.overdue_count)}
-              hint={`${totals.open_count} việc đang mở · ${totals.blocked_count} bị chặn`}
-              tone={totals.overdue_count > 0 ? 'text-tr-danger' : undefined}
-            />
-            <Tile
-              label="Thời gian xử lý TB"
-              value={formatDays(avgCycleDays(totals))}
-              hint={
-                screen === 'me'
-                  ? `${totals.slips} lần dời hạn · ${formatHours(totals.spent_hours)} thực tế`
-                  : `${totals.slips} lần dời hạn trong kỳ`
-              }
-            />
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <Panel
-              title="Hoàn thành theo tuần"
-              className={comparison.length > 1 ? '' : 'lg:col-span-2'}
-            >
-              <WeeklyChart series={series} />
-            </Panel>
-            {comparison.length > 1 && (
-              <Panel title="So sánh trong kỳ">
-                <CompareChart rows={comparison} onSelect={selectSubject} />
-              </Panel>
+            {screen === 'team' && options.length > 1 && (
+              <label className="flex items-center gap-2 text-sm text-tr-subtle">
+                Xem của
+                <select
+                  value={subject}
+                  onChange={(event) => selectSubject(event.target.value as Subject)}
+                  className={`min-h-[44px] rounded-panel border border-tr-border bg-tr-panel px-2 text-sm text-tr-text fine:min-h-0 fine:py-1.5 ${focusRing}`}
+                >
+                  {options.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {'   '.repeat(option.depth)}
+                      {option.label}
+                    </option>
+                  ))}
+                  {subjectPerson != null && (
+                    <option value={subject}>{personName(subjectPerson)}</option>
+                  )}
+                </select>
+              </label>
             )}
           </div>
 
-          {screen === 'team' && (
-            <Panel
-              title={view === 'units' && !onlyOne ? 'Theo đơn vị' : 'Theo cá nhân'}
-              action={
-                !onlyOne && (
-                  <div role="group" aria-label="Cách xem" className="flex gap-1">
-                    {(
-                      [
-                        ['units', 'Theo đơn vị'],
-                        ['people', 'Theo cá nhân'],
-                      ] as [View, string][]
-                    ).map(([key, label]) => (
-                      <button
-                        key={key}
-                        type="button"
-                        aria-pressed={view === key}
-                        onClick={() => setView(key)}
-                        className={`min-h-9 rounded-control px-2.5 text-sm ${focusRing} ${
-                          view === key
-                            ? 'bg-tr-primary/10 font-medium text-tr-primary'
-                            : 'text-tr-subtle hover:bg-tr-hover'
-                        }`}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                )
-              }
-            >
-              {view === 'units' && !onlyOne ? (
-                <UnitTable roots={roots} me={data.me} onSelect={selectSubject} />
-              ) : (
-                <PeopleTable
-                  people={data.people}
-                  me={data.me}
-                  unitName={(id) => unitById.get(id ?? -1)}
-                  onSelect={selectSubject}
+          {isLoading || !data ? (
+            <div role="status" aria-label={t.common.loading} className="space-y-4">
+              <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <Skeleton key={i} className="h-20 rounded-panel" />
+                ))}
+              </div>
+              <Skeleton className="h-64 rounded-panel" />
+            </div>
+          ) : screen === 'me' && !meInScope ? (
+            <EmptyState
+              message="Chưa có số liệu của riêng bạn."
+              hint="Tài khoản của bạn cần được gắn với một người trong Nội bộ & đối tác để có số liệu của chính mình."
+            />
+          ) : (
+            <>
+              <p className="flex flex-wrap items-center gap-1.5 text-sm text-tr-muted">
+                <Users size={14} aria-hidden="true" />
+                {screen === 'team' && (
+                  <>
+                    Phạm vi quyền:{' '}
+                    <strong className="text-tr-text">{SCOPE_LABEL[data.scope]}</strong>· đang xem{' '}
+                    {selected.length} người ·
+                  </>
+                )}{' '}
+                so với kỳ trước {formatDateShort(data.prev_from)} – {formatDateShort(data.prev_to)}
+              </p>
+
+              <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                <Tile
+                  label="Hoàn thành"
+                  value={String(totals.completed)}
+                  hint={`Kỳ trước ${totals.prev_completed} · nhận mới ${totals.received}`}
                 />
+                <Tile
+                  label="Đúng hạn"
+                  value={rate == null ? '—' : formatPercent(rate)}
+                  hint={
+                    rate == null
+                      ? 'Chưa có việc có hạn'
+                      : `${totals.on_time}/${totals.completed_with_due} việc có hạn`
+                  }
+                  tone={rateTone(rate)}
+                />
+                <Tile
+                  label="Quá hạn đang mở"
+                  value={String(totals.overdue_count)}
+                  hint={`${totals.open_count} việc đang mở · ${totals.blocked_count} bị chặn`}
+                  tone={totals.overdue_count > 0 ? 'text-tr-danger' : undefined}
+                />
+                <Tile
+                  label="Thời gian xử lý TB"
+                  value={formatDays(avgCycleDays(totals))}
+                  hint={
+                    screen === 'me'
+                      ? `${totals.slips} lần dời hạn · ${formatHours(totals.spent_hours)} thực tế`
+                      : `${totals.slips} lần dời hạn trong kỳ`
+                  }
+                />
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <Panel
+                  title="Hoàn thành theo tuần"
+                  className={comparison.length > 1 ? '' : 'lg:col-span-2'}
+                >
+                  <WeeklyChart series={series} />
+                </Panel>
+                {comparison.length > 1 && (
+                  <Panel title="So sánh trong kỳ">
+                    <CompareChart rows={comparison} onSelect={selectSubject} />
+                  </Panel>
+                )}
+              </div>
+
+              {screen === 'team' && (
+                <Panel
+                  title={view === 'units' && !onlyOne ? 'Theo đơn vị' : 'Theo cá nhân'}
+                  action={
+                    !onlyOne && (
+                      <Segmented
+                        label="Cách xem"
+                        value={view}
+                        onChange={setView}
+                        options={[
+                          { value: 'units', label: 'Theo đơn vị' },
+                          { value: 'people', label: 'Theo cá nhân' },
+                        ]}
+                      />
+                    )
+                  }
+                >
+                  {view === 'units' && !onlyOne ? (
+                    <UnitTable roots={roots} me={data.me} onSelect={selectSubject} />
+                  ) : (
+                    <PeopleTable
+                      people={data.people}
+                      me={data.me}
+                      unitName={(id) => unitById.get(id ?? -1)}
+                      onSelect={selectSubject}
+                    />
+                  )}
+                </Panel>
               )}
-            </Panel>
+            </>
           )}
-        </>
+        </div>
       )}
-    </div>
+    </PageShell>
   );
 }
 
@@ -486,7 +481,7 @@ function Tile({
   tone?: string;
 }) {
   return (
-    <div className="rounded-xl border border-tr-border bg-tr-panel p-4 shadow-sm">
+    <div className="rounded-panel border border-tr-border bg-tr-panel p-4 shadow-sm">
       <div className="truncate text-xs text-tr-subtle">{label}</div>
       <div className={`mt-1 text-2xl font-semibold ${tone ?? 'text-tr-text'}`}>{value}</div>
       {hint && <div className="text-xs text-tr-muted">{hint}</div>}
@@ -497,7 +492,7 @@ function Tile({
 /* ---------- Bieu do ---------- */
 
 const TOOLTIP_STYLE = {
-  borderRadius: 8,
+  borderRadius: 'var(--radius-control)',
   border: '1px solid var(--tr-border)',
   backgroundColor: 'var(--tr-panel)',
   color: 'var(--tr-text)',
@@ -505,7 +500,7 @@ const TOOLTIP_STYLE = {
   boxShadow: 'var(--tr-popover-shadow)',
 };
 
-const AXIS_PROPS = { tick: { fontSize: 11 }, tickLine: false };
+const AXIS_PROPS = { tick: { fontSize: 12 }, tickLine: false };
 
 /* Thu tu co dinh: o 1 = dung han, o 2 = tre han; "khong co han" la xam phu de
    khong tranh su chu y voi hai nhom co y nghia. Mau dat trong index.css. */
@@ -526,7 +521,7 @@ function ChartLegend({ items }: { items: readonly { label: string; color: string
       {items.map((item) => (
         <li key={item.label} className="flex items-center gap-1.5">
           <span
-            className="h-2.5 w-2.5 rounded-sm"
+            className="h-2.5 w-2.5 rounded-compact"
             style={{ backgroundColor: item.color }}
             aria-hidden="true"
           />
@@ -677,9 +672,9 @@ function TableShell({
         {label}
         {active &&
           (sort.desc ? (
-            <ArrowDown size={11} aria-hidden="true" />
+            <ArrowDown size={14} aria-hidden="true" />
           ) : (
-            <ArrowUp size={11} aria-hidden="true" />
+            <ArrowUp size={14} aria-hidden="true" />
           ))}
       </>
     );

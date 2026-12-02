@@ -42,7 +42,7 @@ function ContextBadge({ note }: { note: MeetingNoteListItem }) {
         to={`/deals/${note.deal_id}`}
         className="inline-flex max-w-full items-center gap-1 truncate rounded-full bg-tr-primary/10 px-2 py-0.5 text-tr-primary hover:underline"
       >
-        <Target size={11} aria-hidden="true" /> {note.deal_title}
+        <Target size={14} aria-hidden="true" /> {note.deal_title}
       </Link>
     );
   }
@@ -52,7 +52,7 @@ function ContextBadge({ note }: { note: MeetingNoteListItem }) {
         to={`/projects/${note.project_id}`}
         className="inline-flex max-w-full items-center gap-1 truncate rounded-full bg-tr-primary/10 px-2 py-0.5 text-tr-primary hover:underline"
       >
-        <FolderKanban size={11} aria-hidden="true" /> {note.project_name}
+        <FolderKanban size={14} aria-hidden="true" /> {note.project_name}
       </Link>
     );
   }
@@ -490,7 +490,7 @@ export function DocumentPagesLibrary({
                           {note.owner_name && <span className="truncate">· {note.owner_name}</span>}
                           {note.attendee_count > 0 && (
                             <span className="inline-flex items-center gap-1">
-                              <Users size={11} aria-hidden="true" /> {note.attendee_count}
+                              <Users size={14} aria-hidden="true" /> {note.attendee_count}
                             </span>
                           )}
                         </div>

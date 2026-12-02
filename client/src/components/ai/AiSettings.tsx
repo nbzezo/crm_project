@@ -14,11 +14,22 @@ import {
 } from 'lucide-react';
 import { api } from '../../api/client';
 import type { AiProviderConfig, VoiceModelSetting, VoicePromptTemplate } from '../../ai/types';
-import { Button, Field, FormError, Input, Panel, Select, Textarea, focusRing } from '../common/ui';
+import {
+  Button,
+  Field,
+  focusRing,
+  FormError,
+  Input,
+  Panel,
+  Select,
+  SkeletonList,
+  Textarea,
+} from '../common/ui';
 import { useUiStore } from '../../stores/uiStore';
 import { ChevronDown } from 'lucide-react';
 import { SaveBar, StatusBadge, TechDetails, Toggle } from '../settings/SettingsKit';
 import { useSettingsDirty } from '../settings/settingsDirty';
+import { Spinner } from '../common/Spinner';
 
 function nullableNumber(value: string): number | null {
   if (value.trim() === '') return null;
@@ -275,7 +286,7 @@ function ProviderEditor({ config }: { config: AiProviderConfig }) {
               disabled={!dirty || save.isPending}
               onClick={() => save.mutate()}
             >
-              <ShieldCheck size={15} aria-hidden="true" />{' '}
+              <ShieldCheck size={16} aria-hidden="true" />{' '}
               {save.isPending ? 'Đang lưu…' : 'Lưu thay đổi'}
             </Button>
             <Button
@@ -283,11 +294,7 @@ function ProviderEditor({ config }: { config: AiProviderConfig }) {
               title={dirty ? 'Lưu thay đổi trước' : undefined}
               onClick={() => sync.mutate()}
             >
-              <RefreshCw
-                size={15}
-                className={sync.isPending ? 'animate-spin' : ''}
-                aria-hidden="true"
-              />
+              <Spinner icon={RefreshCw} size={16} spinning={sync.isPending} />
               {sync.isPending ? 'Đang nhận diện…' : 'Kiểm tra & nhận diện model'}
             </Button>
           </div>
@@ -460,7 +467,7 @@ function VoicePromptTemplatesSettings({ providers }: { providers: AiProviderConf
     },
   });
 
-  if (isLoading || !draft) return <p className="text-sm text-tr-muted">Đang tải mẫu prompt…</p>;
+  if (isLoading || !draft) return <SkeletonList lines={4} label="Đang tải mẫu prompt…" />;
 
   const dirty = loaded ? JSON.stringify(draft) !== JSON.stringify(loaded) : false;
   const invalid = draft.some((item) => !item.name.trim() || !item.prompt.trim());
@@ -511,9 +518,9 @@ function VoicePromptTemplatesSettings({ providers }: { providers: AiProviderConf
                 type="button"
                 onClick={() => setDraft(draft.filter((_, i) => i !== index))}
                 aria-label={`Xóa mẫu ${item.name || index + 1}`}
-                className={`shrink-0 rounded p-1.5 text-tr-muted transition hover:text-tr-danger ${focusRing}`}
+                className={`shrink-0 rounded-control p-1.5 text-tr-muted transition hover:text-tr-danger ${focusRing}`}
               >
-                <Trash2 size={15} aria-hidden="true" />
+                <Trash2 size={16} aria-hidden="true" />
               </button>
             </div>
           </li>
@@ -527,7 +534,7 @@ function VoicePromptTemplatesSettings({ providers }: { providers: AiProviderConf
             setDraft([...draft, { key, name: '', prompt: '' }]);
           }}
         >
-          <Plus size={15} aria-hidden="true" /> Thêm mẫu
+          <Plus size={16} aria-hidden="true" /> Thêm mẫu
         </Button>
       </div>
       <SaveBar
@@ -666,7 +673,7 @@ export function AiSettings() {
           Gemini, Claude, DeepSeek hoặc 9Router; hệ thống tự chọn theo tác vụ và chuyển nhà cung cấp
           khi lỗi.
         </p>
-        {isLoading && <p className="text-sm text-tr-muted">Đang tải cấu hình AI…</p>}
+        {isLoading && <SkeletonList lines={4} label="Đang tải cấu hình AI…" />}
         <FormError error={error} />
         <div className="space-y-3">
           {providers.map((provider) => (

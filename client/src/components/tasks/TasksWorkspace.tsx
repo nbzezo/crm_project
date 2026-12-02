@@ -41,8 +41,16 @@ import { Combobox } from '../common/Combobox';
 import { LoadMoreSentinel } from '../common/LoadMoreSentinel';
 import { useTaskCounts, type TaskCounts } from '../../hooks/useTaskCounts';
 import { Popover, usePopover } from '../common/Popover';
-import { PageShell } from '../common/PageShell';
-import { Button, ErrorState, Select, SkeletonRows, focusRing } from '../common/ui';
+import { PAGE_TITLE_CLASS, PageShell } from '../common/PageShell';
+import {
+  AddButton,
+  Button,
+  ErrorState,
+  focusRing,
+  Segmented,
+  Select,
+  SkeletonRows,
+} from '../common/ui';
 import { parseAssigneeFilter } from '../kanban/BoardFilter';
 import { useAssignees } from './AssigneePicker';
 import { TaskQuickAdd } from './TaskQuickAdd';
@@ -311,7 +319,7 @@ function WorkspaceSidebar({
           aria-label={collapsed ? 'Mở rộng điều hướng công việc' : 'Thu gọn điều hướng công việc'}
           className={`rounded-control p-2 text-tr-muted hover:bg-tr-hover hover:text-tr-text ${focusRing}`}
         >
-          {collapsed ? <ChevronRight size={17} /> : <ChevronLeft size={17} />}
+          {collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
         </button>
       </div>
       <div
@@ -358,7 +366,7 @@ function WorkspaceSidebar({
                     onClick={() => onApplySavedView(view)}
                     className={`flex min-h-9 min-w-0 flex-1 items-center gap-2 px-2 text-left text-xs text-tr-subtle ${focusRing}`}
                   >
-                    {view.is_shared ? <Share2 size={13} /> : <Save size={13} />}
+                    {view.is_shared ? <Share2 size={14} /> : <Save size={14} />}
                     <span className="truncate">{view.name}</span>
                   </button>
                   {view.owner_user_id === userId && (
@@ -366,9 +374,9 @@ function WorkspaceSidebar({
                       type="button"
                       onClick={() => onDeleteSavedView(view)}
                       aria-label={`Xóa chế độ xem ${view.name}`}
-                      className={`invisible mr-1 rounded p-1 text-tr-muted hover:text-tr-danger group-hover:visible focus:visible ${focusRing}`}
+                      className={`invisible mr-1 rounded-control p-1 text-tr-muted hover:text-tr-danger group-hover:visible focus:visible ${focusRing}`}
                     >
-                      <Trash2 size={13} />
+                      <Trash2 size={14} />
                     </button>
                   )}
                 </div>
@@ -448,7 +456,7 @@ function ActivityFeed() {
             className={`flex w-full gap-3 border-b border-tr-border px-4 py-3 text-left last:border-b-0 hover:bg-tr-hover ${focusRing}`}
           >
             <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-tr-primary/10 text-tr-primary">
-              <Activity size={15} />
+              <Activity size={16} />
             </span>
             <span className="min-w-0 flex-1">
               <span className="text-sm text-tr-text">
@@ -755,13 +763,13 @@ export function TasksWorkspace() {
                   className={`hidden rounded-control p-2 text-tr-muted hover:bg-tr-hover lg:hidden ${focusRing}`}
                   aria-label="Mở điều hướng"
                 >
-                  <Menu size={18} />
+                  <Menu size={16} />
                 </button>
                 <div className="min-w-0">
                   {/* sr-only (khong phai `hidden`) duoi lg: header mobile da du cho, nhung
                       trang van can mot <h1> cho trinh doc man hinh va dieu huong theo
                       tieu de — App chi chen h1 du phong khi route khong khai visibleHeading. */}
-                  <h1 className="tr-display truncate text-lg font-semibold text-tr-text max-lg:sr-only">
+                  <h1 className={`${PAGE_TITLE_CLASS} truncate max-lg:sr-only`}>
                     {scope === 'activity'
                       ? 'Hoạt động công việc'
                       : scope === 'completed'
@@ -785,47 +793,40 @@ export function TasksWorkspace() {
                   </p>
                 </div>
               </div>
-              <Button
-                variant="primary"
-                aria-expanded={adding}
-                onClick={() => setAdding((value) => !value)}
-              >
-                {/* Duoi sm chi con bieu tuong: chu "Them cong viec" day nut xuong hang rieng,
-                    ton them mot hang tren man vot vat trong khi da co nut Tao o thanh duoi. */}
-                <Plus size={16} aria-hidden="true" />
-                <span className="max-sm:sr-only">Thêm công việc</span>
-              </Button>
-            </div>
-            {scope !== 'activity' && (
-              <div
-                className="flex items-center gap-1 px-3 lg:px-5"
-                role="tablist"
-                aria-label="Kiểu hiển thị công việc"
-              >
-                {(
-                  [
-                    ['list', 'Danh sách', <List size={15} key="list" />],
-                    ['kanban', 'Kanban', <KanbanSquare size={15} key="kanban" />],
-                    ['calendar', 'Lịch', <CalendarDays size={15} key="calendar" />],
-                  ] as const
-                ).map(([value, label, icon]) => (
-                  <button
-                    key={value}
-                    type="button"
-                    role="tab"
-                    aria-selected={mode === value}
-                    onClick={() => setMode(value)}
-                    className={`relative inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 px-3 text-sm font-medium lg:min-h-10 lg:flex-none lg:text-xs ${focusRing} ${mode === value ? 'text-tr-primary' : 'text-tr-muted hover:text-tr-text'}`}
-                  >
-                    {icon}
-                    {label}
-                    {mode === value && (
-                      <span className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-tr-primary" />
-                    )}
-                  </button>
-                ))}
+              {/* Che do xem la cung du lieu, khac cach xem -> Segmented (1.47.0), dat canh
+                  nut chinh nhu cac trang Co hoi / Lich / Bang. */}
+              <div className="flex flex-wrap items-center gap-2 max-sm:w-full max-sm:justify-between">
+                {scope !== 'activity' && (
+                  <Segmented
+                    label="Kiểu hiển thị công việc"
+                    value={mode}
+                    onChange={setMode}
+                    options={[
+                      {
+                        value: 'list',
+                        label: 'Danh sách',
+                        icon: <List size={16} aria-hidden="true" />,
+                      },
+                      {
+                        value: 'kanban',
+                        label: 'Kanban',
+                        icon: <KanbanSquare size={16} aria-hidden="true" />,
+                      },
+                      {
+                        value: 'calendar',
+                        label: 'Lịch',
+                        icon: <CalendarDays size={16} aria-hidden="true" />,
+                      },
+                    ]}
+                  />
+                )}
+                <AddButton
+                  label="Thêm công việc"
+                  aria-expanded={adding}
+                  onClick={() => setAdding((value) => !value)}
+                />
               </div>
-            )}
+            </div>
           </header>
 
           {adding && <TaskQuickAdd onClose={() => setAdding(false)} />}
@@ -836,7 +837,7 @@ export function TasksWorkspace() {
                 <label className="relative min-w-0 flex-1 lg:min-w-56 lg:max-w-80">
                   <span className="sr-only">Tìm công việc</span>
                   <Search
-                    size={15}
+                    size={16}
                     className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-tr-muted"
                   />
                   <input
@@ -1115,7 +1116,7 @@ export function TasksWorkspace() {
                 sort={sort}
                 emptyAction={
                   <Button variant="primary" onClick={() => setAdding(true)}>
-                    <Plus size={15} /> Thêm công việc
+                    <Plus size={16} /> Thêm công việc
                   </Button>
                 }
                 footer={olderSentinel}

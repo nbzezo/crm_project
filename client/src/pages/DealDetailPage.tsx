@@ -31,7 +31,7 @@ import { MeetingNotesPanel } from '../components/crm/meetingNotes/MeetingNotesPa
 import { AiBrief } from '../components/ai/AiBrief';
 import { EntityLabels } from '../components/labels/EntityLabels';
 import { Tabs } from '../components/common/Tabs';
-import { Button, ErrorState, Panel, Skeleton, focusRing } from '../components/common/ui';
+import { Button, ErrorState, focusRing, Panel, Segmented, Skeleton } from '../components/common/ui';
 import { t } from '../i18n/vi';
 import { VERDICT_INFO } from '../i18n/assessment';
 import { QUICK_VERDICT_INFO } from '../i18n/quickAssessment';
@@ -181,13 +181,13 @@ export default function DealDetailPage() {
           <>
             {/* Khong dung ColorBadge (nowrap): nhan ket luan dai phai xuong dong tren dien thoai. */}
             <span
-              className={`inline-flex max-w-full rounded-2xl px-2 py-0.5 text-xs font-medium ${verdictTone}`}
+              className={`inline-flex max-w-full rounded-modal px-2 py-0.5 text-xs font-medium ${verdictTone}`}
             >
               Đánh giá: {verdictLabel.label}
             </span>
             {deal.is_renewal === 1 && (
               <span className="flex items-center gap-1 text-xs text-tr-muted">
-                <RefreshCw size={12} /> Gia hạn
+                <RefreshCw size={14} /> Gia hạn
               </span>
             )}
           </>
@@ -218,19 +218,19 @@ export default function DealDetailPage() {
         }
         primaryAction={
           <Button className="w-full" onClick={() => openTaskComposer({ context: { deal_id: id } })}>
-            <Plus size={15} /> Tạo công việc
+            <Plus size={16} /> Tạo công việc
           </Button>
         }
         supportingAction={<AiBrief contextType="deal" contextId={id} />}
         secondaryActions={[
           {
             label: t.common.edit,
-            icon: <Pencil size={15} aria-hidden="true" />,
+            icon: <Pencil size={16} aria-hidden="true" />,
             onClick: () => setEditing(true),
           },
           {
             label: t.common.delete,
-            icon: <Trash2 size={15} aria-hidden="true" />,
+            icon: <Trash2 size={16} aria-hidden="true" />,
             danger: true,
             onClick: () => setConfirmDelete(true),
           },
@@ -238,24 +238,16 @@ export default function DealDetailPage() {
       />
 
       <div className="mb-4 flex justify-end">
-        <div
-          className="inline-flex rounded-control border border-tr-border bg-tr-panel p-1"
-          role="group"
-          aria-label="Chế độ xem"
-        >
-          {(['basic', 'advanced'] as const).map((value) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={mode === value}
-              disabled={saving}
-              onClick={() => void setMode(value)}
-              className={`min-h-11 rounded px-3 text-sm fine:min-h-9 ${focusRing} ${mode === value ? 'bg-tr-primary text-white' : 'text-tr-muted hover:bg-tr-hover'}`}
-            >
-              {value === 'basic' ? 'Cơ bản' : 'Nâng cao'}
-            </button>
-          ))}
-        </div>
+        <Segmented
+          label="Chế độ xem"
+          value={mode}
+          disabled={saving}
+          onChange={(value) => void setMode(value)}
+          options={[
+            { value: 'basic', label: 'Cơ bản' },
+            { value: 'advanced', label: 'Nâng cao' },
+          ]}
+        />
       </div>
 
       <div className="mb-4">
@@ -368,7 +360,7 @@ export default function DealDetailPage() {
                           to={`/projects/${deal.project.id}`}
                           className={`inline-flex items-center gap-1.5 font-medium text-tr-primary hover:underline ${focusRing}`}
                         >
-                          <FolderKanban size={15} aria-hidden="true" />
+                          <FolderKanban size={16} aria-hidden="true" />
                           {deal.project.name}
                         </Link>
                         {/*

@@ -110,10 +110,10 @@ function TaskCardContent({
         <button
           type="button"
           {...dragHandle}
-          className={`mt-0.5 cursor-grab rounded p-1 text-tr-muted hover:bg-tr-hover ${focusRing}`}
+          className={`mt-0.5 cursor-grab rounded-control p-1 text-tr-muted hover:bg-tr-hover ${focusRing}`}
           aria-label={`Di chuyển ${task.title}`}
         >
-          <GripVertical size={15} />
+          <GripVertical size={16} />
         </button>
         <button type="button" onClick={onOpen} className={`min-w-0 flex-1 text-left ${focusRing}`}>
           <span
@@ -131,18 +131,18 @@ function TaskCardContent({
           <span
             className={`inline-flex items-center gap-1 ${deadline.tone === 'danger' ? 'text-tr-danger' : 'text-tr-subtle'}`}
           >
-            <CalendarDays size={13} /> {deadline.primary}
+            <CalendarDays size={14} /> {deadline.primary}
           </span>
         )}
         <span className="inline-flex items-center gap-1 text-tr-subtle">
-          <UserRound size={13} /> {task.assignee_name ?? 'Chưa giao'}
+          <UserRound size={14} /> {task.assignee_name ?? 'Chưa giao'}
         </span>
         {(task.flow_total ?? 0) > 0 && (
           <span
             className="inline-flex items-center gap-1 text-tr-subtle"
             title={`Quy trình: bước ${task.flow_done ?? 0}/${task.flow_total}`}
           >
-            <ListOrdered size={13} aria-hidden="true" /> {task.flow_done ?? 0}/{task.flow_total}
+            <ListOrdered size={14} aria-hidden="true" /> {task.flow_done ?? 0}/{task.flow_total}
           </span>
         )}
         {(task.subtask_total ?? 0) > 0 && (

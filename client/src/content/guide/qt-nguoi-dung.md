@@ -1,4 +1,4 @@
-*Cài đặt → Người dùng* quản lý **tài khoản đăng nhập**. Nó khác với sổ danh bạ: một người trong danh
+_Cài đặt → Người dùng_ quản lý **tài khoản đăng nhập**. Nó khác với sổ danh bạ: một người trong danh
 bạ không nhất thiết có tài khoản, và ngược lại mỗi tài khoản được gắn vào một người trong danh bạ.
 
 ![Cài đặt → Người dùng](/guide/img/cai-dat-nguoi-dung.jpg)
@@ -15,17 +15,17 @@ bạ không nhất thiết có tài khoản, và ngược lại mỗi tài kho�
 
 ## Khi chưa cấu hình email
 
-Nếu *Cài đặt → Email* chưa khai báo SMTP, hệ thống **in liên kết ra log của máy chủ** và màn hình
+Nếu _Cài đặt → Email_ chưa khai báo SMTP, hệ thống **in liên kết ra log của máy chủ** và màn hình
 Người dùng **hiện liên kết** để bạn gửi tay. Chạy local thì không cần SMTP.
 
 ## Các thao tác
 
-| Thao tác | Khi nào dùng |
-|---|---|
-| **Gửi lại thư mời** | Người dùng làm mất thư, hoặc liên kết hết hiệu lực |
-| **Khóa** | Tạm ngừng truy cập, giữ nguyên dữ liệu |
-| **Mở khóa** | Cho vào lại |
-| **Đăng xuất khỏi mọi thiết bị** | Nghi ngờ lộ mật khẩu; hủy mọi phiên đang mở |
+| Thao tác                        | Khi nào dùng                                       |
+| ------------------------------- | -------------------------------------------------- |
+| **Gửi lại thư mời**             | Người dùng làm mất thư, hoặc liên kết hết hiệu lực |
+| **Khóa**                        | Tạm ngừng truy cập, giữ nguyên dữ liệu             |
+| **Mở khóa**                     | Cho vào lại                                        |
+| **Đăng xuất khỏi mọi thiết bị** | Nghi ngờ lộ mật khẩu; hủy mọi phiên đang mở        |
 
 ## Khi ai đó nghỉ việc
 
@@ -35,7 +35,7 @@ Làm hai việc, đừng xóa:
 2. Tắt **Đang hoạt động** cho người đó trong sổ danh bạ — họ biến mất khỏi ô giao việc, còn lịch sử
    công việc vẫn còn nguyên.
 
-Sau đó **bàn giao** các hồ sơ họ đang phụ trách bằng cách đổi ô *Người phụ trách*.
+Sau đó **bàn giao** các hồ sơ họ đang phụ trách bằng cách đổi ô _Người phụ trách_.
 
 ## Quyền cần có
 

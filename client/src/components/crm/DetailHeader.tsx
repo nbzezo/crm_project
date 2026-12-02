@@ -3,6 +3,7 @@ import { ArrowLeft, MoreHorizontal } from 'lucide-react';
 import { Link } from 'react-router';
 import { Popover, usePopover } from '../common/Popover';
 import { focusRing } from '../common/ui';
+import { PAGE_TITLE_CLASS } from '../common/PageShell';
 
 export interface DetailHeaderAction {
   label: string;
@@ -45,14 +46,12 @@ export function DetailHeader({
           aria-label={backLabel}
           className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-tr-muted hover:bg-tr-hover fine:h-8 fine:w-8 ${focusRing}`}
         >
-          <ArrowLeft size={18} aria-hidden="true" />
+          <ArrowLeft size={16} aria-hidden="true" />
         </Link>
 
         <div className="min-w-0 flex-1 max-md:order-2 max-md:basis-full">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="tr-display tr-display-page min-w-0 text-xl font-semibold text-tr-text">
-              {title}
-            </h1>
+            <h1 className={`${PAGE_TITLE_CLASS} min-w-0`}>{title}</h1>
             {badges}
           </div>
           <span className="tr-rule" aria-hidden="true" />

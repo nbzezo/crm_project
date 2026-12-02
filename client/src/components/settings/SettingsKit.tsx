@@ -12,8 +12,10 @@
  *  - Thao tac pha huy nam trong <DangerZone> va luon qua hop xac nhan.
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { AlertTriangle, ArrowDown, ArrowUp, Check, Loader2 } from 'lucide-react';
+import { AlertTriangle, ArrowDown, ArrowUp, Check } from 'lucide-react';
 import { Button, IconButton, focusRing } from '../common/ui';
+import { Badge, type BadgeTone } from '../common/Badge';
+import { Spinner } from '../common/Spinner';
 
 /* ---------- Thanh luu dinh day ---------- */
 export function SaveBar({
@@ -118,17 +120,17 @@ export function SaveStatus({ state }: { state: SaveState }) {
     <span aria-live="polite" className="inline-flex min-h-5 items-center gap-1 text-xs font-medium">
       {state === 'saving' && (
         <span className="inline-flex items-center gap-1 text-tr-muted">
-          <Loader2 size={13} className="animate-spin" aria-hidden="true" /> Đang lưu…
+          <Spinner size={14} /> Đang lưu…
         </span>
       )}
       {state === 'saved' && (
         <span className="inline-flex items-center gap-1 text-tr-success">
-          <Check size={13} aria-hidden="true" /> Đã lưu
+          <Check size={14} aria-hidden="true" /> Đã lưu
         </span>
       )}
       {state === 'error' && (
         <span className="inline-flex items-center gap-1 text-tr-danger">
-          <AlertTriangle size={13} aria-hidden="true" /> Chưa lưu được
+          <AlertTriangle size={14} aria-hidden="true" /> Chưa lưu được
         </span>
       )}
     </span>
@@ -232,11 +234,11 @@ const DOT: Record<StatusTone, string> = {
   off: 'bg-tr-hover-strong',
 };
 
-const BADGE: Record<StatusTone, string> = {
-  ok: 'bg-tr-success/10 text-tr-success',
-  warn: 'bg-tr-warning/10 text-tr-warning',
-  error: 'bg-tr-danger/10 text-tr-danger',
-  off: 'bg-tr-hover text-tr-subtle',
+const BADGE: Record<StatusTone, BadgeTone> = {
+  ok: 'success',
+  warn: 'warning',
+  error: 'danger',
+  off: 'neutral',
 };
 
 export function StatusDot({ tone, label }: { tone: StatusTone; label?: string }) {
@@ -253,12 +255,12 @@ export function StatusDot({ tone, label }: { tone: StatusTone; label?: string })
 
 export function StatusBadge({ tone, children }: { tone: StatusTone; children: ReactNode }) {
   return (
-    <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap ${BADGE[tone]}`}
+    <Badge
+      tone={BADGE[tone]}
+      dot={<span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${DOT[tone]}`} />}
     >
-      <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${DOT[tone]}`} />
       {children}
-    </span>
+    </Badge>
   );
 }
 

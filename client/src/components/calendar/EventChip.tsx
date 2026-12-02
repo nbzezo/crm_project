@@ -16,11 +16,11 @@ export function EventChip({ item }: { item: CalEvent }) {
   return (
     <span className="flex h-full w-full min-w-0 items-center gap-1">
       {item.done ? (
-        <Check size={12} className="shrink-0 opacity-90" aria-hidden="true" />
+        <Check size={14} className="shrink-0 opacity-90" aria-hidden="true" />
       ) : item.overdue ? (
-        <OverdueIcon size={12} className="shrink-0" aria-hidden="true" />
+        <OverdueIcon size={14} className="shrink-0" aria-hidden="true" />
       ) : (
-        <item.Icon size={12} className="shrink-0 opacity-90" aria-hidden="true" />
+        <item.Icon size={14} className="shrink-0 opacity-90" aria-hidden="true" />
       )}
 
       {item.time && <span className="shrink-0 text-xs tabular-nums opacity-90">{item.time}</span>}

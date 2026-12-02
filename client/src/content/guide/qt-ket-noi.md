@@ -12,7 +12,7 @@ Khai báo máy chủ SMTP của công ty. Mật khẩu SMTP được **mã hóa*
 > vào sẽ không mở được.
 
 Chưa cấu hình SMTP thì hệ thống vẫn chạy: liên kết thư mời được in ra log máy chủ và hiện trên màn
-hình *Người dùng* để gửi tay.
+hình _Người dùng_ để gửi tay.
 
 ## Telegram
 
@@ -51,16 +51,16 @@ tiếp.
 
 ## Google Drive
 
-*Cài đặt → Dữ liệu & sao lưu → Sao lưu lên Google Drive* đẩy bản sao ra ngoài máy chủ. Xem chi tiết
+_Cài đặt → Dữ liệu & sao lưu → Sao lưu lên Google Drive_ đẩy bản sao ra ngoài máy chủ. Xem chi tiết
 ở [Sao lưu và hồ sơ cấu hình](/huong-dan?bai=qt-sao-luu).
 
 Cần một **OAuth client của Google** (loại Web application) có bật **Google Drive API**, và thêm
 Redirect URI của phần sao lưu vào client đó. Nhớ đặt Publishing status là **In production** — để
-*Testing* thì Google thu hồi quyền sau 7 ngày.
+_Testing_ thì Google thu hồi quyền sau 7 ngày.
 
 ## Trợ lý AI
 
-*Cài đặt → Trợ lý AI*: nhập API key cho Gemini, Claude, DeepSeek hoặc 9Router rồi bấm **Lưu & nhận
+_Cài đặt → Trợ lý AI_: nhập API key cho Gemini, Claude, DeepSeek hoặc 9Router rồi bấm **Lưu & nhận
 diện model**. Trình duyệt **không** gọi thẳng nhà cung cấp và API key không bao giờ được trả về
 phía client.
 

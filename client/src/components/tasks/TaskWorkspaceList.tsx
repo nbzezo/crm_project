@@ -273,7 +273,7 @@ function BulkBar({
           aria-label="Bỏ chọn"
           className={`flex h-11 w-11 items-center justify-center rounded-control text-tr-muted hover:bg-tr-hover fine:h-8 fine:w-8 ${focusRing}`}
         >
-          <X size={15} />
+          <X size={16} />
         </button>
       </div>
       <ConfirmDialog
@@ -619,7 +619,7 @@ export function TaskWorkspaceList({
                               }
                               title={task.is_watching ? 'Bỏ theo dõi' : 'Theo dõi'}
                             >
-                              {task.is_watching ? <Eye size={15} /> : <EyeOff size={15} />}
+                              {task.is_watching ? <Eye size={16} /> : <EyeOff size={16} />}
                             </button>
                             <input
                               type="checkbox"
@@ -669,7 +669,7 @@ export function TaskWorkspaceList({
                               aria-label={`Đổi tên ${task.title}`}
                               className={`invisible rounded-control p-1.5 text-tr-muted hover:bg-tr-hover-strong group-hover:visible focus:visible ${focusRing}`}
                             >
-                              <Pencil size={13} />
+                              <Pencil size={14} />
                             </button>
                           </div>
                         </td>

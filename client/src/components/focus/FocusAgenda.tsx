@@ -240,7 +240,7 @@ function ColumnsView({ data }: { data: FocusData }) {
               <span className="flex items-center gap-1">
                 {loadLabel(load) && (
                   <span
-                    className={`text-[11px] tabular-nums ${load?.overloaded ? 'font-semibold text-tr-danger' : 'text-tr-muted'}`}
+                    className={`text-xs tabular-nums ${load?.overloaded ? 'font-semibold text-tr-danger' : 'text-tr-muted'}`}
                     title="Ước tính giờ việc + giờ họp"
                   >
                     {loadLabel(load)}
@@ -253,7 +253,7 @@ function ColumnsView({ data }: { data: FocusData }) {
                   aria-label={`Phóng to ${weekdayLong(date)} ${dayMonth(date)}`}
                   title="Xem toàn bộ lịch trình ngày này"
                 >
-                  <Maximize2 size={12} aria-hidden="true" />
+                  <Maximize2 size={14} aria-hidden="true" />
                 </button>
               </span>
             </header>
@@ -326,7 +326,7 @@ function FocusChip({ item }: { item: AgendaItem }) {
           <Check size={10} aria-hidden="true" />
         </button>
       ) : (
-        <Icon size={12} className={`shrink-0 ${meta.tone}`} aria-label={meta.label} />
+        <Icon size={14} className={`shrink-0 ${meta.tone}`} aria-label={meta.label} />
       )}
       <button
         type="button"
@@ -423,13 +423,13 @@ function GridView({ data }: { data: FocusData }) {
               </span>
               <span className="relative mt-0.5 hidden min-w-0 space-y-0.5 sm:block">
                 {items.slice(0, 2).map((item) => (
-                  <span key={item.key} className="block truncate text-[11px] text-tr-text">
+                  <span key={item.key} className="block truncate text-xs text-tr-text">
                     {item.title}
                   </span>
                 ))}
               </span>
               {items.length > 0 && (
-                <span className="relative mt-auto text-[11px] text-tr-muted tabular-nums">
+                <span className="relative mt-auto text-xs text-tr-muted tabular-nums">
                   {/* Man hep an tieu de nen dem tong; man rong da hien 2 tieu de dau. */}
                   <span className="sm:hidden">{items.length} mục</span>
                   {items.length > 2 && (

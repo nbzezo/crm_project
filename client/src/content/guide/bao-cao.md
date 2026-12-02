@@ -9,12 +9,12 @@ kỳ đang chọn. Đầu trang ghi rõ **thời điểm tính** và có nút **
 
 ## Dải chỉ số
 
-| Ô | Nghĩa là |
-|---|---|
-| **Quá hạn** | Việc đã qua hạn mà chưa xong |
-| **Đến hạn tuần này** | Việc sắp tới |
-| **Dự án đang triển khai** | Kèm số đang lập kế hoạch và số tạm dừng |
-| **Mốc trễ hạn** | Mốc chưa đạt đã qua hạn, trên các dự án đang chạy |
+| Ô                         | Nghĩa là                                          |
+| ------------------------- | ------------------------------------------------- |
+| **Quá hạn**               | Việc đã qua hạn mà chưa xong                      |
+| **Đến hạn tuần này**      | Việc sắp tới                                      |
+| **Dự án đang triển khai** | Kèm số đang lập kế hoạch và số tạm dừng           |
+| **Mốc trễ hạn**           | Mốc chưa đạt đã qua hạn, trên các dự án đang chạy |
 
 ## Tiến độ theo dự án
 
@@ -23,13 +23,13 @@ Mỗi dự án một dòng: **tiến độ** (phần trăm và số việc), **x
 
 ## Công việc theo người phụ trách
 
-| Cột | Nghĩa là |
-|---|---|
-| **Người phụ trách** | Kèm tổ chức của người đó |
+| Cột                   | Nghĩa là                     |
+| --------------------- | ---------------------------- |
+| **Người phụ trách**   | Kèm tổ chức của người đó     |
 | **Hoàn thành kỳ này** | Thông lượng trong kỳ đã chọn |
-| **Đang mở** | Khối lượng đang gánh |
-| **Quá hạn** | Phần đang trượt |
-| **Tuần này** | Việc đến hạn trong tuần |
+| **Đang mở**           | Khối lượng đang gánh         |
+| **Quá hạn**           | Phần đang trượt              |
+| **Tuần này**          | Việc đến hạn trong tuần      |
 
 Dòng **Chưa giao** luôn có mặt: việc không có người phụ trách là rủi ro lớn nhất của bảng này.
 

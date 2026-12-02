@@ -44,7 +44,7 @@ export function CalendarToolbar({
           aria-label="Kỳ trước"
           className={`rounded-control p-2 text-tr-subtle transition hover:bg-tr-hover ${focusRing}`}
         >
-          <ChevronLeft size={18} aria-hidden="true" />
+          <ChevronLeft size={16} aria-hidden="true" />
         </button>
         <button
           type="button"
@@ -52,7 +52,7 @@ export function CalendarToolbar({
           aria-label="Kỳ sau"
           className={`rounded-control p-2 text-tr-subtle transition hover:bg-tr-hover ${focusRing}`}
         >
-          <ChevronRight size={18} aria-hidden="true" />
+          <ChevronRight size={16} aria-hidden="true" />
         </button>
       </div>
 

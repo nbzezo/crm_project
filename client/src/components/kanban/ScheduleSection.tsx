@@ -99,7 +99,7 @@ export function ScheduleSection({ card, onChanged }: { card: CardDetail; onChang
               type="checkbox"
               checked={!!card.is_milestone}
               onChange={(e) => patch.mutate({ is_milestone: e.target.checked })}
-              className="h-4 w-4 rounded border-tr-border"
+              className="h-4 w-4 rounded-compact border-tr-border"
             />
             Là mốc
           </label>
@@ -145,7 +145,7 @@ export function ScheduleSection({ card, onChanged }: { card: CardDetail; onChang
           <h4 className="text-xs font-semibold text-tr-subtle">Phải xong trước việc này</h4>
           <span className="flex-1" />
           <Button size="sm" onClick={() => setAdding((v) => !v)}>
-            {adding ? <X size={13} aria-hidden="true" /> : <Plus size={13} aria-hidden="true" />}
+            {adding ? <X size={14} aria-hidden="true" /> : <Plus size={14} aria-hidden="true" />}
             {adding ? 'Đóng' : 'Thêm'}
           </Button>
         </div>
@@ -196,9 +196,9 @@ export function ScheduleSection({ card, onChanged }: { card: CardDetail; onChang
                 className="flex items-center gap-2 rounded-control bg-tr-hover px-2 py-1.5 text-sm"
               >
                 {dep.is_done ? (
-                  <Check size={13} className="shrink-0 text-tr-success" aria-hidden="true" />
+                  <Check size={14} className="shrink-0 text-tr-success" aria-hidden="true" />
                 ) : (
-                  <Link2 size={13} className="shrink-0 text-tr-muted" aria-hidden="true" />
+                  <Link2 size={14} className="shrink-0 text-tr-muted" aria-hidden="true" />
                 )}
                 <span
                   className={`min-w-0 flex-1 truncate ${dep.is_done ? 'text-tr-muted line-through' : 'text-tr-text'}`}
@@ -213,7 +213,7 @@ export function ScheduleSection({ card, onChanged }: { card: CardDetail; onChang
                     title="Việc này đã tới ngày bắt đầu nhưng việc trước chưa xong"
                     className="inline-flex shrink-0 items-center gap-1 rounded-full bg-tr-danger/15 px-2 py-0.5 text-xs font-medium text-tr-danger"
                   >
-                    <AlertTriangle size={11} aria-hidden="true" /> Đang bị kẹt
+                    <AlertTriangle size={14} aria-hidden="true" /> Đang bị kẹt
                   </span>
                 )}
                 <button
@@ -222,7 +222,7 @@ export function ScheduleSection({ card, onChanged }: { card: CardDetail; onChang
                   aria-label={`Bỏ phụ thuộc: ${dep.title}`}
                   className={`shrink-0 rounded-control p-1 text-tr-muted transition hover:text-tr-danger ${focusRing}`}
                 >
-                  <Trash2 size={13} aria-hidden="true" />
+                  <Trash2 size={14} aria-hidden="true" />
                 </button>
               </li>
             ))}

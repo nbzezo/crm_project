@@ -24,6 +24,7 @@ import type { FocusData, FocusMode, FocusPlan } from './focusTypes';
 import { useOpenItem } from './FocusItemRow';
 import { dayMonth, weekdayShort } from './focusPeriod';
 import { focusPlanKey, focusPlanUrl, planStatus } from './focusPlanStatus';
+import { Spinner } from '../common/Spinner';
 
 function Section({
   icon: Icon,
@@ -180,7 +181,7 @@ export function FocusAiPanel({ data, mode }: { data: FocusData; mode: FocusMode 
             className={`hidden items-center gap-1 text-xs sm:inline-flex ${status.stale ? 'text-tr-warning' : 'text-tr-muted'}`}
             title={`${plan.meta.provider} · ${plan.meta.model}`}
           >
-            <History size={12} aria-hidden="true" /> Phân tích {status.ageLabel}
+            <History size={14} aria-hidden="true" /> Phân tích {status.ageLabel}
           </span>
           <Button
             size="sm"
@@ -188,11 +189,7 @@ export function FocusAiPanel({ data, mode }: { data: FocusData; mode: FocusMode 
             disabled={generate.isPending}
             onClick={() => generate.mutate()}
           >
-            <RefreshCw
-              size={13}
-              className={generate.isPending ? 'animate-spin' : ''}
-              aria-hidden="true"
-            />
+            <Spinner icon={RefreshCw} size={14} spinning={generate.isPending} />
             {generate.isPending ? 'Đang phân tích…' : 'Phân tích lại'}
           </Button>
         </span>
@@ -222,11 +219,7 @@ export function FocusAiPanel({ data, mode }: { data: FocusData; mode: FocusMode 
             disabled={generate.isPending}
             onClick={() => generate.mutate()}
           >
-            <RefreshCw
-              size={13}
-              className={generate.isPending ? 'animate-spin' : ''}
-              aria-hidden="true"
-            />
+            <Spinner icon={RefreshCw} size={14} spinning={generate.isPending} />
             {generate.isPending ? 'Đang phân tích…' : 'Phân tích lại'}
           </Button>
         </div>
@@ -316,7 +309,7 @@ export function FocusAiPanel({ data, mode }: { data: FocusData; mode: FocusMode 
                           {canCreateEvent &&
                             (added.has(key) ? (
                               <span className="flex items-center gap-1 text-xs text-tr-success">
-                                <Check size={12} aria-hidden="true" /> Đã thêm
+                                <Check size={14} aria-hidden="true" /> Đã thêm
                               </span>
                             ) : (
                               <button
@@ -378,7 +371,7 @@ export function FocusAiPanel({ data, mode }: { data: FocusData; mode: FocusMode 
                         disabled={decide.isPending}
                         onClick={() => decide.mutate({ id: proposal.id, decision: 'approve' })}
                       >
-                        <Check size={13} aria-hidden="true" /> Tạo việc
+                        <Check size={14} aria-hidden="true" /> Tạo việc
                       </Button>
                       <Button
                         size="sm"
@@ -386,7 +379,7 @@ export function FocusAiPanel({ data, mode }: { data: FocusData; mode: FocusMode 
                         onClick={() => decide.mutate({ id: proposal.id, decision: 'reject' })}
                         aria-label={`Bỏ qua: ${proposal.title}`}
                       >
-                        <X size={13} aria-hidden="true" />
+                        <X size={14} aria-hidden="true" />
                       </Button>
                     </span>
                   ) : (
@@ -417,7 +410,7 @@ export function FocusAiPanel({ data, mode }: { data: FocusData; mode: FocusMode 
                       onClick={() => copy(message.text)}
                       className={`flex shrink-0 items-center gap-1 rounded-control px-1.5 py-0.5 text-xs text-tr-primary hover:bg-tr-hover print:hidden ${focusRing}`}
                     >
-                      <Copy size={12} aria-hidden="true" /> Sao chép
+                      <Copy size={14} aria-hidden="true" /> Sao chép
                     </button>
                   </div>
                   <p className="mt-1 text-sm whitespace-pre-wrap text-tr-text">{message.text}</p>

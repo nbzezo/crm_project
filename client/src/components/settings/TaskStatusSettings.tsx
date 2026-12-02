@@ -121,7 +121,7 @@ export function TaskStatusSettings() {
                 }
                 aria-label={`Màu của ${status.label}`}
                 title="Màu riêng (chấm màu cạnh tên)"
-                className="h-7 w-7 shrink-0 cursor-pointer rounded border border-tr-border bg-transparent p-0.5"
+                className="h-7 w-7 shrink-0 cursor-pointer rounded-control border border-tr-border bg-transparent p-0.5"
               />
               <Input
                 defaultValue={status.label}
@@ -170,7 +170,7 @@ export function TaskStatusSettings() {
                     disabled={index === 0 || reorder.isPending}
                     onClick={() => move(index, -1)}
                     aria-label={`Đưa ${status.label} lên`}
-                    className={`rounded p-1 text-tr-muted hover:text-tr-text disabled:opacity-30 ${focusRing}`}
+                    className={`rounded-control p-1 text-tr-muted hover:text-tr-text disabled:opacity-30 ${focusRing}`}
                   >
                     <ArrowUp size={14} aria-hidden="true" />
                   </button>
@@ -179,7 +179,7 @@ export function TaskStatusSettings() {
                     disabled={index === list.length - 1 || reorder.isPending}
                     onClick={() => move(index, 1)}
                     aria-label={`Đưa ${status.label} xuống`}
-                    className={`rounded p-1 text-tr-muted hover:text-tr-text disabled:opacity-30 ${focusRing}`}
+                    className={`rounded-control p-1 text-tr-muted hover:text-tr-text disabled:opacity-30 ${focusRing}`}
                   >
                     <ArrowDown size={14} aria-hidden="true" />
                   </button>
@@ -190,7 +190,7 @@ export function TaskStatusSettings() {
                       status.is_active ? `Ẩn ${status.label}` : `Hiện lại ${status.label}`
                     }
                     title={status.is_active ? 'Ẩn trạng thái' : 'Hiện lại'}
-                    className={`rounded p-1 text-tr-muted hover:text-tr-text ${focusRing}`}
+                    className={`rounded-control p-1 text-tr-muted hover:text-tr-text ${focusRing}`}
                   >
                     {status.is_active ? (
                       <EyeOff size={14} aria-hidden="true" />
@@ -236,7 +236,7 @@ export function TaskStatusSettings() {
             disabled={!newLabel.trim() || create.isPending}
             onClick={() => create.mutate()}
           >
-            <Plus size={15} aria-hidden="true" /> Thêm
+            <Plus size={16} aria-hidden="true" /> Thêm
           </Button>
         </div>
       )}

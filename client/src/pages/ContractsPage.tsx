@@ -18,6 +18,7 @@ import { LG_QUERY, useMediaQuery } from '../lib/useMediaQuery';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
 import { Popover, PopoverItem } from '../components/common/Popover';
 import {
+  AddButton,
   Button,
   ColorBadge,
   EmptyState,
@@ -35,7 +36,7 @@ import { formatDate, formatVND, formatVNDShort } from '../lib/format';
 import { useUiStore } from '../stores/uiStore';
 import { ShareDialog, useCanShare } from '../components/share/ShareButton';
 import type { Contract } from '../types';
-import { PageHeader } from '../components/common/PageShell';
+import { PageHeader, PageShell } from '../components/common/PageShell';
 
 /* Lazy: modal chi tai khi nguoi dung mo. Nhap tinh thi chunk cua no nam
    trong bundle cua trang du phan lon luot xem khong bao gio mo toi. */
@@ -46,9 +47,9 @@ const ContractForm = lazy(() =>
 /** Màu cảnh báo theo số ngày còn lại (FR-CTR-04). Đỏ chỉ dùng cho hợp đồng đã quá hạn. */
 function urgencyClass(days: number | null | undefined): string {
   if (days === null || days === undefined) return 'text-tr-muted';
-  if (days < 0) return 'tr-badge-overdue rounded px-1.5 py-0.5';
-  if (days <= 30) return 'tr-badge-warn rounded px-1.5 py-0.5';
-  if (days <= 60) return 'tr-badge-soon rounded px-1.5 py-0.5';
+  if (days < 0) return 'tr-badge-overdue rounded-compact px-1.5 py-0.5';
+  if (days <= 30) return 'tr-badge-warn rounded-compact px-1.5 py-0.5';
+  if (days <= 60) return 'tr-badge-soon rounded-compact px-1.5 py-0.5';
   return 'text-tr-subtle';
 }
 
@@ -157,8 +158,22 @@ export default function ContractsPage() {
   const menuTarget = menuFor ? (contracts.find((c) => c.id === menuFor.id) ?? null) : null;
 
   return (
-    <div className="space-y-4 p-6">
-      <PageHeader description="Hợp đồng đã ký, giá trị và lịch gia hạn." />
+    <PageShell>
+      <PageHeader
+        description="Hợp đồng đã ký, giá trị và lịch gia hạn."
+        actions={
+          <div className="flex items-center gap-2">
+            <Button
+              aria-label="Tải hợp đồng (AI điền)"
+              onClick={() => setForm({ open: true, upload: true })}
+            >
+              <Sparkles size={16} aria-hidden="true" />
+              <span className="max-sm:hidden">Tải hợp đồng (AI điền)</span>
+            </Button>
+            <AddButton label="Thêm hợp đồng" onClick={() => setForm({ open: true })} />
+          </div>
+        }
+      />
       {/* FR-REN-01: danh sách hợp đồng sắp hết hạn theo 3 mốc — panel gọn, ưu tiên mật độ thông tin.
           Khi KHONG co hop dong nao sap het han, khoi nay thu thanh mot dong chu
           nho thay vi giu nguyen mot the cao ~100px chi de noi "khong co gi":
@@ -206,8 +221,8 @@ export default function ContractsPage() {
         </Panel>
       )}
 
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className="text-base font-bold text-tr-text">Hợp đồng</p>
+      {/* Bo tieu de muc "Hợp đồng" trung ten trang; chi giu dong tong hop. */}
+      <div className="flex flex-wrap items-baseline justify-end gap-2">
         {!isLoading && !error && (
           <p className="text-xs text-tr-muted">
             {filteredContracts.length} hợp đồng · Tổng giá trị {formatVNDShort(totalValue)} ·{' '}
@@ -216,7 +231,7 @@ export default function ContractsPage() {
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 rounded-lg border border-tr-border bg-tr-panel p-2.5">
+      <div className="flex flex-wrap items-center gap-2 rounded-panel border border-tr-border bg-tr-panel p-2.5">
         <div className="min-w-[220px] flex-1 sm:max-w-xs">
           <Input
             value={term}
@@ -252,12 +267,6 @@ export default function ContractsPage() {
             ))}
           </Select>
         </div>
-        <Button className="ml-auto" onClick={() => setForm({ open: true, upload: true })}>
-          <Sparkles size={16} /> Tải hợp đồng (AI điền)
-        </Button>
-        <Button variant="primary" onClick={() => setForm({ open: true })}>
-          <Plus size={16} /> Thêm hợp đồng
-        </Button>
       </div>
 
       {isLoading ? (
@@ -346,7 +355,7 @@ export default function ContractsPage() {
                     variant="ghost"
                     onClick={() => setForm({ open: true, contract: c })}
                   >
-                    <Eye size={13} /> Xem
+                    <Eye size={14} /> Xem
                   </Button>
                   <IconButton
                     onClick={(e) => setMenuFor({ id: c.id, anchor: e.currentTarget })}
@@ -504,7 +513,7 @@ export default function ContractsPage() {
           width={232}
         >
           <PopoverItem
-            icon={<Pencil size={15} aria-hidden="true" />}
+            icon={<Pencil size={16} aria-hidden="true" />}
             onClick={() => {
               setForm({ open: true, contract: menuTarget });
               setMenuFor(null);
@@ -513,7 +522,7 @@ export default function ContractsPage() {
             {t.common.edit}
           </PopoverItem>
           <PopoverItem
-            icon={<ListPlus size={15} aria-hidden="true" />}
+            icon={<ListPlus size={16} aria-hidden="true" />}
             onClick={() => {
               openTaskComposer({ context: { contract_id: menuTarget.id } });
               setMenuFor(null);
@@ -523,7 +532,7 @@ export default function ContractsPage() {
           </PopoverItem>
           {canShare && (
             <PopoverItem
-              icon={<Share2 size={15} aria-hidden="true" />}
+              icon={<Share2 size={16} aria-hidden="true" />}
               onClick={() => {
                 setShareTarget({ id: menuTarget.id, name: menuTarget.name });
                 setMenuFor(null);
@@ -534,7 +543,7 @@ export default function ContractsPage() {
           )}
           {menuTarget.status === 'active' && (
             <PopoverItem
-              icon={<RefreshCw size={15} aria-hidden="true" />}
+              icon={<RefreshCw size={16} aria-hidden="true" />}
               onClick={() => {
                 renew.mutate(menuTarget.id);
                 setMenuFor(null);
@@ -545,7 +554,7 @@ export default function ContractsPage() {
           )}
           <div className="my-1 -mx-3 border-t border-tr-border" />
           <PopoverItem
-            icon={<Trash2 size={15} aria-hidden="true" />}
+            icon={<Trash2 size={16} aria-hidden="true" />}
             danger
             onClick={() => {
               setDeleteId(menuTarget.id);
@@ -556,7 +565,7 @@ export default function ContractsPage() {
           </PopoverItem>
         </Popover>
       )}
-    </div>
+    </PageShell>
   );
 }
 
@@ -571,7 +580,7 @@ function RenewalCard({
   pending: boolean;
 }) {
   return (
-    <div className="tr-card-shadow flex flex-col gap-1.5 rounded-lg border border-tr-border bg-tr-card p-2.5 text-sm">
+    <div className="tr-card-shadow flex flex-col gap-1.5 rounded-panel border border-tr-border bg-tr-card p-2.5 text-sm">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="truncate font-medium text-tr-text">{contract.name}</div>
@@ -602,7 +611,7 @@ function RenewalCard({
             disabled={pending}
             className="px-2 py-1 text-xs whitespace-nowrap"
           >
-            <RefreshCw size={13} />
+            <RefreshCw size={14} />
             Tạo cơ hội gia hạn
           </Button>
         </div>

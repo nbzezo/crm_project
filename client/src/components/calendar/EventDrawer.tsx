@@ -62,12 +62,12 @@ export function EventDrawer({
           <div className="flex w-full flex-wrap gap-2">
             {item.caps.complete && !item.done && (
               <Button variant="primary" className="flex-1" onClick={() => onComplete?.(item)}>
-                <Check size={15} aria-hidden="true" />
+                <Check size={16} aria-hidden="true" />
                 {t.common.done}
               </Button>
             )}
             <Button className="flex-1" onClick={() => onEdit?.(item)}>
-              <Pencil size={15} aria-hidden="true" />
+              <Pencil size={16} aria-hidden="true" />
               {t.common.edit}
             </Button>
             {item.caps.remove && (
@@ -76,7 +76,7 @@ export function EventDrawer({
                 onClick={() => onDelete?.(item)}
                 aria-label={t.common.delete}
               >
-                <Trash2 size={15} aria-hidden="true" />
+                <Trash2 size={16} aria-hidden="true" />
               </Button>
             )}
           </div>
@@ -124,7 +124,7 @@ export function EventDrawer({
               </span>
             ) : (
               <span className="tr-badge-overdue inline-flex items-center gap-1 rounded-control px-2 py-0.5 text-xs font-semibold">
-                <OverdueIcon size={12} aria-hidden="true" />
+                <OverdueIcon size={14} aria-hidden="true" />
                 {t.common.overdue}
               </span>
             )}

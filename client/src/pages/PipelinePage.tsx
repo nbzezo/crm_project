@@ -25,13 +25,14 @@ import { LayoutGrid, List as ListIcon, Plus } from 'lucide-react';
 import { api } from '../api/client';
 import { DealCardBody, SortableDealCard } from '../components/crm/DealCard';
 import {
-  Button,
+  AddButton,
   ColorBadge,
   EmptyState,
   ErrorState,
+  focusRing,
+  Segmented,
   Select,
   Skeleton,
-  focusRing,
 } from '../components/common/ui';
 import { PageHeader, PageShell } from '../components/common/PageShell';
 import { labelsOf, useLabelMap } from '../components/labels/EntityLabels';
@@ -58,6 +59,7 @@ import {
   stageLabel,
   usePipeline,
 } from '../lib/crmConfig';
+import { StatTile } from '../components/common/StatTile';
 
 /* Lazy: modal chi tai khi nguoi dung mo. Nhap tinh thi chunk cua no nam
    trong bundle cua trang du phan lon luot xem khong bao gio mo toi. */
@@ -379,13 +381,31 @@ export default function PipelinePage() {
         title={t.nav.pipeline}
         description="Theo dõi cơ hội bán hàng theo từng giai đoạn."
         actions={
-          <Button variant="primary" onClick={() => setForm({ open: true, deal: null })}>
-            <Plus size={16} /> {t.deal.newDeal}
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Cung du lieu, khac cach xem -> Segmented trong PageHeader (1.47.0). */}
+            <Segmented
+              label="Kiểu hiển thị cơ hội"
+              value={view}
+              onChange={changeView}
+              options={[
+                {
+                  value: 'board',
+                  label: 'Kanban',
+                  icon: <LayoutGrid size={14} aria-hidden="true" />,
+                },
+                {
+                  value: 'list',
+                  label: 'Danh sách',
+                  icon: <ListIcon size={14} aria-hidden="true" />,
+                },
+              ]}
+            />
+            <AddButton label={t.deal.newDeal} onClick={() => setForm({ open: true, deal: null })} />
+          </div>
         }
       />
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 pt-4">
-        <div className="flex flex-wrap items-center gap-4 max-md:w-full">
+        <div className="flex flex-wrap items-stretch gap-2 max-md:w-full">
           <Metric label="Cơ hội đang mở" value={String(openTotal.count)} />
           {/* Dang RUT GON, khong phai day du: chan moi cot Kanban ngay ben duoi cung
             la dang rut gon, de hai kieu canh nhau trong mot khung nhin thi cung
@@ -427,32 +447,6 @@ export default function PipelinePage() {
               ))}
             </Select>
           )}
-          <div className="inline-flex shrink-0 rounded-control border border-tr-border bg-tr-panel p-0.5 max-md:ml-auto">
-            <button
-              type="button"
-              onClick={() => changeView('board')}
-              aria-label="Xem dạng Kanban"
-              aria-pressed={view === 'board'}
-              className={`flex h-11 items-center gap-1 rounded-control px-2 text-xs fine:h-8 ${focusRing} ${
-                view === 'board' ? 'bg-tr-primary text-tr-on-primary' : 'text-tr-muted'
-              }`}
-            >
-              <LayoutGrid size={14} aria-hidden="true" />
-              <span className="max-sm:sr-only">Kanban</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => changeView('list')}
-              aria-label="Xem dạng danh sách"
-              aria-pressed={view === 'list'}
-              className={`flex h-11 items-center gap-1 rounded-control px-2 text-xs fine:h-8 ${focusRing} ${
-                view === 'list' ? 'bg-tr-primary text-tr-on-primary' : 'text-tr-muted'
-              }`}
-            >
-              <ListIcon size={14} aria-hidden="true" />
-              <span className="max-sm:sr-only">Danh sách</span>
-            </button>
-          </div>
         </div>
       </div>
 
@@ -633,23 +627,14 @@ function PipelineList({ deals, onOpen }: { deals: Deal[]; onOpen: (deal: Deal) =
   );
 }
 
+/* Chi so dau trang = StatTile dung chung (1.47.0), truoc la so tron. */
 function Metric({ label, value, title }: { label: string; value: string; title?: string }) {
-  return (
-    <div>
-      <div className="text-xs text-tr-muted">{label}</div>
-      <div className="text-lg font-semibold text-tr-text" title={title}>
-        {value}
-      </div>
-    </div>
-  );
+  return <StatTile size="sm" label={label} value={value} title={title} />;
 }
 
 /**
- * Chỉ số bấm được để lọc bảng — dùng cho "Won chờ bàn giao".
- *
- * Là `button` thật chứ không phải `div` có onClick: nó thay đổi nội dung đang
- * hiển thị nên phải tới được bằng bàn phím, và `aria-pressed` mới nói ra được
- * rằng bộ lọc đang bật.
+ * Chi so bam duoc de loc bang — dung cho "Chờ bàn giao". La nut that (StatTile co
+ * onClick) voi `aria-pressed` noi ra bo loc dang bat.
  */
 function FilterMetric({
   label,
@@ -665,22 +650,15 @@ function FilterMetric({
   onClick: () => void;
 }) {
   return (
-    <button
-      type="button"
+    <StatTile
+      size="sm"
+      label={label}
+      value={value}
+      tone={tone === 'warning' ? 'warning' : 'neutral'}
+      active={active}
       onClick={onClick}
-      aria-pressed={active}
-      title={active ? 'Bỏ lọc, hiện lại toàn bộ pipeline' : 'Chỉ hiện cơ hội đang chờ bàn giao'}
-      className={`rounded-control px-2 py-1 text-left transition ${focusRing} ${
-        active ? 'bg-tr-warning/15 ring-1 ring-tr-warning' : 'hover:bg-tr-hover'
-      }`}
-    >
-      <div className="text-xs text-tr-muted">{label}</div>
-      <div
-        className={`text-lg font-semibold ${tone === 'warning' ? 'text-tr-warning' : 'text-tr-text'}`}
-      >
-        {value}
-      </div>
-    </button>
+      title={active ? 'Xóa bộ lọc, hiện lại toàn bộ pipeline' : 'Chỉ hiện cơ hội đang chờ bàn giao'}
+    />
   );
 }
 
@@ -798,7 +776,7 @@ function StageColumn({
           onClick={onAdd}
           className="flex w-full items-center gap-1.5 rounded-control px-1 py-1 text-xs text-tr-subtle transition hover:bg-tr-hover-strong"
         >
-          <Plus size={13} /> {t.deal.newDeal}
+          <Plus size={14} /> {t.deal.newDeal}
         </button>
       </footer>
     </div>

@@ -152,7 +152,7 @@ export function FocusItemRow({
           aria-label={`Đánh dấu xong: ${item.title}`}
           title="Đánh dấu xong"
         >
-          <Check size={12} aria-hidden="true" />
+          <Check size={14} aria-hidden="true" />
         </button>
       ) : (
         <span
@@ -175,7 +175,7 @@ export function FocusItemRow({
         >
           <span className="flex min-w-0 items-center gap-1.5">
             {canComplete(item) && (
-              <Icon size={13} className={`shrink-0 ${meta.tone}`} aria-label={meta.label} />
+              <Icon size={14} className={`shrink-0 ${meta.tone}`} aria-label={meta.label} />
             )}
             <span
               className={`${wrap ? 'min-w-0 break-words' : 'truncate'} text-sm font-medium text-tr-text ${item.done ? 'line-through' : ''}`}
@@ -210,7 +210,7 @@ export function FocusItemRow({
                 type="button"
                 disabled={pending}
                 onClick={() => reschedule(item, target.date)}
-                className={`rounded-full border border-tr-border px-1.5 py-0.5 text-[11px] leading-none text-tr-subtle transition hover:border-tr-primary/40 hover:text-tr-primary ${focusRing}`}
+                className={`rounded-full border border-tr-border px-1.5 py-0.5 text-xs leading-none text-tr-subtle transition hover:border-tr-primary/40 hover:text-tr-primary ${focusRing}`}
                 aria-label={`Dời “${item.title}” sang ${target.label.toLowerCase()}`}
               >
                 {target.label}

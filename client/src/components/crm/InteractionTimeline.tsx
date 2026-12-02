@@ -151,7 +151,7 @@ export function InteractionTimeline({
     <div>
       <div className="mb-3 flex justify-end">
         <Button variant="primary" onClick={() => setAdding((v) => !v)}>
-          <Plus size={15} /> {t.interaction.newInteraction}
+          <Plus size={16} /> {t.interaction.newInteraction}
         </Button>
       </div>
 
@@ -165,7 +165,7 @@ export function InteractionTimeline({
 
       {adding && <FormError error={create.error ?? assist.error} />}
       {adding && (
-        <div className="mb-4 grid grid-cols-1 gap-3 rounded-xl border border-tr-border bg-tr-panel p-4 sm:grid-cols-2">
+        <div className="mb-4 grid grid-cols-1 gap-3 rounded-panel border border-tr-border bg-tr-panel p-4 sm:grid-cols-2">
           <Field label="Loại">
             <Select value={type} onChange={(e) => setType(e.target.value as InteractionType)}>
               {pickOptions('interaction_type', type).map(({ item_key: k }) => (
@@ -250,7 +250,7 @@ export function InteractionTimeline({
               checked={createTask}
               disabled={!nextAction.trim()}
               onChange={(e) => setCreateTask(e.target.checked)}
-              className="h-4 w-4 rounded border-tr-border"
+              className="h-4 w-4 rounded-compact border-tr-border"
             />
             Tạo luôn công việc cho hành động tiếp theo
           </label>
@@ -279,9 +279,9 @@ export function InteractionTimeline({
                 <span
                   className={`absolute -left-[2.15rem] flex h-6 w-6 items-center justify-center rounded-full ${COLORS[item.type] ?? COLORS.other}`}
                 >
-                  <Icon size={13} />
+                  <Icon size={14} />
                 </span>
-                <div className="rounded-lg border border-tr-border bg-tr-panel p-3">
+                <div className="rounded-panel border border-tr-border bg-tr-panel p-3">
                   <div className="flex items-start justify-between gap-2">
                     <div className="text-xs text-tr-muted">
                       {pickLabel('interaction_type', item.type)} ·{' '}
@@ -294,7 +294,7 @@ export function InteractionTimeline({
                       aria-label="Xóa tương tác"
                       className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-tr-muted opacity-100 transition hover:bg-tr-hover hover:text-tr-danger hoverable:opacity-0 hoverable:group-hover:opacity-100 fine:h-7 fine:w-7"
                     >
-                      <Trash2 size={13} />
+                      <Trash2 size={14} />
                     </button>
                   </div>
                   <p className="mt-1 text-sm leading-relaxed whitespace-pre-wrap text-tr-text">

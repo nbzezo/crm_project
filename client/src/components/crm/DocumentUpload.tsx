@@ -113,7 +113,7 @@ export function DocumentPanel({ links, title }: { links: Links; title?: string }
           onClick={() => inputRef.current?.click()}
           disabled={upload.isPending}
         >
-          <Upload size={15} aria-hidden="true" />{' '}
+          <Upload size={16} aria-hidden="true" />{' '}
           {upload.isPending ? 'Đang tải lên…' : 'Tải tệp lên'}
         </Button>
       </div>
@@ -143,7 +143,7 @@ export function DocumentPanel({ links, title }: { links: Links; title?: string }
       {documents.length === 0 ? (
         <EmptyState message="Chưa có tài liệu nào." hint={UPLOAD_HINT} />
       ) : (
-        <ul className="divide-y divide-tr-border overflow-hidden rounded-lg border border-tr-border bg-tr-panel">
+        <ul className="divide-y divide-tr-border overflow-hidden rounded-panel border border-tr-border bg-tr-panel">
           {documents.map((doc) => (
             <li key={doc.id} className="group flex items-center gap-3 px-3 py-2.5 text-sm">
               <FileText size={16} className="shrink-0 text-tr-muted" />
@@ -159,7 +159,7 @@ export function DocumentPanel({ links, title }: { links: Links; title?: string }
                 className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-tr-muted transition hover:bg-tr-hover hover:text-tr-primary fine:h-8 fine:w-8 ${focusRing}`}
                 aria-label={`Tải về: ${doc.name}`}
               >
-                <Download size={15} aria-hidden="true" />
+                <Download size={16} aria-hidden="true" />
               </a>
               <button
                 type="button"
@@ -169,7 +169,7 @@ export function DocumentPanel({ links, title }: { links: Links; title?: string }
                    va tren thiet bi cam ung. */
                 className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-tr-muted transition hover:bg-tr-hover hover:text-tr-danger fine:h-8 fine:w-8 hoverable:opacity-0 hoverable:group-hover:opacity-100 hoverable:focus-visible:opacity-100 ${focusRing}`}
               >
-                <Trash2 size={15} aria-hidden="true" />
+                <Trash2 size={16} aria-hidden="true" />
               </button>
             </li>
           ))}

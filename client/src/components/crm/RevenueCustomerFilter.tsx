@@ -92,7 +92,7 @@ export function RevenueCustomerFilter({
                       type="checkbox"
                       checked={chosen.has(o.id)}
                       onChange={() => toggle(o.id)}
-                      className="h-4 w-4 shrink-0 rounded border-tr-border"
+                      className="h-4 w-4 shrink-0 rounded-compact border-tr-border"
                     />
                     <span className="min-w-0 flex-1 truncate">{o.name}</span>
                     <span className="shrink-0 text-xs tabular-nums text-tr-muted">

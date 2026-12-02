@@ -54,7 +54,7 @@ export function AboutSettings() {
             onClick={() => setShowAll(true)}
             className={`mt-4 inline-flex min-h-11 items-center gap-1.5 rounded-control px-2 text-sm font-medium text-tr-primary hover:bg-tr-hover fine:min-h-9 ${focusRing}`}
           >
-            <ChevronDown size={15} aria-hidden="true" /> Xem {older.length} bản cũ hơn
+            <ChevronDown size={16} aria-hidden="true" /> Xem {older.length} bản cũ hơn
           </button>
         )}
         {showAll &&

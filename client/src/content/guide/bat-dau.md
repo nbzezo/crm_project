@@ -9,22 +9,22 @@ hiểu được nó dùng để làm gì.
 
 **Trục công việc — ai làm gì, đến khi nào**
 
-| Tầng | Là gì | Trả lời câu hỏi |
-|---|---|---|
-| **Dự án** | Đơn vị cam kết: có ngày, có ngân sách, có chủ dự án | Chúng ta hứa gì với ai |
+| Tầng                  | Là gì                                                        | Trả lời câu hỏi              |
+| --------------------- | ------------------------------------------------------------ | ---------------------------- |
+| **Dự án**             | Đơn vị cam kết: có ngày, có ngân sách, có chủ dự án          | Chúng ta hứa gì với ai       |
 | **Bảng – Luồng việc** | Không gian làm việc theo một quy trình, thuộc 0 hoặc 1 dự án | Việc chạy qua những bước nào |
-| **Cột** | Một cột của luồng việc, gắn với một trạng thái | Việc đang ở đâu |
-| **Công việc** | Đơn vị hành động, giao cho một người | Hôm nay tôi phải làm gì |
+| **Cột**               | Một cột của luồng việc, gắn với một trạng thái               | Việc đang ở đâu              |
+| **Công việc**         | Đơn vị hành động, giao cho một người                         | Hôm nay tôi phải làm gì      |
 
 **Trục kinh doanh — tiền đi từ đâu đến đâu**
 
-| Tầng | Là gì |
-|---|---|
-| **Khách hàng** | Hồ sơ một công ty, kèm những người liên hệ bên trong |
-| **Cơ hội** | Một lần có thể bán được gì đó, đi qua các giai đoạn của pipeline |
-| **Báo giá** | Con số đã gửi cho khách, có phiên bản và hiệu lực |
-| **Hợp đồng** | Cam kết đã ký, có ngày hiệu lực và ngày hết hạn |
-| **Doanh thu** | Tiền thực tế theo từng tháng, cho từng dịch vụ |
+| Tầng           | Là gì                                                            |
+| -------------- | ---------------------------------------------------------------- |
+| **Khách hàng** | Hồ sơ một công ty, kèm những người liên hệ bên trong             |
+| **Cơ hội**     | Một lần có thể bán được gì đó, đi qua các giai đoạn của pipeline |
+| **Báo giá**    | Con số đã gửi cho khách, có phiên bản và hiệu lực                |
+| **Hợp đồng**   | Cam kết đã ký, có ngày hiệu lực và ngày hết hạn                  |
+| **Doanh thu**  | Tiền thực tế theo từng tháng, cho từng dịch vụ                   |
 
 Hai trục gặp nhau ở hai chỗ: một **công việc** gắn được vào một khách hàng hoặc một cơ hội, và một
 **cơ hội thành công** sinh ra hợp đồng rồi sinh ra các dòng doanh thu.
@@ -37,8 +37,8 @@ Hai trục gặp nhau ở hai chỗ: một **công việc** gắn được vào 
 Mỗi công việc giao cho **một người**, và người đó thuộc tổ chức nào cũng được: nhân sự công ty bạn,
 nhân sự khách hàng, đối tác hay nhà cung cấp.
 
-Trục này cố ý **không** trùng với nhóm liên kết CRM. Một việc *về* khách hàng A hoàn toàn có thể
-*do* nhân sự công ty bạn làm. Chip màu trên thẻ cho biết việc đang ở "bên mình" hay "bên khách".
+Trục này cố ý **không** trùng với nhóm liên kết CRM. Một việc _về_ khách hàng A hoàn toàn có thể
+_do_ nhân sự công ty bạn làm. Chip màu trên thẻ cho biết việc đang ở "bên mình" hay "bên khách".
 
 ## Bạn thấy được những gì
 

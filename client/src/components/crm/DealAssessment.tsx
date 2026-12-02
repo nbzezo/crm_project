@@ -12,7 +12,6 @@ import {
   CheckCircle2,
   CircleHelp,
   ListPlus,
-  Loader2,
   Sparkles,
   Trash2,
   UserRound,
@@ -60,6 +59,7 @@ import type {
   DealDecisionKind,
   Factor,
 } from '../../types';
+import { Spinner } from '../common/Spinner';
 
 const QUESTIONS: AssessmentQuestion[] = ['need', 'compete', 'close', 'worth'];
 
@@ -161,7 +161,10 @@ function Legend() {
     <span className="flex flex-wrap items-center gap-2 text-xs text-tr-muted">
       {(['strong', 'weak', 'unknown'] as const).map((level) => (
         <span key={level} className="flex items-center gap-1">
-          <span className={`h-3 w-3 rounded-sm border ${LEVEL_STYLES[level]}`} aria-hidden="true" />
+          <span
+            className={`h-3 w-3 rounded-compact border ${LEVEL_STYLES[level]}`}
+            aria-hidden="true"
+          />
           {LEVEL_LABELS[level]}
         </span>
       ))}
@@ -282,11 +285,7 @@ function VerdictPanel({
         )}
         {canUseAi && (
           <Button size="sm" className="ml-auto" disabled={ai.isPending} onClick={() => ai.mutate()}>
-            {ai.isPending ? (
-              <Loader2 size={13} className="animate-spin" aria-hidden="true" />
-            ) : (
-              <Sparkles size={13} aria-hidden="true" />
-            )}
+            {ai.isPending ? <Spinner size={14} /> : <Sparkles size={14} aria-hidden="true" />}
             {ai.isPending ? 'AI đang đọc hồ sơ…' : 'AI đánh giá'}
           </Button>
         )}
@@ -410,9 +409,9 @@ function TaskButton({ onClick }: { onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex min-h-11 shrink-0 items-center gap-1 rounded px-1.5 py-0.5 text-xs text-tr-primary hover:bg-tr-hover fine:min-h-0 ${focusRing}`}
+      className={`inline-flex min-h-11 shrink-0 items-center gap-1 rounded-control px-1.5 py-0.5 text-xs text-tr-primary hover:bg-tr-hover fine:min-h-0 ${focusRing}`}
     >
-      <ListPlus size={12} aria-hidden="true" /> Tạo việc
+      <ListPlus size={14} aria-hidden="true" /> Tạo việc
     </button>
   );
 }
@@ -457,7 +456,7 @@ function QuestionColumn({
             >
               <span className="min-w-0 flex-1 text-tr-text">{cellLabel(cell)}</span>
               {cell.suggested_score !== null && (
-                <span className="shrink-0 rounded bg-tr-panel px-1 text-xs text-tr-warning">
+                <span className="shrink-0 rounded-control bg-tr-panel px-1 text-xs text-tr-warning">
                   AI {cell.suggested_score}
                 </span>
               )}
@@ -472,10 +471,10 @@ function QuestionColumn({
 
 function LevelIcon({ level }: { level: AssessmentCell['level'] }) {
   if (level === 'strong')
-    return <CheckCircle2 size={15} className="shrink-0 text-tr-success" aria-label="Mạnh" />;
+    return <CheckCircle2 size={16} className="shrink-0 text-tr-success" aria-label="Mạnh" />;
   if (level === 'weak')
-    return <XCircle size={15} className="shrink-0 text-tr-danger" aria-label="Yếu" />;
-  return <CircleHelp size={15} className="shrink-0 text-tr-muted" aria-label="Chưa biết" />;
+    return <XCircle size={16} className="shrink-0 text-tr-danger" aria-label="Yếu" />;
+  return <CircleHelp size={16} className="shrink-0 text-tr-muted" aria-label="Chưa biết" />;
 }
 
 /* ---------- Chi tiết một ô ---------- */
@@ -535,7 +534,7 @@ function CellDetail({
                 })
               }
             >
-              <ListPlus size={13} aria-hidden="true" /> Tạo việc tìm hiểu
+              <ListPlus size={14} aria-hidden="true" /> Tạo việc tìm hiểu
             </Button>
           )}
         </div>
@@ -616,7 +615,7 @@ export function CriterionEditor({
         <p className="min-w-0 flex-1 text-xs font-semibold text-tr-subtle">
           {CRITERION_LABELS[criterion]}
           {row?.status === 'suggested' && (
-            <span className="ml-1.5 rounded bg-tr-hover px-1 py-0.5 text-tr-warning">
+            <span className="ml-1.5 rounded-compact bg-tr-hover px-1 py-0.5 text-tr-warning">
               AI đề xuất
             </span>
           )}
@@ -630,9 +629,9 @@ export function CriterionEditor({
               title={CRITERION_RUBRICS[criterion][value]}
               aria-pressed={draft === value}
               onClick={() => setDraft(value)}
-              className={`h-7 w-7 rounded text-xs font-semibold ${focusRing} ${
+              className={`h-7 w-7 rounded-control text-xs font-semibold ${focusRing} ${
                 draft === value
-                  ? 'bg-tr-primary text-white'
+                  ? 'bg-tr-primary text-tr-on-primary'
                   : 'bg-tr-hover text-tr-subtle hover:text-tr-text'
               }`}
             >
@@ -642,7 +641,7 @@ export function CriterionEditor({
         </div>
       </div>
       <p className="mb-1 text-xs text-tr-muted">0 Chưa biết · 1 Yếu · 2 Khá · 3 Tốt</p>
-      <p className="rounded bg-tr-hover px-2 py-1.5 text-xs text-tr-subtle">
+      <p className="rounded-control bg-tr-hover px-2 py-1.5 text-xs text-tr-subtle">
         <strong>{draft} điểm:</strong> {CRITERION_RUBRICS[criterion][draft]}
       </p>
       <Textarea
@@ -745,7 +744,7 @@ export function DecisionPanel({
                 onClick={() => setDecision(key)}
                 className={`min-h-11 rounded-control border px-3 py-1 text-sm fine:min-h-8 ${focusRing} ${
                   decision === key
-                    ? 'border-tr-primary bg-tr-primary text-white'
+                    ? 'border-tr-primary bg-tr-primary text-tr-on-primary'
                     : 'border-tr-border text-tr-text hover:bg-tr-hover'
                 }`}
               >
@@ -812,9 +811,9 @@ export function DecisionPanel({
             <li key={entry.id} className="rounded-control border border-tr-border px-3 py-2">
               <div className="flex flex-wrap items-center gap-2 text-xs text-tr-muted">
                 {entry.author_kind === 'ai' ? (
-                  <Bot size={13} aria-hidden="true" />
+                  <Bot size={14} aria-hidden="true" />
                 ) : (
-                  <UserRound size={13} aria-hidden="true" />
+                  <UserRound size={14} aria-hidden="true" />
                 )}
                 <span className="font-medium text-tr-text">
                   {entry.author_kind === 'ai'
@@ -831,10 +830,10 @@ export function DecisionPanel({
                   <button
                     type="button"
                     onClick={() => remove.mutate(entry.id)}
-                    className={`ml-auto rounded p-1 text-tr-muted hover:text-tr-danger ${focusRing}`}
+                    className={`ml-auto rounded-control p-1 text-tr-muted hover:text-tr-danger ${focusRing}`}
                     aria-label="Xóa mục này"
                   >
-                    <Trash2 size={13} />
+                    <Trash2 size={14} />
                   </button>
                 )}
               </div>

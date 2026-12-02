@@ -63,7 +63,7 @@ export function AiBrief({
             <p className="mt-2 text-sm leading-relaxed text-tr-subtle">{result.summary}</p>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               {result.risks.length > 0 && (
-                <div className="rounded-lg bg-tr-hover p-3">
+                <div className="rounded-panel bg-tr-hover p-3">
                   <h3 className="flex items-center gap-1.5 text-xs font-semibold text-tr-text">
                     <AlertTriangle size={14} className="text-tr-warning" /> Rủi ro
                   </h3>
@@ -75,7 +75,7 @@ export function AiBrief({
                 </div>
               )}
               {result.next_actions.length > 0 && (
-                <div className="rounded-lg bg-tr-hover p-3">
+                <div className="rounded-panel bg-tr-hover p-3">
                   <h3 className="flex items-center gap-1.5 text-xs font-semibold text-tr-text">
                     <CheckCircle2 size={14} className="text-tr-success" /> Hành động đề xuất
                   </h3>
@@ -93,7 +93,7 @@ export function AiBrief({
                 {result.meta.inputTokens + result.meta.outputTokens} token
               </p>
               <Button variant="ghost" size="sm" disabled={brief.isPending} onClick={generate}>
-                <RefreshCw size={13} /> {brief.isPending ? 'Đang tạo lại…' : 'Tạo lại'}
+                <RefreshCw size={14} /> {brief.isPending ? 'Đang tạo lại…' : 'Tạo lại'}
               </Button>
             </div>
             <FormError error={brief.error} />

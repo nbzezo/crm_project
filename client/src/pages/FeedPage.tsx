@@ -2,7 +2,14 @@ import { useEffect, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Bell, BellOff, LayoutList, Search } from 'lucide-react';
-import { Button, EmptyState, ErrorState, Select, focusRing } from '../components/common/ui';
+import {
+  Button,
+  EmptyState,
+  ErrorState,
+  focusRing,
+  Select,
+  SkeletonList,
+} from '../components/common/ui';
 import { Tabs } from '../components/common/Tabs';
 import { LoadMoreSentinel } from '../components/common/LoadMoreSentinel';
 import { useMediaQuery } from '../lib/useMediaQuery';
@@ -24,6 +31,7 @@ import {
   GroupTasks,
   roleLabel,
 } from '../components/feed/GroupPanels';
+import { PageHeader } from '../components/common/PageShell';
 
 /*
  * Bang tin nhom (1.33.0) — trao doi trong cong ty, phong ban, du an nhu mot nhom
@@ -91,11 +99,14 @@ export default function FeedPage() {
           showNavOnly ? 'block' : 'hidden'
         }`}
       >
+        {/* /feed/menu tren dien thoai chi con cot menu: h1 nam o day. */}
+        {showNavOnly && <PageHeader className="mb-4" />}
         {navColumn}
       </aside>
       {!showNavOnly && (
         <div className="tr-scroll min-w-0 flex-1 md:overflow-y-auto">
           <div className="mx-auto w-full max-w-[76rem] p-4 pb-28 md:p-6">
+            <PageHeader className="mb-4" />
             <Link
               to="/feed/menu"
               className={`mb-3 inline-flex min-h-11 items-center gap-2 rounded-control px-2 text-sm font-medium text-tr-primary md:hidden ${focusRing}`}
@@ -111,9 +122,7 @@ export default function FeedPage() {
               <SinglePost postId={postId} />
             ) : groupId !== null ? (
               group.isLoading ? (
-                <p role="status" className="text-sm text-tr-muted">
-                  Đang tải nhóm…
-                </p>
+                <SkeletonList lines={4} label="Đang tải nhóm…" />
               ) : group.error || !group.data ? (
                 <EmptyState
                   message="Không tìm thấy nhóm"
@@ -301,7 +310,7 @@ function PostList({ filter, groupId }: { filter: FeedFilter; groupId?: number })
   return (
     <div className="space-y-4">
       <label className="flex h-10 items-center gap-2 rounded-control border border-tr-border bg-tr-card px-3 focus-within:outline-2 focus-within:outline-tr-primary">
-        <Search size={15} className="text-tr-muted" aria-hidden="true" />
+        <Search size={16} className="text-tr-muted" aria-hidden="true" />
         <input
           type="search"
           value={query}
@@ -312,9 +321,7 @@ function PostList({ filter, groupId }: { filter: FeedFilter; groupId?: number })
         />
       </label>
       {posts.isLoading ? (
-        <p role="status" className="text-sm text-tr-muted">
-          Đang tải bài viết…
-        </p>
+        <SkeletonList lines={5} label="Đang tải bài viết…" />
       ) : posts.error ? (
         <ErrorState onRetry={() => void posts.refetch()} />
       ) : items.length === 0 ? (
@@ -374,7 +381,7 @@ function SinglePost({ postId }: { postId: number }) {
       })
       .catch(() => undefined);
   }, [loaded, postId, queryClient]);
-  if (post.isLoading) return <p className="text-sm text-tr-muted">Đang tải bài viết…</p>;
+  if (post.isLoading) return <SkeletonList lines={4} label="Đang tải bài viết…" />;
   if (post.error || !post.data)
     return (
       <EmptyState
@@ -459,9 +466,9 @@ function GroupView({ group, tab }: { group: GroupDetail; tab: GroupTab }) {
         {group.is_member && (
           <label className="flex items-center gap-1.5 text-sm text-tr-subtle">
             {group.notify === 'none' ? (
-              <BellOff size={15} aria-hidden="true" />
+              <BellOff size={16} aria-hidden="true" />
             ) : (
-              <Bell size={15} aria-hidden="true" />
+              <Bell size={16} aria-hidden="true" />
             )}
             <Select
               value={group.notify}

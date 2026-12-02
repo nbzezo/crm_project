@@ -80,7 +80,7 @@ export function StakeholderMap({
           {warnings.map((w) => (
             <li key={w} className="flex items-start gap-1.5">
               <AlertTriangle
-                size={13}
+                size={14}
                 className="mt-0.5 shrink-0 text-tr-warning"
                 aria-hidden="true"
               />
@@ -104,14 +104,14 @@ export function StakeholderMap({
                       </span>
                       {!!c.is_primary && (
                         <Star
-                          size={12}
+                          size={14}
                           className="shrink-0 text-tr-warning"
                           aria-label={t.contact.primary}
                         />
                       )}
                       {c.relationship && (
                         <span
-                          className={`rounded px-1.5 py-0.5 text-[11px] font-medium ${RELATIONSHIP_BADGE_CLASS[c.relationship] ?? 'bg-tr-hover text-tr-subtle'}`}
+                          className={`rounded-compact px-1.5 py-0.5 text-xs font-medium ${RELATIONSHIP_BADGE_CLASS[c.relationship] ?? 'bg-tr-hover text-tr-subtle'}`}
                         >
                           {t.relationship[c.relationship] ?? c.relationship}
                         </span>
@@ -126,7 +126,7 @@ export function StakeholderMap({
                           href={`tel:${c.phone}`}
                           className="inline-flex items-center gap-1 text-tr-subtle hover:text-tr-primary"
                         >
-                          <Phone size={12} aria-hidden="true" /> {c.phone}
+                          <Phone size={14} aria-hidden="true" /> {c.phone}
                         </a>
                       )}
                       {c.email && (
@@ -134,7 +134,7 @@ export function StakeholderMap({
                           href={`mailto:${c.email}`}
                           className="inline-flex min-w-0 items-center gap-1 break-all text-tr-subtle hover:text-tr-primary"
                         >
-                          <Mail size={12} aria-hidden="true" /> {c.email}
+                          <Mail size={14} aria-hidden="true" /> {c.email}
                         </a>
                       )}
                     </div>

@@ -192,7 +192,7 @@ function MembersBlock({
               </span>
               {STANCE_ACTIONS[member.stance] && (
                 <span
-                  className="rounded bg-tr-hover px-1.5 py-0.5 text-xs font-medium text-tr-subtle"
+                  className="rounded-compact bg-tr-hover px-1.5 py-0.5 text-xs font-medium text-tr-subtle"
                   title={STANCE_ACTIONS[member.stance]!.tip}
                 >
                   {STANCE_ACTIONS[member.stance]!.label}
@@ -201,10 +201,10 @@ function MembersBlock({
               <button
                 type="button"
                 onClick={() => remove.mutate(member.contact_id)}
-                className={`rounded p-1 text-tr-muted hover:text-tr-danger ${focusRing}`}
+                className={`rounded-control p-1 text-tr-muted hover:text-tr-danger ${focusRing}`}
                 aria-label={`Gỡ ${member.full_name} khỏi nhóm`}
               >
-                <Trash2 size={13} />
+                <Trash2 size={14} />
               </button>
             </div>
 
@@ -430,17 +430,17 @@ function EventsBlock({ deal, onChange }: { deal: Deal; onChange: () => void }) {
             <div className="flex flex-wrap items-center gap-2">
               <span className="min-w-0 flex-1 text-tr-text">{event.description}</span>
               {event.is_primary === 1 && (
-                <span className="rounded bg-tr-hover px-1.5 py-0.5 text-xs text-tr-subtle">
+                <span className="rounded-compact bg-tr-hover px-1.5 py-0.5 text-xs text-tr-subtle">
                   Mốc chính
                 </span>
               )}
               <button
                 type="button"
                 onClick={() => remove.mutate(event.id)}
-                className={`rounded p-1 text-tr-muted hover:text-tr-danger ${focusRing}`}
+                className={`rounded-control p-1 text-tr-muted hover:text-tr-danger ${focusRing}`}
                 aria-label="Xóa mốc"
               >
-                <Trash2 size={13} />
+                <Trash2 size={14} />
               </button>
             </div>
             <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-tr-muted">
@@ -549,7 +549,7 @@ function BackwardPlan({ dealId }: { dealId: number }) {
         className={`text-xs font-semibold text-tr-primary hover:underline ${focusRing}`}
         aria-expanded={expanded}
       >
-        <CalendarClock size={12} className="mr-1 inline" aria-hidden="true" />
+        <CalendarClock size={14} className="mr-1 inline" aria-hidden="true" />
         Lịch triển khai ngược
       </button>
 
@@ -644,10 +644,10 @@ function CompetitorsBlock({ dealId, onChange }: { dealId: number; onChange: () =
               <button
                 type="button"
                 onClick={() => remove.mutate(c.id)}
-                className={`rounded p-1 text-tr-muted hover:text-tr-danger ${focusRing}`}
+                className={`rounded-control p-1 text-tr-muted hover:text-tr-danger ${focusRing}`}
                 aria-label={`Xóa ${c.name}`}
               >
-                <Trash2 size={13} />
+                <Trash2 size={14} />
               </button>
             </div>
             <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-tr-subtle">
@@ -722,7 +722,7 @@ function CompetitorsBlock({ dealId, onChange }: { dealId: number; onChange: () =
 function Warning({ text }: { text: string }) {
   return (
     <p className="flex items-start gap-1.5 rounded-control border border-tr-warning/50 bg-tr-warning/10 px-2.5 py-1.5 text-xs text-tr-text">
-      <AlertTriangle size={12} className="mt-0.5 shrink-0 text-tr-warning" aria-hidden="true" />
+      <AlertTriangle size={14} className="mt-0.5 shrink-0 text-tr-warning" aria-hidden="true" />
       {text}
     </p>
   );

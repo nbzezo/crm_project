@@ -123,12 +123,12 @@ export default function FollowUpPage() {
                 ) : (
                   /* Việc chưa giao là rủi ro lớn nhất ở đây: không có ai để nhắc. */
                   <span className="inline-flex items-center gap-1 rounded-full bg-tr-danger/15 px-2 py-0.5 text-tr-danger">
-                    <UserRound size={12} aria-hidden="true" /> Chưa có người phụ trách
+                    <UserRound size={14} aria-hidden="true" /> Chưa có người phụ trách
                   </span>
                 )}
                 {group.overdue > 0 && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-tr-danger/15 px-2 py-0.5 font-semibold text-tr-danger">
-                    <AlertTriangle size={12} aria-hidden="true" /> {group.overdue} quá hạn
+                    <AlertTriangle size={14} aria-hidden="true" /> {group.overdue} quá hạn
                   </span>
                 )}
                 <span className="text-tr-muted">{group.tasks.length} việc</span>
@@ -264,7 +264,7 @@ function NudgeDialog({ group, onClose }: { group: Group | null; onClose: () => v
       footer={
         <>
           <Button onClick={copy} disabled={!message.trim()}>
-            <Copy size={15} aria-hidden="true" /> Copy
+            <Copy size={16} aria-hidden="true" /> Copy
           </Button>
           {group?.zalo && (
             <a
@@ -273,7 +273,7 @@ function NudgeDialog({ group, onClose }: { group: Group | null; onClose: () => v
               rel="noreferrer"
               className={`inline-flex h-9 items-center gap-1.5 rounded-control border border-tr-border px-3 text-sm text-tr-subtle transition hover:bg-tr-hover ${focusRing}`}
             >
-              <MessageCircle size={15} aria-hidden="true" /> Mở Zalo
+              <MessageCircle size={16} aria-hidden="true" /> Mở Zalo
             </a>
           )}
           {group?.email && (
@@ -281,7 +281,7 @@ function NudgeDialog({ group, onClose }: { group: Group | null; onClose: () => v
               href={`mailto:${group.email}?subject=${encodeURIComponent(subject || 'Nhắc tiến độ công việc')}&body=${encodeURIComponent(message)}`}
               className={`inline-flex h-9 items-center gap-1.5 rounded-control border border-tr-border px-3 text-sm text-tr-subtle transition hover:bg-tr-hover ${focusRing}`}
             >
-              <Mail size={15} aria-hidden="true" /> Mở email
+              <Mail size={16} aria-hidden="true" /> Mở email
             </a>
           )}
           {group?.phone && (
@@ -289,7 +289,7 @@ function NudgeDialog({ group, onClose }: { group: Group | null; onClose: () => v
               href={`tel:${group.phone.replace(/\s/g, '')}`}
               className={`inline-flex h-9 items-center gap-1.5 rounded-control border border-tr-border px-3 text-sm text-tr-subtle transition hover:bg-tr-hover ${focusRing}`}
             >
-              <Phone size={15} aria-hidden="true" /> Gọi
+              <Phone size={16} aria-hidden="true" /> Gọi
             </a>
           )}
           <span className="flex-1" />
@@ -299,7 +299,7 @@ function NudgeDialog({ group, onClose }: { group: Group | null; onClose: () => v
             disabled={record.isPending || !message.trim()}
             onClick={() => record.mutate()}
           >
-            <Check size={15} aria-hidden="true" />
+            <Check size={16} aria-hidden="true" />
             {record.isPending ? t.common.saving : 'Đã đôn đốc — ghi nhật ký'}
           </Button>
         </>
@@ -328,7 +328,7 @@ function NudgeDialog({ group, onClose }: { group: Group | null; onClose: () => v
             disabled={draft.isPending}
             onClick={() => draft.mutate(tone)}
           >
-            <Sparkles size={13} aria-hidden="true" />
+            <Sparkles size={14} aria-hidden="true" />
             {draft.isPending ? 'Đang soạn…' : TONE_LABEL[tone]}
           </Button>
         ))}

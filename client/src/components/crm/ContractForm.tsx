@@ -53,7 +53,7 @@ type AiField =
 function AiTag({ show }: { show: boolean }) {
   if (!show) return null;
   return (
-    <span className="ml-1.5 inline-flex items-center gap-0.5 rounded bg-tr-hover px-1 text-[10px] font-medium text-tr-primary">
+    <span className="ml-1.5 inline-flex items-center gap-0.5 rounded-compact bg-tr-hover px-1 text-xs font-medium text-tr-primary">
       <Sparkles size={10} aria-hidden="true" /> AI
     </span>
   );
@@ -417,7 +417,7 @@ export function ContractForm({
           <div className="space-y-2 rounded-panel border border-tr-primary/40 bg-tr-hover/40 p-3 sm:col-span-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="flex items-center gap-1.5 text-xs font-semibold text-tr-text">
-                <Sparkles size={13} className="text-tr-primary" aria-hidden="true" />
+                <Sparkles size={14} className="text-tr-primary" aria-hidden="true" />
                 Khách hàng chưa có trong hệ thống — sẽ được tạo khi lưu hợp đồng
               </p>
               <button
@@ -523,7 +523,7 @@ export function ContractForm({
             />
             {extraction?.customer_match && customerId === String(extraction.customer_match.id) && (
               <p className="text-xs text-tr-subtle sm:col-span-2">
-                <Sparkles size={11} className="mr-1 inline text-tr-primary" aria-hidden="true" />
+                <Sparkles size={14} className="mr-1 inline text-tr-primary" aria-hidden="true" />
                 AI khớp khách hàng “{extraction.customer_match.name}” theo{' '}
                 {extraction.customer_match.reason === 'tax_code' ? 'mã số thuế' : 'tên'}.
               </p>

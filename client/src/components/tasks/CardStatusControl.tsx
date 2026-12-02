@@ -1,4 +1,5 @@
 import { focusRing, selectOptionContrast } from '../common/ui';
+import { BADGE_TONE, Badge, type BadgeTone } from '../common/Badge';
 import { useTaskStatuses } from '../../lib/taskStatuses';
 import type { CardStatus } from '../../types';
 
@@ -10,14 +11,19 @@ import type { CardStatus } from '../../types';
  * là *ý nghĩa* (`kind`) của trạng thái: mọi trạng thái tự tạo cùng ý nghĩa dùng
  * chung tông này; màu riêng (nếu có) hiện thành chấm màu cạnh tên.
  */
-export const CARD_STATUS_TONE: Record<CardStatus, string> = {
-  todo: 'bg-tr-hover text-tr-subtle',
-  doing: 'bg-tr-primary/15 text-tr-primary',
-  waiting_customer: 'bg-tr-warning/15 text-tr-warning',
-  blocked: 'bg-tr-danger/15 text-tr-danger',
-  review: 'bg-tr-review-bg text-tr-review-fg',
-  done: 'bg-tr-success/15 text-tr-success',
+export const CARD_STATUS_BADGE_TONE: Record<CardStatus, BadgeTone> = {
+  todo: 'neutral',
+  doing: 'info',
+  waiting_customer: 'warning',
+  blocked: 'danger',
+  review: 'review',
+  done: 'success',
 };
+
+/** Lop nen + chu cua `Badge` theo y nghia — cho noi can class tho (tieu de cot, nut). */
+export const CARD_STATUS_TONE: Record<CardStatus, string> = Object.fromEntries(
+  Object.entries(CARD_STATUS_BADGE_TONE).map(([status, tone]) => [status, BADGE_TONE[tone]])
+) as Record<CardStatus, string>;
 
 /**
  * Chỉ màu chữ, dùng khi chip nằm trên **nền không đoán trước được**.
@@ -71,13 +77,13 @@ export function CardStatusChip({
   // chỉ làm loãng thông tin. Trạng thái tự tạo thì luôn hiện: người dùng đặt nó có lý do.
   if (kind === 'todo' && (!def || def.is_builtin)) return null;
   return (
-    <span
+    <Badge
+      tone={CARD_STATUS_BADGE_TONE[kind]}
       title={blockedReason ?? undefined}
-      className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${CARD_STATUS_TONE[kind]}`}
+      dot={def?.color ? <StatusDot color={def.color} /> : false}
     >
-      <StatusDot color={def?.color} />
       {statuses.label(key)}
-    </span>
+    </Badge>
   );
 }
 

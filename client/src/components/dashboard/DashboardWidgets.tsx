@@ -25,6 +25,7 @@ import { AssigneeChip } from '../tasks/AssigneePicker';
 import type { Interaction, OrgKind, Reminder, Stage, TaskRow } from '../../types';
 import { useTaskCounts } from '../../hooks/useTaskCounts';
 import { openStageKeys, pickLabel, stageColor, stageLabel } from '../../lib/crmConfig';
+import { StatTile } from '../common/StatTile';
 
 interface AttentionDeal {
   id: number;
@@ -202,58 +203,22 @@ export function KpiSummary({
   );
 }
 
-function Metric({ icon: Icon, label, value, hint, tone, to, onClick, ariaLabel }: MetricItem) {
-  const name = ariaLabel ?? `${label}: ${value}`;
-  const toneClass =
-    tone === 'danger'
-      ? 'bg-tr-danger/10 text-tr-danger hover:bg-tr-danger/15'
-      : tone === 'warning'
-        ? 'bg-tr-warning/10 text-tr-warning hover:bg-tr-warning/15'
-        : 'bg-tr-panel text-tr-text hover:bg-tr-hover';
-  const className = `tr-kpi tr-bento-card-interactive group flex min-w-0 flex-col justify-between rounded-panel border border-tr-border p-3 text-left min-h-[88px] md:col-span-1 ${toneClass} ${focusRing}`;
-  const supportingTextClass = tone === 'business' ? 'text-tr-muted' : 'text-tr-subtle';
-  const content = (
-    <>
-      <span
-        className={`flex min-w-0 items-center gap-1.5 text-xs font-medium ${supportingTextClass}`}
-        title={label}
-      >
-        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-tr-hover">
-          <Icon size={13} aria-hidden="true" />
-        </span>
-        <span className="truncate">{label}</span>
-      </span>
-      <span className="mt-1.5 flex min-w-0 items-end justify-between gap-1.5">
-        <span className="tr-kpi-value truncate text-2xl font-bold tracking-[-0.035em] tabular-nums">
-          {value}
-        </span>
-        {hint && (
-          <span
-            className={`hidden truncate pb-0.5 text-xs font-medium sm:inline ${supportingTextClass}`}
-          >
-            {hint}
-          </span>
-        )}
-      </span>
-    </>
-  );
-
-  if (to)
-    return (
-      <Link to={to} className={className} data-tone={tone} aria-label={name}>
-        {content}
-      </Link>
-    );
+/* O KPI cua Tong quan = StatTile dung chung (1.47.0). */
+function Metric({ icon, label, value, hint, tone, to, onClick, ariaLabel }: MetricItem) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={className}
-      data-tone={tone}
-      aria-label={name}
-    >
-      {content}
-    </button>
+    <StatTile
+      icon={icon}
+      label={label}
+      value={value}
+      sub={hint}
+      tone={tone === 'business' ? 'neutral' : tone}
+      highlight
+      to={to}
+      onClick={to ? undefined : onClick}
+      ariaLabel={ariaLabel ?? `${label}: ${value}`}
+      title={label}
+      className="tr-bento-card-interactive min-h-[88px]"
+    />
   );
 }
 
@@ -437,14 +402,14 @@ export function ActionWidget({
           onClick={() => onShowTasks(active)}
           className={`inline-flex items-center gap-1 text-xs font-medium text-tr-primary hover:underline ${focusRing}`}
         >
-          Xem tất cả <ChevronRight size={13} aria-hidden="true" />
+          Xem tất cả <ChevronRight size={14} aria-hidden="true" />
         </button>
       }
     >
       {recommendations.length > 0 && (
         <div className="mb-3 rounded-panel bg-tr-hover p-2.5">
           <div className="tr-eyebrow mb-1.5 flex items-center gap-1.5 text-xs font-bold text-tr-subtle">
-            <ShieldAlert size={13} className="text-tr-warning" aria-hidden="true" /> Nên ưu tiên
+            <ShieldAlert size={14} className="text-tr-warning" aria-hidden="true" /> Nên ưu tiên
           </div>
           <ol className="grid gap-1 sm:grid-cols-3">
             {recommendations.map((item, index) => (
@@ -782,7 +747,7 @@ export function PipelineWidget({ data }: { data: DashboardData }) {
           to="/pipeline"
           className={`inline-flex items-center gap-1 text-xs font-medium text-tr-primary hover:underline ${focusRing}`}
         >
-          Mở pipeline <ChevronRight size={13} aria-hidden="true" />
+          Mở pipeline <ChevronRight size={14} aria-hidden="true" />
         </Link>
       }
     >
@@ -900,7 +865,7 @@ export function AttentionWidget({
           to="/pipeline-health"
           className={`inline-flex items-center gap-1 text-xs font-medium text-tr-primary hover:underline ${focusRing}`}
         >
-          Sức khỏe pipeline <ChevronRight size={13} aria-hidden="true" />
+          Sức khỏe pipeline <ChevronRight size={14} aria-hidden="true" />
         </Link>
       }
     >
@@ -935,9 +900,9 @@ function AttentionGroup({
         className={`mb-1.5 flex items-center gap-1.5 text-xs font-bold ${danger ? 'text-tr-danger' : 'text-tr-warning'}`}
       >
         {danger ? (
-          <AlertTriangle size={13} aria-hidden="true" />
+          <AlertTriangle size={14} aria-hidden="true" />
         ) : (
-          <ShieldAlert size={13} aria-hidden="true" />
+          <ShieldAlert size={14} aria-hidden="true" />
         )}
         {title} <span className="font-normal text-tr-muted">{items.length}</span>
       </h3>
@@ -1029,7 +994,7 @@ export function WorkloadWidget({
           to="/tasks"
           className={`inline-flex items-center gap-1 text-xs font-medium text-tr-primary hover:underline ${focusRing}`}
         >
-          Xem tất cả <ChevronRight size={13} aria-hidden="true" />
+          Xem tất cả <ChevronRight size={14} aria-hidden="true" />
         </Link>
       }
     >
@@ -1094,7 +1059,7 @@ export function ContractsWidget({ data }: { data: DashboardData }) {
           to="/contracts"
           className={`inline-flex items-center gap-1 text-xs font-medium text-tr-primary hover:underline ${focusRing}`}
         >
-          Xem tất cả <ChevronRight size={13} aria-hidden="true" />
+          Xem tất cả <ChevronRight size={14} aria-hidden="true" />
         </Link>
       }
     >
@@ -1220,7 +1185,7 @@ export function BoardSummaryWidget({ boards }: { boards: DashboardData['recent_b
           to="/boards"
           className={`inline-flex items-center gap-1 text-xs font-medium text-tr-primary hover:underline ${focusRing}`}
         >
-          Xem tất cả <ChevronRight size={13} aria-hidden="true" />
+          Xem tất cả <ChevronRight size={14} aria-hidden="true" />
         </Link>
       }
     >
@@ -1239,7 +1204,7 @@ export function BoardSummaryWidget({ boards }: { boards: DashboardData['recent_b
                   style={{ backgroundColor: board.color }}
                   aria-hidden="true"
                 />
-                <Columns3 size={15} className="shrink-0 text-tr-muted" aria-hidden="true" />
+                <Columns3 size={16} className="shrink-0 text-tr-muted" aria-hidden="true" />
                 <span className="min-w-0 flex-1">
                   <span
                     className="block truncate text-sm font-semibold text-tr-text"

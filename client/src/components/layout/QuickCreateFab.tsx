@@ -187,7 +187,7 @@ export function QuickCreateFab({ hidden = false }: { hidden?: boolean }) {
           aria-label={open ? 'Đóng menu tạo nhanh' : 'Tạo nhanh'}
           aria-expanded={open}
           aria-haspopup="menu"
-          className={`flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-tr-primary to-tr-primary-hover text-tr-on-primary shadow-lg shadow-tr-primary/40 transition-all duration-200 hover:scale-105 hover:shadow-xl hover:shadow-tr-primary/50 active:scale-95 ${focusRing}`}
+          className={`flex h-14 w-14 items-center justify-center rounded-modal bg-gradient-to-br from-tr-primary to-tr-primary-hover text-tr-on-primary shadow-lg shadow-tr-primary/40 transition-all duration-200 hover:scale-105 hover:shadow-xl hover:shadow-tr-primary/50 active:scale-95 ${focusRing}`}
         >
           {/* Mot dau cong xoay 45 do thanh dau X — mot icon, mot chuyen dong.
               Truoc day la huy hieu DAU TICK, ma dau tick nghia la "xong/da duyet"
@@ -354,7 +354,7 @@ function MenuItem({
       </span>
       <span className="min-w-0 flex-1 truncate font-medium">{label}</span>
       {shortcut && (
-        <kbd className="hidden shrink-0 rounded border border-tr-border px-1.5 py-0.5 text-[10px] text-tr-muted fine:inline-block">
+        <kbd className="hidden shrink-0 rounded-compact border border-tr-border px-1.5 py-0.5 text-xs text-tr-muted fine:inline-block">
           {shortcut}
         </kbd>
       )}

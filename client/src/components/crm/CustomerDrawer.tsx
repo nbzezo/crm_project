@@ -21,6 +21,7 @@ import type { Customer, CustomerFull } from '../../types';
 import { Drawer } from '../common/Drawer';
 import { Button, ColorBadge, ErrorState, Skeleton } from '../common/ui';
 import { EntityLabels } from '../labels/EntityLabels';
+import { CustomerHealthBadge } from './CustomerHealthBadge';
 import {
   formatActionDate,
   formatRelativePast,
@@ -76,10 +77,10 @@ export function CustomerDrawer({ customer, onClose, onEdit, onCreateDeal }: Prop
         <div className="space-y-5">
           <div className="flex flex-wrap gap-2">
             <Button variant="primary" onClick={() => onCreateDeal(displayCustomer.id)}>
-              <Plus size={15} aria-hidden="true" /> Thêm cơ hội
+              <Plus size={16} aria-hidden="true" /> Thêm cơ hội
             </Button>
             <Button onClick={() => onEdit(displayCustomer)}>
-              <Pencil size={15} aria-hidden="true" /> Chỉnh sửa
+              <Pencil size={16} aria-hidden="true" /> Chỉnh sửa
             </Button>
             <Link
               to={`/customers/${displayCustomer.id}`}
@@ -177,7 +178,7 @@ function CustomerOverview({ customer }: { customer: CustomerFull }) {
           <h3 id="drawer-customer-overview" className="text-xs font-semibold text-tr-subtle">
             Tổng quan vận hành
           </h3>
-          <HealthPill level={health.level} label={health.label} reason={health.reason} />
+          <CustomerHealthBadge health={health} />
         </div>
         <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
           <Metric label="Cơ hội mở" value={String(customer.open_deal_count ?? 0)} />
@@ -211,7 +212,7 @@ function CustomerOverview({ customer }: { customer: CustomerFull }) {
           {nextAction ? (
             <div className="flex items-start gap-2">
               <CalendarClock
-                size={17}
+                size={16}
                 className={
                   nextAction.overdue
                     ? 'mt-0.5 shrink-0 text-tr-danger'
@@ -373,7 +374,7 @@ function DrawerContacts({ customer }: { customer: CustomerFull }) {
                   <span className="truncate">{contact.full_name}</span>
                   {!!contact.is_primary && (
                     <Star
-                      size={12}
+                      size={14}
                       className="shrink-0 text-tr-warning"
                       aria-label="Liên hệ chính"
                     />
@@ -419,7 +420,7 @@ function InfoLine({
 }) {
   return (
     <div className="grid grid-cols-[1rem_6rem_minmax(0,1fr)] items-start gap-2">
-      <Icon size={15} className="mt-0.5 text-tr-muted" aria-hidden="true" />
+      <Icon size={16} className="mt-0.5 text-tr-muted" aria-hidden="true" />
       <span className="text-tr-muted">{label}</span>
       <span className="min-w-0 text-tr-text">{value}</span>
     </div>
@@ -446,32 +447,6 @@ function Metric({
       </p>
       <p className="mt-0.5 truncate text-xs text-tr-muted">{label}</p>
     </div>
-  );
-}
-
-function HealthPill({
-  level,
-  label,
-  reason,
-}: {
-  level: 'good' | 'attention' | 'risk' | 'new';
-  label: string;
-  reason: string;
-}) {
-  const styles = {
-    good: 'bg-tr-success/10 text-tr-success',
-    attention: 'bg-tr-warning/10 text-tr-warning',
-    risk: 'bg-tr-danger/10 text-tr-danger',
-    new: 'bg-tr-hover text-tr-subtle',
-  };
-  return (
-    <span
-      className={`rounded-full px-2 py-1 text-xs font-medium ${styles[level]}`}
-      title={reason}
-      aria-label={`${label}: ${reason}`}
-    >
-      {label}
-    </span>
   );
 }
 

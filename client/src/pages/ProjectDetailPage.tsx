@@ -6,7 +6,7 @@ import { api } from '../api/client';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
 import { Tabs } from '../components/common/Tabs';
 import { Popover, PopoverItem, usePopover } from '../components/common/Popover';
-import { PageShell } from '../components/common/PageShell';
+import { PAGE_TITLE_CLASS, PageShell } from '../components/common/PageShell';
 import { Breadcrumbs } from '../components/common/Breadcrumbs';
 import {
   Button,
@@ -109,9 +109,7 @@ export default function ProjectDetailPage() {
       <div className="flex flex-wrap items-start gap-3">
         <div className="min-w-56 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="tr-display tr-display-page text-2xl font-semibold tracking-tight text-tr-text">
-              {project.name}
-            </h1>
+            <h1 className={PAGE_TITLE_CLASS}>{project.name}</h1>
             <HealthBadge health={project.health} />
             {!!project.is_archived && (
               <span className="rounded-full bg-tr-hover px-2 py-0.5 text-xs text-tr-muted">
@@ -132,10 +130,10 @@ export default function ProjectDetailPage() {
           </p>
         </div>
         <Button onClick={() => setEditing(true)}>
-          <Pencil size={15} aria-hidden="true" /> {t.common.edit}
+          <Pencil size={16} aria-hidden="true" /> {t.common.edit}
         </Button>
         <Button onClick={projectMenu.toggle} aria-label="Thêm thao tác với dự án">
-          <MoreHorizontal size={17} aria-hidden="true" />
+          <MoreHorizontal size={16} aria-hidden="true" />
         </Button>
         <Popover
           open={projectMenu.open}
@@ -145,7 +143,7 @@ export default function ProjectDetailPage() {
           width={240}
         >
           <PopoverItem
-            icon={<Archive size={15} aria-hidden="true" />}
+            icon={<Archive size={16} aria-hidden="true" />}
             onClick={() => {
               projectMenu.close();
               archive.mutate();
@@ -155,7 +153,7 @@ export default function ProjectDetailPage() {
           </PopoverItem>
           <PopoverItem
             danger
-            icon={<Trash2 size={15} aria-hidden="true" />}
+            icon={<Trash2 size={16} aria-hidden="true" />}
             onClick={() => {
               projectMenu.close();
               setConfirmDelete(true);
@@ -279,7 +277,7 @@ function TasksTab({ project }: { project: ProjectDetail }) {
             disabled={createBoard.isPending}
             onClick={() => createBoard.mutate()}
           >
-            <Plus size={15} aria-hidden="true" />
+            <Plus size={16} aria-hidden="true" />
             {createBoard.isPending ? 'Đang chuẩn bị…' : 'Bắt đầu'}
           </Button>
         }
@@ -296,14 +294,14 @@ function TasksTab({ project }: { project: ProjectDetail }) {
             className={`inline-flex items-center gap-1.5 rounded-control px-2 py-1.5 text-sm text-tr-subtle transition hover:bg-tr-hover ${focusRing}`}
             title="Mở luồng việc của dự án dạng Kanban, kéo thả công việc qua các cột"
           >
-            <Trello size={15} aria-hidden="true" /> Kanban theo cột
+            <Trello size={16} aria-hidden="true" /> Kanban theo cột
           </Link>
         )}
         <div className="rounded-panel bg-tr-hover-strong px-1">
           <BoardViewChip value={view} onChange={setView} views={PROJECT_TASK_VIEWS} />
         </div>
         <Button variant="primary" onClick={composeTask}>
-          <Plus size={15} aria-hidden="true" /> Thêm công việc
+          <Plus size={16} aria-hidden="true" /> Thêm công việc
         </Button>
       </div>
 
@@ -409,7 +407,7 @@ function Overview({ project }: { project: ProjectDetail }) {
                 >
                   <span
                     aria-hidden="true"
-                    className="h-6 w-6 shrink-0 rounded"
+                    className="h-6 w-6 shrink-0 rounded-control"
                     style={{ background: board.background }}
                   />
                   <span className="min-w-0 flex-1 truncate text-sm text-tr-text">{board.name}</span>
@@ -544,7 +542,7 @@ function Phases({ project }: { project: ProjectDetail }) {
           </Field>
         </div>
         <Button type="submit" disabled={!name.trim() || !date || addPhase.isPending}>
-          <Plus size={15} aria-hidden="true" />
+          <Plus size={16} aria-hidden="true" />
           {addPhase.isPending ? 'Đang thêm…' : 'Thêm giai đoạn'}
         </Button>
       </form>

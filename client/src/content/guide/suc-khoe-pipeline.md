@@ -5,10 +5,10 @@ bị thổi phồng.
 
 ## Hai con số forecast
 
-| Con số | Tính thế nào |
-|---|---|
-| **Theo giai đoạn** | Cộng giá trị × xác suất của giai đoạn — cách tính quen thuộc |
-| **Đã lọc** | Bỏ các cơ hội bị [quy tắc phủ quyết](/huong-dan?bai=danh-gia-co-hoi) loại, và các cơ hội có điểm đánh giá đã quá hạn |
+| Con số             | Tính thế nào                                                                                                         |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| **Theo giai đoạn** | Cộng giá trị × xác suất của giai đoạn — cách tính quen thuộc                                                         |
+| **Đã lọc**         | Bỏ các cơ hội bị [quy tắc phủ quyết](/huong-dan?bai=danh-gia-co-hoi) loại, và các cơ hội có điểm đánh giá đã quá hạn |
 
 Con số thứ hai luôn nhỏ hơn hoặc bằng con số thứ nhất. **Chênh lệch chính là phép đo**: pipeline
 càng nhiều cơ hội chưa được xác thực thì khoảng cách càng lớn.
@@ -20,12 +20,12 @@ càng nhiều cơ hội chưa được xác thực thì khoảng cách càng l�
 
 Toàn bộ cơ hội vẽ trên hai trục BANT và 4P, chia thành bốn ô:
 
-| Ô | Nghĩa là | Nên làm gì |
-|---|---|---|
-| **Theo đuổi** | Cơ hội thật, ta có lợi thế | Dồn sức |
-| **Tái định hình** | Cơ hội thật, nhưng ta chưa có lợi thế | Đổi cách tiếp cận |
-| **Nuôi dưỡng** | Ta mạnh, nhưng cơ hội chưa chín | Giữ liên lạc, đừng ép |
-| **Loại bỏ** | Không thật, cũng không lợi thế | Đóng lại để lấy thời gian |
+| Ô                 | Nghĩa là                              | Nên làm gì                |
+| ----------------- | ------------------------------------- | ------------------------- |
+| **Theo đuổi**     | Cơ hội thật, ta có lợi thế            | Dồn sức                   |
+| **Tái định hình** | Cơ hội thật, nhưng ta chưa có lợi thế | Đổi cách tiếp cận         |
+| **Nuôi dưỡng**    | Ta mạnh, nhưng cơ hội chưa chín       | Giữ liên lạc, đừng ép     |
+| **Loại bỏ**       | Không thật, cũng không lợi thế        | Đóng lại để lấy thời gian |
 
 Bấm một điểm trên ma trận để mở cơ hội tương ứng.
 

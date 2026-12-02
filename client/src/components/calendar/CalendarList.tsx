@@ -86,7 +86,7 @@ export function CalendarList({
                     className="h-6 w-1 shrink-0 rounded-full"
                     style={{ backgroundColor: event.bg }}
                   />
-                  <event.Icon size={15} className="shrink-0 text-tr-muted" aria-hidden="true" />
+                  <event.Icon size={16} className="shrink-0 text-tr-muted" aria-hidden="true" />
                   <span className="min-w-0 flex-1">
                     <span
                       className={`block truncate text-sm ${
@@ -101,7 +101,7 @@ export function CalendarList({
                   </span>
                   {event.overdue && !event.done && (
                     <span className="tr-badge-overdue inline-flex shrink-0 items-center gap-1 rounded-control px-1.5 py-0.5 text-xs font-semibold">
-                      <OverdueIcon size={11} aria-hidden="true" />
+                      <OverdueIcon size={14} aria-hidden="true" />
                       {t.common.overdue}
                     </span>
                   )}

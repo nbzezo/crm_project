@@ -129,13 +129,13 @@ export function CommitteeSimple({ deal }: { deal: Deal }) {
             <span className="text-center text-tr-muted">Ủng hộ</span>
             {(['high', 'medium', 'low'] as const).map((bucket) => (
               <div key={bucket} className="contents">
-                <div className="flex min-h-20 items-center justify-center rounded border border-tr-border text-tr-muted">
+                <div className="flex min-h-20 items-center justify-center rounded-control border border-tr-border text-tr-muted">
                   Ảnh hưởng {bucket === 'high' ? 'Cao' : bucket === 'medium' ? 'Vừa' : 'Thấp'}
                 </div>
                 {(['opposed', 'neutral', 'supporter'] as const).map((stance) => (
                   <div
                     key={stance}
-                    className="min-h-20 rounded border border-tr-border p-2 text-tr-text"
+                    className="min-h-20 rounded-control border border-tr-border p-2 text-tr-text"
                   >
                     {data.members
                       .filter(

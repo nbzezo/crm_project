@@ -13,7 +13,7 @@ export function LockButton({ className = '' }: { className?: string }) {
       title="Khóa màn hình (Ctrl + Shift + L)"
       className={`${topbarIconBase} ${topbarIconIdle} ${className}`}
     >
-      <Lock size={18} aria-hidden="true" />
+      <Lock size={20} aria-hidden="true" />
     </button>
   );
 }

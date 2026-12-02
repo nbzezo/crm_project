@@ -73,7 +73,7 @@ export function ClassificationPanel({
 
       {overridden && classification.reason && (
         <p className="mb-3 flex items-start gap-1.5 rounded-control bg-tr-warning/10 px-2.5 py-2 text-xs text-tr-text">
-          <CircleAlert size={13} aria-hidden="true" className="mt-0.5 shrink-0 text-tr-warning" />
+          <CircleAlert size={14} aria-hidden="true" className="mt-0.5 shrink-0 text-tr-warning" />
           <span>
             <b>Chốt khác đề xuất.</b> Lý do: {classification.reason}
           </span>
@@ -150,7 +150,7 @@ export function ClassificationPanel({
               aria-label="Lý do chọn khác đề xuất"
             />
             <p className="mt-1 flex items-center gap-1 text-xs text-tr-muted">
-              <Info size={11} aria-hidden="true" />
+              <Info size={14} aria-hidden="true" />
               Lý do được lưu vào nhật ký thay đổi của dự án.
             </p>
           </div>

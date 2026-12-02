@@ -8,9 +8,9 @@ là thứ đáng xem.
 
 Nút **Cơ bản / Nâng cao** ở góc trên bên phải trang chi tiết cơ hội.
 
-| Chế độ | Dùng khi |
-|---|---|
-| **Cơ bản** | Đánh giá nhanh **10 câu hỏi**, trả lời Có / Chưa rõ / Không |
+| Chế độ       | Dùng khi                                                           |
+| ------------ | ------------------------------------------------------------------ |
+| **Cơ bản**   | Đánh giá nhanh **10 câu hỏi**, trả lời Có / Chưa rõ / Không        |
 | **Nâng cao** | Chấm điểm đầy đủ **BANT + 4P**, mỗi yếu tố 0–3 điểm, có bằng chứng |
 
 Chế độ Cơ bản là cách vào cửa: đi hết 10 câu mất vài phút, và đã đủ để biết cơ hội có đáng theo
@@ -18,7 +18,7 @@ không. Chuyển sang Nâng cao khi cơ hội lớn, hoặc khi cần đưa vào
 
 ## Chế độ Cơ bản
 
-Màn hình đi từng câu một (`Câu 1/10`), mỗi câu có tiêu đề nhóm (ví dụ *Nhu cầu của khách*), câu hỏi,
+Màn hình đi từng câu một (`Câu 1/10`), mỗi câu có tiêu đề nhóm (ví dụ _Nhu cầu của khách_), câu hỏi,
 một dòng giải thích, và ba lựa chọn **Có · Chưa rõ · Không**. Mỗi câu thêm được ghi chú, hoặc
 **Bỏ qua** để quay lại sau.
 
@@ -28,15 +28,15 @@ Thẻ tóm tắt ở trên luôn hiện tình trạng dạng `0 Có · 10 Chưa 
 
 8 yếu tố, chấm 0–3, trên **hai trục**:
 
-| Trục | Trả lời câu hỏi |
-|---|---|
+| Trục     | Trả lời câu hỏi                                                          |
+| -------- | ------------------------------------------------------------------------ |
 | **BANT** | Đây có phải cơ hội thật không (ngân sách, quyền hạn, nhu cầu, thời gian) |
-| **4P** | Ta có lợi thế không |
+| **4P**   | Ta có lợi thế không                                                      |
 
 ### Bằng chứng là bắt buộc
 
-Điểm **từ 1 trở lên bắt buộc có bằng chứng**, và bằng chứng lấy thẳng từ *Lịch sử tương tác* hoặc
-*Tài liệu* của chính cơ hội đó. Chọn xong thì điểm được đánh dấu **đã xác thực**.
+Điểm **từ 1 trở lên bắt buộc có bằng chứng**, và bằng chứng lấy thẳng từ _Lịch sử tương tác_ hoặc
+_Tài liệu_ của chính cơ hội đó. Chọn xong thì điểm được đánh dấu **đã xác thực**.
 
 Ngoài ra điểm tối đa còn bị ràng buộc bởi dữ liệu có thật:
 
@@ -61,10 +61,10 @@ Ba quy tắc loại một cơ hội khỏi forecast **bất kể tổng điểm*
 
 Mặc định:
 
-| Chuyển sang | Yêu cầu |
-|---|---|
-| **Gửi báo giá** | BANT ≥ 7 |
-| **Đàm phán** | BANT ≥ 9 **và** đã tiếp cận người duyệt ngân sách |
+| Chuyển sang     | Yêu cầu                                           |
+| --------------- | ------------------------------------------------- |
+| **Gửi báo giá** | BANT ≥ 7                                          |
+| **Đàm phán**    | BANT ≥ 9 **và** đã tiếp cận người duyệt ngân sách |
 
 Bị chặn thì thẻ bật về cột cũ kèm danh sách yếu tố đang thiếu. **Ghi đè được**, nhưng lý do là bắt
 buộc và được lưu vào lịch sử.
@@ -77,7 +77,7 @@ Kéo sang **Thất bại** không bao giờ bị chặn.
 - **Mốc thúc đẩy** — một mốc buộc khách phải quyết định, đã được khách xác nhận, kèm **lịch triển khai ngược** tính lùi từ mốc đó.
 - **Đối thủ** — ai đang cung cấp, ai đã tham gia soạn tiêu chí thầu.
 
-Sau khi ghi một cuộc gọi, hệ thống hỏi luôn *"cuộc trao đổi này thay đổi yếu tố nào?"* để điểm không
+Sau khi ghi một cuộc gọi, hệ thống hỏi luôn _"cuộc trao đổi này thay đổi yếu tố nào?"_ để điểm không
 bị cũ đi.
 
 > **Cảnh báo** Điểm chất lượng **không bao giờ ghi đè xác suất theo giai đoạn**. Nếu bạn thấy một cơ

@@ -27,7 +27,7 @@ import { t } from '../i18n/vi';
 import { FACTOR_LABELS, QUADRANT_COLORS, QUADRANT_LABELS, VETO_LABELS } from '../i18n/scoring';
 import { formatDate, formatPercent, formatVND, formatVNDShort } from '../lib/format';
 import type { Factor, Quadrant, VetoCode } from '../types';
-import { PageHeader } from '../components/common/PageShell';
+import { PageHeader, PageShell } from '../components/common/PageShell';
 import { computedAtOf, freshUrl, refreshFresh } from '../lib/freshFetch';
 import { DataFreshness } from '../components/common/DataFreshness';
 import { openStageKeys, stageLabel } from '../lib/crmConfig';
@@ -87,20 +87,20 @@ export default function PipelineHealthPage() {
 
   if (error)
     return (
-      <div className="p-6">
+      <PageShell>
         <ErrorState onRetry={() => refetch()} />
-      </div>
+      </PageShell>
     );
   if (isLoading || !health)
     return (
-      <div className="space-y-4 p-6" role="status" aria-label={t.common.loading}>
+      <PageShell role="status" aria-label={t.common.loading}>
         <Skeleton className="h-24 rounded-panel" />
         <Skeleton className="h-96 rounded-panel" />
-      </div>
+      </PageShell>
     );
 
   return (
-    <div className="space-y-4 p-6">
+    <PageShell>
       <PageHeader
         description="Dự báo doanh thu sau khi loại các cơ hội chưa đủ điều kiện."
         actions={<ReviewSession />}
@@ -236,7 +236,7 @@ export default function PipelineHealthPage() {
                     {deal.customer_name} · {formatVND(deal.weighted_vnd)} weighted
                   </p>
                   <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-tr-danger">
-                    <AlertTriangle size={11} aria-hidden="true" />
+                    <AlertTriangle size={14} aria-hidden="true" />
                     {deal.blocked_by
                       .map((code) =>
                         code === 'STALE'
@@ -281,6 +281,6 @@ export default function PipelineHealthPage() {
           )}
         </Panel>
       </div>
-    </div>
+    </PageShell>
   );
 }

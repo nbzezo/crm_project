@@ -7,11 +7,11 @@ thứ bạn cần ở mọi nơi, và phần nội dung ở giữa.
 
 Các mục chia thành ba nhóm theo loại việc:
 
-| Nhóm | Dùng khi |
-|---|---|
-| **Bàn làm việc** | Việc hằng ngày của bạn: bảng tin, công việc, đôn đốc, lịch, hiệu suất |
-| **Kinh doanh** | Khách hàng, cơ hội, sức khỏe pipeline, hợp đồng, doanh thu, tổ chức & nhân sự |
-| **Dự án** | Dự án, bảng – luồng việc, dòng thời gian, tài liệu, báo cáo |
+| Nhóm             | Dùng khi                                                                      |
+| ---------------- | ----------------------------------------------------------------------------- |
+| **Bàn làm việc** | Việc hằng ngày của bạn: bảng tin, công việc, đôn đốc, lịch, hiệu suất         |
+| **Kinh doanh**   | Khách hàng, cơ hội, sức khỏe pipeline, hợp đồng, doanh thu, tổ chức & nhân sự |
+| **Dự án**        | Dự án, bảng – luồng việc, dòng thời gian, tài liệu, báo cáo                   |
 
 - Bấm tiêu đề nhóm để **thu gọn** nhóm đó.
 - **Kéo thả** để sắp lại thứ tự các mục trong một nhóm; thứ tự này là của riêng bạn và được ghi nhớ.
@@ -39,7 +39,7 @@ Từ trái sang phải:
 
 ## Tìm kiếm nhanh
 
-Gõ một phần tên là ra, **không cần dấu**: gõ `vinh phat` ra *Vĩnh Phát*, gõ `bao gia` ra các báo
+Gõ một phần tên là ra, **không cần dấu**: gõ `vinh phat` ra _Vĩnh Phát_, gõ `bao gia` ra các báo
 giá. Ô này tìm cùng lúc trong khách hàng, cơ hội, thẻ công việc, tài liệu, **các trang Cài đặt** và
 **các bài hướng dẫn**. Năm kết quả bạn vừa mở được giữ lại để lần sau bấm một cái là tới.
 
@@ -57,7 +57,7 @@ Mỗi mục làm được ba việc ngay tại chỗ, không cần mở màn hì
 
 ## Giao diện sáng và tối
 
-Mặc định là **chế độ tối**. Đổi trong menu tài khoản: *Sáng · Tối · Theo hệ thống*. Lựa chọn được
+Mặc định là **chế độ tối**. Đổi trong menu tài khoản: _Sáng · Tối · Theo hệ thống_. Lựa chọn được
 ghi nhớ giữa các lần mở.
 
 > **Lưu ý** Ảnh minh hoạ trong toàn bộ tài liệu này chụp ở chế độ tối. Nếu bạn đang dùng chế độ

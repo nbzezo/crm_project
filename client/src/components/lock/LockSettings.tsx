@@ -92,7 +92,7 @@ function ScenePicker({ onPreview }: { onPreview: () => void }) {
                 <SceneBackdrop scene={scene} thumb />
                 {active && (
                   <span className="absolute top-1.5 right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-tr-primary text-tr-on-primary">
-                    <Check size={12} aria-hidden="true" />
+                    <Check size={14} aria-hidden="true" />
                   </span>
                 )}
               </span>

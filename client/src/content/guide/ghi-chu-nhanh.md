@@ -18,9 +18,9 @@ Sắp xếp bằng **kéo thả**; **Lưu trữ** khi không cần nhìn nữa; 
 
 Hai nút:
 
-| Nút | Kết quả |
-|---|---|
-| **Chuyển thành công việc** | Mở biểu mẫu tạo việc, đã điền sẵn nội dung |
+| Nút                          | Kết quả                                    |
+| ---------------------------- | ------------------------------------------ |
+| **Chuyển thành công việc**   | Mở biểu mẫu tạo việc, đã điền sẵn nội dung |
 | **Chuyển thành ghi chú họp** | Tạo một trang tài liệu mới từ nội dung này |
 
 Cả hai **giữ nguyên ghi chú gốc**, không xóa đi.

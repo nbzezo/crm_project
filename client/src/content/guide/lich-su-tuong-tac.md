@@ -5,7 +5,7 @@ phần đánh giá cơ hội, và là chỗ trả lời "lần cuối ai nói ch
 
 ## Ghi một tương tác
 
-Từ hồ sơ khách hàng (tab *Tương tác*), từ trang chi tiết cơ hội (cột *Hoạt động* → **Ghi nhận đầy
+Từ hồ sơ khách hàng (tab _Tương tác_), từ trang chi tiết cơ hội (cột _Hoạt động_ → **Ghi nhận đầy
 đủ**), hoặc từ trung tâm thông báo khi đánh dấu một nhắc hẹn là xong.
 
 Mỗi tương tác có:
@@ -30,7 +30,7 @@ Trên trang chi tiết cơ hội, cột **Hoạt động** có ô viết nhanh: 
 Khi chấm điểm BANT/4P, bạn chọn một tương tác đã ghi làm **bằng chứng** cho một yếu tố. Yếu tố đó
 được đánh dấu **đã xác thực**.
 
-Vì vậy thứ tự làm việc đúng là: *gọi khách → ghi tương tác → cập nhật điểm*, chứ không phải chấm
+Vì vậy thứ tự làm việc đúng là: _gọi khách → ghi tương tác → cập nhật điểm_, chứ không phải chấm
 điểm theo cảm giác rồi đi tìm bằng chứng sau.
 
 ## Chuẩn hóa bằng AI

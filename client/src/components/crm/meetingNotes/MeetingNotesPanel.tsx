@@ -79,7 +79,7 @@ export function MeetingNotesPanel({
       <div className="mb-3 flex items-center justify-between gap-2">
         <h3 className="text-sm font-semibold text-tr-subtle">Trang tài liệu</h3>
         <Button variant="primary" onClick={() => setPickerOpen(true)}>
-          <Plus size={15} aria-hidden="true" /> Tạo trang
+          <Plus size={16} aria-hidden="true" /> Tạo trang
         </Button>
       </div>
 
@@ -89,7 +89,7 @@ export function MeetingNotesPanel({
           hint="Chọn một mẫu để tạo trang đầu tiên."
         />
       ) : (
-        <ul className="divide-y divide-tr-border overflow-hidden rounded-lg border border-tr-border bg-tr-panel">
+        <ul className="divide-y divide-tr-border overflow-hidden rounded-panel border border-tr-border bg-tr-panel">
           {notes.map((note) => (
             <li key={note.id}>
               <button
@@ -113,7 +113,7 @@ export function MeetingNotesPanel({
                     {documentPurposeLabel(note.purpose_key)} · {formatDateTime(note.updated_at)}
                     {note.attendees.length > 0 && (
                       <span className="ml-2 inline-flex items-center gap-1">
-                        <Users size={11} aria-hidden="true" /> {note.attendees.length}
+                        <Users size={14} aria-hidden="true" /> {note.attendees.length}
                       </span>
                     )}
                   </div>

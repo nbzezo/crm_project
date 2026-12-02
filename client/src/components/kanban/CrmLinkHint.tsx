@@ -41,7 +41,7 @@ export function CrmLinkHint({
 }) {
   const what =
     missingDeal && missingProject ? 'cơ hội hay dự án' : missingDeal ? 'cơ hội' : 'dự án';
-  const action = `inline-flex min-h-7 items-center gap-1 rounded px-2 text-xs font-medium text-tr-primary transition hover:bg-tr-hover ${focusRing}`;
+  const action = `inline-flex min-h-7 items-center gap-1 rounded-control px-2 text-xs font-medium text-tr-primary transition hover:bg-tr-hover ${focusRing}`;
 
   return (
     <div
@@ -52,18 +52,18 @@ export function CrmLinkHint({
       <span className="text-tr-subtle">Việc này chưa thuộc {what} nào.</span>
       {missingDeal && (
         <button type="button" className={action} onClick={() => onCreate('deal')}>
-          <Target size={13} aria-hidden="true" /> Tạo cơ hội
+          <Target size={14} aria-hidden="true" /> Tạo cơ hội
         </button>
       )}
       {missingProject && (
         <button type="button" className={action} onClick={() => onCreate('project')}>
-          <FolderKanban size={13} aria-hidden="true" /> Tạo dự án
+          <FolderKanban size={14} aria-hidden="true" /> Tạo dự án
         </button>
       )}
       <button
         type="button"
         onClick={onHide}
-        className={`ml-auto flex h-7 w-7 items-center justify-center rounded text-tr-muted transition hover:bg-tr-hover hover:text-tr-text ${focusRing}`}
+        className={`ml-auto flex h-7 w-7 items-center justify-center rounded-control text-tr-muted transition hover:bg-tr-hover hover:text-tr-text ${focusRing}`}
         aria-label="Ẩn gợi ý này cho công việc này"
         title="Ẩn gợi ý cho công việc này"
       >

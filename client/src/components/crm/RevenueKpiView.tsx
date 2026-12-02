@@ -33,9 +33,10 @@ import type {
 import { computedAtOf, freshUrl, refreshFresh } from '../../lib/freshFetch';
 import { DataFreshness } from '../common/DataFreshness';
 import { LoadMoreSentinel, useRenderLimit } from '../common/LoadMoreSentinel';
+import { StatTile } from '../common/StatTile';
 
 const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1);
-const AXIS_PROPS = { tick: { fontSize: 11 }, tickLine: false };
+const AXIS_PROPS = { tick: { fontSize: 12 }, tickLine: false };
 const NO_AM_LABEL = 'Chưa gán AM';
 
 const STATUS_LABEL: Record<RevenueKpiStatus, string> = {
@@ -164,13 +165,13 @@ export function RevenueKpiView({
             value={formatVND(achievedToDate)}
             hint={`${percent(achievedToDate, targetToDate)} chỉ tiêu lũy kế · ${percent(achievedToDate, targetYear)} cả năm`}
           />
-          <Stat label="Lost lũy kế" value={formatVND(lostToDate)} tone="text-tr-danger" />
-          <div className="rounded-lg border border-tr-border bg-tr-panel p-3">
+          <Stat label="Lost lũy kế" value={formatVND(lostToDate)} tone="danger" />
+          <div className="rounded-panel border border-tr-border bg-tr-panel p-3">
             <div className="text-xs font-medium text-tr-subtle">Cần xử lý</div>
             <div className="mt-1 space-y-0.5 text-xs">
               <div className={missing ? 'text-tr-warning' : 'text-tr-muted'}>
                 {missing > 0 && (
-                  <TriangleAlert size={12} className="mr-1 inline" aria-hidden="true" />
+                  <TriangleAlert size={14} className="mr-1 inline" aria-hidden="true" />
                 )}
                 {missing} tháng · dòng chưa có TB năm trước
               </div>
@@ -350,7 +351,7 @@ export function RevenueKpiView({
                               })
                             }
                           />
-                          <div className="pr-1.5 text-[11px] tabular-nums text-tr-muted">
+                          <div className="pr-1.5 text-xs tabular-nums text-tr-muted">
                             {m.total_vnd ? formatVNDShort(m.total_vnd) : ''}
                           </div>
                         </td>
@@ -376,6 +377,7 @@ export function RevenueKpiView({
   );
 }
 
+/* O so lieu = StatTile dung chung (1.47.0). */
 function Stat({
   label,
   value,
@@ -385,17 +387,9 @@ function Stat({
   label: string;
   value: string;
   hint?: string;
-  tone?: string;
+  tone?: 'danger';
 }) {
-  return (
-    <div className="rounded-lg border border-tr-border bg-tr-panel p-3">
-      <div className="text-xs font-medium text-tr-subtle">{label}</div>
-      <div className={`mt-1 text-lg font-semibold tabular-nums ${tone ?? 'text-tr-text'}`}>
-        {value}
-      </div>
-      {hint && <div className="mt-1 text-xs text-tr-muted">{hint}</div>}
-    </div>
-  );
+  return <StatTile size="sm" label={label} value={value} sub={hint} tone={tone ?? 'neutral'} />;
 }
 
 /** % đạt kèm dấu ✓ khi đủ chỉ tiêu — không chỉ dựa vào màu. */
@@ -559,7 +553,7 @@ function MonthDetails({
                   <td className="px-3 py-1.5 text-xs whitespace-nowrap">
                     {e.status === 'missing_baseline' ? (
                       <span className="text-tr-warning">
-                        <TriangleAlert size={12} className="mr-1 inline" aria-hidden="true" />
+                        <TriangleAlert size={14} className="mr-1 inline" aria-hidden="true" />
                         {STATUS_LABEL[e.status]}
                       </span>
                     ) : (

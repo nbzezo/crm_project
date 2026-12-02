@@ -154,7 +154,7 @@ export function BoardFilter({
                 onToggle={() => toggleLabel(label.id)}
               >
                 <span
-                  className="inline-flex min-h-6 min-w-24 items-center rounded px-2 text-xs font-medium"
+                  className="inline-flex min-h-6 min-w-24 items-center rounded-compact px-2 text-xs font-medium"
                   style={{ backgroundColor: label.color, color: contrastInk(label.color) }}
                 >
                   {label.name}
@@ -170,7 +170,7 @@ export function BoardFilter({
           <select
             value={filters.cardStatus}
             onChange={(e) => setFilters({ cardStatus: e.target.value })}
-            className={`w-full rounded border border-tr-border px-2.5 py-1.5 text-sm outline-none focus:border-tr-primary ${selectOptionContrast}`}
+            className={`w-full rounded-compact border border-tr-border px-2.5 py-1.5 text-sm outline-none focus:border-tr-primary ${selectOptionContrast}`}
           >
             <option value="">Mọi vòng đời</option>
             {statuses.active.map((status) => (
@@ -185,7 +185,7 @@ export function BoardFilter({
           <select
             value={filters.assignee}
             onChange={(e) => setFilters({ assignee: parseAssigneeFilter(e.target.value) })}
-            className={`w-full rounded border border-tr-border px-2.5 py-1.5 text-sm outline-none focus:border-tr-primary ${selectOptionContrast}`}
+            className={`w-full rounded-compact border border-tr-border px-2.5 py-1.5 text-sm outline-none focus:border-tr-primary ${selectOptionContrast}`}
           >
             <option value="">Mọi người</option>
             <option value="mine">{t.card.mine}</option>
@@ -263,7 +263,7 @@ function Row({
 }) {
   return (
     <label
-      className={`flex cursor-pointer items-center gap-2 rounded px-1 py-1 text-sm text-tr-text transition hover:bg-tr-hover max-md:min-h-10 max-md:rounded-full max-md:border max-md:border-tr-border max-md:px-3.5 ${checked ? 'max-md:bg-tr-primary max-md:text-tr-on-primary' : ''}`}
+      className={`flex cursor-pointer items-center gap-2 rounded-control px-1 py-1 text-sm text-tr-text transition hover:bg-tr-hover max-md:min-h-10 max-md:rounded-full max-md:border max-md:border-tr-border max-md:px-3.5 ${checked ? 'max-md:bg-tr-primary max-md:text-tr-on-primary' : ''}`}
     >
       <input
         type={type}
@@ -271,7 +271,7 @@ function Row({
         onChange={onToggle}
         className="h-4 w-4 border-tr-border text-tr-primary max-md:sr-only"
       />
-      {checked && <Check size={15} className="hidden max-md:block" aria-hidden="true" />}
+      {checked && <Check size={16} className="hidden max-md:block" aria-hidden="true" />}
       {children}
     </label>
   );

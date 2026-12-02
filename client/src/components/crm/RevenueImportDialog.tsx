@@ -166,7 +166,7 @@ export function RevenueImportDialog({
             }}
           />
           <Button onClick={() => inputRef.current?.click()} disabled={commit.isPending}>
-            <FileSpreadsheet size={15} aria-hidden="true" />
+            <FileSpreadsheet size={16} aria-hidden="true" />
             {file ? 'Chọn file khác' : 'Chọn file Excel'}
           </Button>
           {file && <span className="truncate text-tr-muted">{file.name}</span>}

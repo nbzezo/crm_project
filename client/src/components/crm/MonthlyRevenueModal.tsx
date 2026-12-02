@@ -179,7 +179,7 @@ export function MonthlyRevenueModal({
           </div>
         ))}
       </div>
-      <div className="hidden overflow-x-auto rounded-lg border border-tr-border md:block">
+      <div className="hidden overflow-x-auto rounded-control border border-tr-border md:block">
         <table className="w-full text-sm">
           <thead className="bg-tr-surface text-xs text-tr-subtle">
             <tr>

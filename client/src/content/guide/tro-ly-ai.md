@@ -5,10 +5,10 @@ thay đổi gì** — mọi hành động đều phải qua bước bạn duyệ
 
 ## Hai đường vào
 
-| Đường vào | Dùng khi |
-|---|---|
-| **Nút trợ lý trên thanh trên** | Hỏi nhanh về màn hình đang xem; bảng chat hiểu khách hàng / cơ hội bạn đang mở |
-| **Trang Trợ lý AI** (thanh bên) | Hội thoại dài, xem lịch sử, soạn việc từ một đoạn nháp |
+| Đường vào                       | Dùng khi                                                                       |
+| ------------------------------- | ------------------------------------------------------------------------------ |
+| **Nút trợ lý trên thanh trên**  | Hỏi nhanh về màn hình đang xem; bảng chat hiểu khách hàng / cơ hội bạn đang mở |
+| **Trang Trợ lý AI** (thanh bên) | Hội thoại dài, xem lịch sử, soạn việc từ một đoạn nháp                         |
 
 Trang Trợ lý có ba tab: **Hỏi AI · Vận hành · Sử dụng**. Cột trái giữ **20 cuộc trò chuyện gần
 nhất** của bạn.
@@ -17,21 +17,21 @@ nhất** của bạn.
 
 Gõ câu hỏi bằng tiếng Việt thường. Ví dụ hệ thống gợi ý sẵn:
 
-- *Cơ hội nào cần tôi xử lý trước hôm nay?*
-- *Khách hàng nào có hợp đồng sắp hết hạn?*
-- *Deal nào trên 500 triệu chưa có tương tác gần đây?*
-- *Tóm tắt rủi ro từ các tài liệu liên quan đến báo giá.*
+- _Cơ hội nào cần tôi xử lý trước hôm nay?_
+- _Khách hàng nào có hợp đồng sắp hết hạn?_
+- _Deal nào trên 500 triệu chưa có tương tác gần đây?_
+- _Tóm tắt rủi ro từ các tài liệu liên quan đến báo giá._
 
 > **Lưu ý** Trợ lý **chỉ đọc trong phạm vi quyền của người đang hỏi**. Hỏi về dữ liệu phòng khác thì
 > nó trả lời là không có — không phải nó giấu, mà là nó thật sự không thấy.
 
 ## Ba nút dưới ô nhập
 
-| Nút | Nghĩa là |
-|---|---|
-| **Hỏi dữ liệu / Tạo việc** | Chọn bạn đang hỏi, hay đang muốn soạn một công việc |
-| **CRM + tài liệu** | Phạm vi đọc: chỉ dữ liệu CRM, hay đọc cả nội dung tài liệu |
-| **Nhanh / Cân bằng / Suy luận** | Mức độ chi tiết — đổi nhanh và chi phí |
+| Nút                             | Nghĩa là                                                   |
+| ------------------------------- | ---------------------------------------------------------- |
+| **Hỏi dữ liệu / Tạo việc**      | Chọn bạn đang hỏi, hay đang muốn soạn một công việc        |
+| **CRM + tài liệu**              | Phạm vi đọc: chỉ dữ liệu CRM, hay đọc cả nội dung tài liệu |
+| **Nhanh / Cân bằng / Suy luận** | Mức độ chi tiết — đổi nhanh và chi phí                     |
 
 `Enter` để gửi, `Shift + Enter` để xuống dòng.
 
@@ -55,7 +55,7 @@ Hiện số lượt gọi, số token, chi phí và **mã lỗi** của từng l
 
 ## Nhà cung cấp
 
-Quản trị cấu hình Gemini, Claude, DeepSeek hoặc 9Router ở *Cài đặt → Trợ lý AI*. Trình duyệt **không**
+Quản trị cấu hình Gemini, Claude, DeepSeek hoặc 9Router ở _Cài đặt → Trợ lý AI_. Trình duyệt **không**
 gọi thẳng nhà cung cấp, và API key không bao giờ được trả về phía client.
 
 ## Liên quan

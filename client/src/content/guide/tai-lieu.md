@@ -7,10 +7,10 @@ lên** (tệp từ máy bạn).
 
 Bấm **Tải tệp lên**, hoặc **kéo tệp thả vào bất kỳ đâu trên trang**.
 
-| | |
-|---|---|
-| Định dạng | PDF, Word, Excel, PowerPoint, ảnh, văn bản, CSV, ZIP, và tệp ghi âm |
-| Kích thước | Tối đa **25 MB** mỗi tệp |
+|            |                                                                     |
+| ---------- | ------------------------------------------------------------------- |
+| Định dạng  | PDF, Word, Excel, PowerPoint, ảnh, văn bản, CSV, ZIP, và tệp ghi âm |
+| Kích thước | Tối đa **25 MB** mỗi tệp                                            |
 
 Khi tải lên, gắn tệp vào một hồ sơ: **khách hàng · cơ hội · hợp đồng · báo giá**. Tệp gắn vào hồ sơ
 nào thì hiện trong tab Tài liệu của hồ sơ đó.
@@ -41,5 +41,5 @@ Một tài liệu chia sẻ được bằng **link công khai chỉ xem**, khôn
 
 ## Liên quan
 
-- [Ghi chú họp](/huong-dan?bai=ghi-chu-hop) — tab *Trang tài liệu*
+- [Ghi chú họp](/huong-dan?bai=ghi-chu-hop) — tab _Trang tài liệu_
 - [Sao lưu và hồ sơ cấu hình](/huong-dan?bai=qt-sao-luu) — tệp tải lên nằm ở đâu và được sao lưu ra sao

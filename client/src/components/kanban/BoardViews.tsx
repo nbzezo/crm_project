@@ -40,18 +40,18 @@ export function BoardViewChip({
     <>
       <button
         onClick={pop.toggle}
-        className="inline-flex items-center gap-1.5 rounded px-2 py-1.5 text-sm font-medium text-white transition hover:bg-white/20"
+        className="inline-flex items-center gap-1.5 rounded-control px-2 py-1.5 text-sm font-medium text-white transition hover:bg-white/20"
         title="Đổi dạng xem của luồng việc này"
       >
         <Icon size={16} />
         {current.label}
-        <ChevronDown size={13} />
+        <ChevronDown size={14} />
       </button>
       <Popover open={pop.open} anchor={pop.anchor} onClose={pop.close} title="Dạng xem" width={240}>
         {views.map(({ value: mode, label, icon: ItemIcon }) => (
           <PopoverItem
             key={mode}
-            icon={<ItemIcon size={15} />}
+            icon={<ItemIcon size={16} />}
             onClick={() => {
               onChange(mode);
               pop.close();
@@ -62,36 +62,6 @@ export function BoardViewChip({
         ))}
       </Popover>
     </>
-  );
-}
-
-/** Thanh dock nổi dưới đáy bảng — đổi dạng xem tại chỗ. */
-export function BoardViewDock({
-  value,
-  onChange,
-}: {
-  value: BoardViewMode;
-  onChange: (mode: BoardViewMode) => void;
-}) {
-  return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-4 z-30 flex justify-center max-md:hidden">
-      <nav className="tr-popover-shadow pointer-events-auto flex items-center gap-1 rounded-panel border border-tr-border bg-tr-panel p-1">
-        {BOARD_VIEWS.map(({ value: mode, label, icon: Icon }) => (
-          <button
-            key={mode}
-            onClick={() => onChange(mode)}
-            className={`flex items-center gap-1.5 rounded-control px-3 py-1.5 text-sm transition ${
-              value === mode
-                ? 'bg-tr-hover font-medium text-tr-primary'
-                : 'text-tr-subtle hover:bg-tr-hover'
-            }`}
-          >
-            <Icon size={15} />
-            {label}
-          </button>
-        ))}
-      </nav>
-    </div>
   );
 }
 
@@ -119,7 +89,7 @@ export function BoardViewSegmented({
             onClick={() => onChange(mode)}
             className={`flex h-11 min-w-0 items-center justify-center gap-1.5 overflow-hidden rounded-control text-sm font-semibold whitespace-nowrap transition ${focusRing} ${active ? 'flex-[2.4] bg-tr-panel text-tr-primary' : 'flex-1 text-white hover:bg-white/15'}`}
           >
-            <Icon size={17} aria-hidden="true" />
+            <Icon size={16} aria-hidden="true" />
             {active && <span className="truncate">{label}</span>}
           </button>
         );

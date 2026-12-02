@@ -206,17 +206,17 @@ export function TaskTree({
               <button
                 type="button"
                 onClick={() => toggleExpand(task.id)}
-                className="shrink-0 rounded p-0.5 text-tr-muted transition hover:bg-tr-hover-strong hover:text-tr-text focus-visible:outline-2 focus-visible:outline-tr-primary"
+                className="shrink-0 rounded-control p-0.5 text-tr-muted transition hover:bg-tr-hover-strong hover:text-tr-text focus-visible:outline-2 focus-visible:outline-tr-primary"
                 title={isOpen ? 'Thu gọn việc con' : 'Xem việc con'}
                 aria-expanded={isOpen}
               >
-                {isOpen ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
+                {isOpen ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
               </button>
             ) : (
               <span className="block w-5" />
             )
           ) : (
-            <CornerDownRight size={13} className="shrink-0 text-tr-muted" />
+            <CornerDownRight size={14} className="shrink-0 text-tr-muted" />
           )}
         </span>
 
@@ -229,7 +229,7 @@ export function TaskTree({
             checked={!!task.is_done}
             onChange={(e) => update.mutate({ id: task.id, patch: { is_done: e.target.checked } })}
             aria-label={`${task.is_done ? 'Đánh dấu chưa hoàn thành' : 'Đánh dấu hoàn thành'}: ${task.title}`}
-            className={`h-4 w-4 shrink-0 cursor-pointer rounded border-tr-border accent-tr-primary ${focusRing}`}
+            className={`h-4 w-4 shrink-0 cursor-pointer rounded-compact border-tr-border accent-tr-primary ${focusRing}`}
           />
         </label>
 
@@ -245,7 +245,7 @@ export function TaskTree({
                 if (e.key === 'Enter') e.currentTarget.blur();
                 if (e.key === 'Escape') setEditingId(null);
               }}
-              className="w-full rounded border-2 border-tr-primary bg-tr-panel px-1.5 py-0.5 text-sm text-tr-text outline-none"
+              className="w-full rounded-control border-2 border-tr-primary bg-tr-panel px-1.5 py-0.5 text-sm text-tr-text outline-none"
             />
           ) : (
             <button
@@ -258,7 +258,7 @@ export function TaskTree({
             >
               {task.title}
               {childCount > 0 && (
-                <span className="ml-2 rounded bg-tr-hover-strong px-1.5 py-0.5 text-xs text-tr-subtle">
+                <span className="ml-2 rounded-compact bg-tr-hover-strong px-1.5 py-0.5 text-xs text-tr-subtle">
                   {task.subtask_done ?? 0}/{childCount}
                 </span>
               )}
@@ -415,7 +415,7 @@ export function TaskTree({
                     aria-label={`${expanded.has(task.id) ? 'Thu gọn' : 'Mở'} việc con của ${task.title}`}
                     className="flex h-11 w-11 shrink-0 items-center justify-center text-tr-muted"
                   >
-                    {expanded.has(task.id) ? <ChevronDown size={18} /> : <ChevronRight size={18} />}
+                    {expanded.has(task.id) ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
                   </button>
                 )}
                 <div className="min-w-0 flex-1">
@@ -444,7 +444,7 @@ export function TaskTree({
                 className="flex w-4 items-center justify-center text-tr-muted"
                 title="Đánh dấu hoàn thành"
               >
-                <CheckCircle2 size={13} aria-hidden="true" />
+                <CheckCircle2 size={14} aria-hidden="true" />
                 <span className="sr-only">Hoàn thành</span>
               </span>
               <span>Công việc</span>
@@ -473,7 +473,7 @@ export function TaskTree({
 
                       {addingUnder === task.id ? (
                         <div className="flex items-center gap-2 py-2 pr-3 pl-12">
-                          <CornerDownRight size={13} className="shrink-0 text-tr-muted" />
+                          <CornerDownRight size={14} className="shrink-0 text-tr-muted" />
                           <input
                             autoFocus
                             value={subtaskDraft}
@@ -505,7 +505,7 @@ export function TaskTree({
                             className="rounded-control p-1 text-tr-muted hover:bg-tr-hover"
                             aria-label={t.common.cancel}
                           >
-                            <X size={15} />
+                            <X size={16} />
                           </button>
                         </div>
                       ) : (
@@ -514,7 +514,7 @@ export function TaskTree({
                           onClick={() => startAddingSubtask(task.id)}
                           className="flex w-full items-center gap-1.5 py-1.5 pl-12 text-xs text-tr-muted transition hover:bg-tr-hover hover:text-tr-text"
                         >
-                          <Plus size={13} /> Thêm việc con
+                          <Plus size={14} /> Thêm việc con
                         </button>
                       )}
                     </div>

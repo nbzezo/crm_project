@@ -3,6 +3,7 @@ import { Download, Eye, FileText, Lock } from 'lucide-react';
 import { formatDate, formatDateTime, formatVND } from '../lib/format';
 import { SHARE_ENTITY_LABEL, type ShareEntityType } from '../lib/share';
 import { t } from '../i18n/vi';
+import { SkeletonList } from '../components/common/ui';
 
 /*
  * Trang xem cong khai cua lien ket chia se — KHONG dang nhap, KHONG co khung app.
@@ -135,7 +136,9 @@ function Runs({ runs }: { runs: PublicRun[] }) {
       {runs.map((run, index) => {
         let node: ReactNode = run.t;
         if (run.c)
-          node = <code className="rounded bg-tr-hover px-1 py-0.5 text-[0.9em]">{node}</code>;
+          node = (
+            <code className="rounded-compact bg-tr-hover px-1 py-0.5 text-[0.9em]">{node}</code>
+          );
         if (run.b) node = <strong>{node}</strong>;
         if (run.i) node = <em>{node}</em>;
         if (run.u) node = <u>{node}</u>;
@@ -345,7 +348,9 @@ export default function PublicSharePage({ token }: { token: string }) {
   return (
     <main className="min-h-dvh bg-tr-bg px-4 py-8 text-tr-text">
       <div className="mx-auto w-full max-w-2xl">
-        {state.kind === 'loading' && <p className="text-center text-tr-muted">Đang tải…</p>}
+        {state.kind === 'loading' && (
+          <SkeletonList lines={5} label="Đang tải nội dung được chia sẻ…" />
+        )}
 
         {state.kind === 'error' && (
           <div
@@ -367,7 +372,7 @@ export default function PublicSharePage({ token }: { token: string }) {
             aria-labelledby="share-lock-title"
           >
             <p id="share-lock-title" className="flex items-center gap-2 text-lg font-semibold">
-              <Lock size={18} aria-hidden="true" /> Nội dung được bảo vệ bằng mật khẩu
+              <Lock size={16} aria-hidden="true" /> Nội dung được bảo vệ bằng mật khẩu
             </p>
             <p className="mt-1 text-sm text-tr-subtle">
               {state.data.shared_by
@@ -412,7 +417,7 @@ export default function PublicSharePage({ token }: { token: string }) {
             </p>
             <h1 className="mt-1 text-xl font-semibold">{state.data.title}</h1>
             <p className="mt-1 flex items-center gap-1.5 text-xs text-tr-muted">
-              <Eye size={13} aria-hidden="true" /> Chỉ xem
+              <Eye size={14} aria-hidden="true" /> Chỉ xem
               {state.data.shared_by && ` · chia sẻ bởi ${state.data.shared_by}`}
               {state.data.locked_version && ' · phiên bản đã chốt'}
             </p>

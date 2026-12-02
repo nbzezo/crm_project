@@ -13,10 +13,10 @@ có người đang dùng hệ thống.
 
 ## Sao lưu ra ngoài máy chủ
 
-| Cách | Gồm gì | Cấu hình ở |
-|---|---|---|
-| **Telegram** | Chỉ cơ sở dữ liệu | *Cài đặt → Telegram* |
-| **Google Drive** | Cơ sở dữ liệu **và tệp tải lên** | *Cài đặt → Dữ liệu & sao lưu* |
+| Cách             | Gồm gì                           | Cấu hình ở                    |
+| ---------------- | -------------------------------- | ----------------------------- |
+| **Telegram**     | Chỉ cơ sở dữ liệu                | _Cài đặt → Telegram_          |
+| **Google Drive** | Cơ sở dữ liệu **và tệp tải lên** | _Cài đặt → Dữ liệu & sao lưu_ |
 
 ### Google Drive
 

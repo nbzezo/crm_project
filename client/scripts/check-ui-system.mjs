@@ -36,6 +36,23 @@ const HEX_ALLOWED_FILES = new Set(
   ].map((segments) => path.join(...segments))
 );
 
+/**
+ * Thang chu va bo goc (docs/DESIGN-SYSTEM.md, 1.47.0): chu nho nhat la `text-xs`
+ * (12px), bo goc chi qua token (`rounded-compact|control|control-inner|panel|modal|
+ * full`). Ngoai le phai ghi ten file o day kem ly do, giong HEX_ALLOWED_FILES.
+ */
+const SMALL_TEXT = /\btext-\[(?:[0-9]|1[01])(?:\.\d+)?px\]/;
+/* Cung luat ay cho gia tri viet trong JS (nhan truc recharts `tick: { fontSize: 11 }`)
+   va bo goc gia tri tuy y (`rounded-[5px]`, `rounded-t-[4px]`) — lot luat o tren o 1.47.0. */
+const SMALL_TEXT_JS = /\bfontSize\s*[:=]\s*\{?\s*['"]?(?:[0-9]|1[01])(?:\.\d+)?(?:px)?['"]?\s*[,}]/;
+const ARBITRARY_ROUNDED = /\brounded(?:-[trbl]{1,2})?-\[(?!inherit\])[^\]]+\]/;
+const RAW_ROUNDED = /(?<![\w-])(?:[a-z0-9]+:)*rounded(?:-(?:sm|md|lg|xl|2xl))?(?![\w-])/;
+const SCALE_ALLOWED_FILES = new Set(
+  [/* (trong) — huy hieu dem dung tien ich .tr-count-badge trong index.css. */].map((segments) =>
+    path.join(...segments)
+  )
+);
+
 const HEX_LITERAL = /['"`]#[0-9a-fA-F]{3,8}['"`]/;
 
 /**
@@ -112,6 +129,31 @@ for (const file of await walk(sourceRoot)) {
     if (relative !== allowedPaletteFile && /const\s+LABEL_(?:COLORS|PALETTE)/.test(line)) {
       findings.push(
         `${relative}:${index + 1} khai báo bảng màu nhãn riêng; hãy dùng theme/palettes.`
+      );
+    }
+    if (/\.tsx$/.test(relative) && !SCALE_ALLOWED_FILES.has(relative)) {
+      const code = codeLines[index] ?? '';
+      if (SMALL_TEXT.test(code) || SMALL_TEXT_JS.test(code)) {
+        findings.push(
+          `${relative}:${index + 1} chữ nhỏ hơn 12px; dùng text-xs (hoặc .tr-count-badge cho huy hiệu đếm).`
+        );
+      }
+      if (RAW_ROUNDED.test(code) || ARBITRARY_ROUNDED.test(code)) {
+        findings.push(
+          `${relative}:${index + 1} bo góc không qua token; dùng rounded-compact/control/control-inner/panel/modal/full.`
+        );
+      }
+    }
+    /* Mot dai tab duy nhat (1.47.0): tablist tu viet thuong thieu dieu huong mui ten,
+       Home/End hoac lien ket aria-controls. Noi dung khac nhau -> Tabs; cung du lieu
+       khac cach xem -> Segmented. */
+    if (
+      /\.tsx$/.test(relative) &&
+      relative !== path.join('components', 'common', 'Tabs.tsx') &&
+      /role=["'{`]+tablist/.test(codeLines[index] ?? '')
+    ) {
+      findings.push(
+        `${relative}:${index + 1} tự dựng role="tablist"; dùng Tabs (nội dung khác nhau) hoặc Segmented (cách xem).`
       );
     }
     if (/\.tsx$/.test(relative) && TAILWIND_DEFAULT_COLOR.test(codeLines[index] ?? '')) {

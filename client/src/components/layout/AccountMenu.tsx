@@ -100,7 +100,7 @@ export function AccountMenu() {
         </div>
 
         <PopoverItem
-          icon={<UserCog size={15} />}
+          icon={<UserCog size={16} />}
           onClick={() => {
             pop.close();
             setAccountOpen(true);
@@ -112,7 +112,7 @@ export function AccountMenu() {
             nut Khoa man hinh. */}
         <div>
           <PopoverItem
-            icon={<Palette size={15} />}
+            icon={<Palette size={16} />}
             expanded={themeOpen}
             onClick={() => setThemeOpen((value) => !value)}
           >
@@ -133,7 +133,7 @@ export function AccountMenu() {
           )}
         </div>
         <PopoverItem
-          icon={<MonitorPause size={15} />}
+          icon={<MonitorPause size={16} />}
           onClick={() => {
             pop.close();
             setLockOpen(true);
@@ -144,7 +144,7 @@ export function AccountMenu() {
         {/* Man rong da co nut Khoa canh chuong va nut Nhac; dien thoai mo tu day. */}
         <div className="md:hidden">
           <PopoverItem
-            icon={<Headphones size={15} />}
+            icon={<Headphones size={16} />}
             onClick={() => {
               pop.close();
               openMusic(true);
@@ -153,7 +153,7 @@ export function AccountMenu() {
             Nhạc
           </PopoverItem>
           <PopoverItem
-            icon={<Lock size={15} />}
+            icon={<Lock size={16} />}
             onClick={() => {
               pop.close();
               lock();
@@ -163,7 +163,7 @@ export function AccountMenu() {
           </PopoverItem>
         </div>
         <PopoverItem
-          icon={<LogOut size={15} />}
+          icon={<LogOut size={16} />}
           danger
           onClick={() => {
             pop.close();

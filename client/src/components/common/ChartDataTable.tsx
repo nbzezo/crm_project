@@ -35,7 +35,7 @@ export function ChartDataTable({
       <summary
         className={`inline-flex cursor-pointer items-center gap-1.5 rounded-control px-1.5 py-1 text-xs text-tr-muted transition hover:text-tr-text ${focusRing}`}
       >
-        <Table2 size={13} aria-hidden="true" />
+        <Table2 size={14} aria-hidden="true" />
         Xem dạng bảng
       </summary>
       {/* Bang co the dai hon panel — cho no tu cuon thay vi day panel gian ra. */}

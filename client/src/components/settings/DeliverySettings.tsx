@@ -227,7 +227,7 @@ export function DeliverySettings() {
 
         <div className="mt-3 border-t border-tr-border pt-3">
           <Button onClick={() => patchItems([...items, { name: '', status: null }])}>
-            <Plus size={15} aria-hidden="true" /> Thêm cột
+            <Plus size={16} aria-hidden="true" /> Thêm cột
           </Button>
         </div>
 

@@ -82,7 +82,7 @@ export function ReviewSession() {
   return (
     <>
       <Button onClick={start} className="ml-auto">
-        <ClipboardCheck size={15} /> Phiên rà soát
+        <ClipboardCheck size={16} /> Phiên rà soát
       </Button>
 
       <Modal

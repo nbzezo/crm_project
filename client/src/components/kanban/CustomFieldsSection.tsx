@@ -65,7 +65,7 @@ export function CustomFieldsSection({
                   className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-tr-muted opacity-100 transition hover:text-tr-danger hoverable:opacity-0 hoverable:group-hover:opacity-100 fine:h-7 fine:w-7"
                   title="Xóa trường này khỏi luồng việc"
                 >
-                  <Trash2 size={11} />
+                  <Trash2 size={14} />
                 </button>
               </dt>
               <dd className="min-w-0">
@@ -84,7 +84,7 @@ export function CustomFieldsSection({
       ) : (
         <button
           onClick={() => setAdding(true)}
-          className="inline-flex items-center gap-1 rounded px-1 py-1 text-sm text-tr-subtle transition hover:text-tr-text"
+          className="inline-flex items-center gap-1 rounded-control px-1 py-1 text-sm text-tr-subtle transition hover:text-tr-text"
         >
           <Plus size={14} /> Thêm trường thông tin
         </button>
@@ -119,7 +119,7 @@ function FieldInput({
         type="checkbox"
         checked={field.value === '1'}
         onChange={(e) => onChange(e.target.checked ? '1' : '')}
-        className="h-4 w-4 rounded border-tr-border text-tr-primary"
+        className="h-4 w-4 rounded-compact border-tr-border text-tr-primary"
       />
     );
   }
@@ -189,7 +189,7 @@ function NewFieldForm({
   const canSubmit = name.trim() !== '' && (fieldType !== 'select' || options.trim() !== '');
 
   return (
-    <div className="space-y-2 rounded-md border border-tr-border bg-tr-card p-2.5">
+    <div className="space-y-2 rounded-control-inner border border-tr-border bg-tr-card p-2.5">
       <div className="flex gap-2">
         <Input
           autoFocus
@@ -223,7 +223,7 @@ function NewFieldForm({
         </Button>
         <button
           onClick={onClose}
-          className="rounded px-2 py-1 text-sm text-tr-subtle transition hover:bg-tr-hover"
+          className="rounded-control px-2 py-1 text-sm text-tr-subtle transition hover:bg-tr-hover"
         >
           {t.common.cancel}
         </button>

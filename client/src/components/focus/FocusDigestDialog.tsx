@@ -5,7 +5,7 @@ import { api } from '../../api/client';
 import { usePermission } from '../../lib/permissions';
 import { useUiStore } from '../../stores/uiStore';
 import { Modal } from '../common/Modal';
-import { Button, FormError, Input } from '../common/ui';
+import { Button, FormError, Input, SkeletonList } from '../common/ui';
 
 interface DigestSettings {
   enabled: boolean;
@@ -96,7 +96,7 @@ export function FocusDigestDialog({ open, onClose }: { open: boolean; onClose: (
       }
     >
       {!form ? (
-        <p className="text-sm text-tr-muted">Đang tải…</p>
+        <SkeletonList lines={4} />
       ) : (
         <div className="space-y-3">
           {connection && !connected && (
@@ -114,7 +114,7 @@ export function FocusDigestDialog({ open, onClose }: { open: boolean; onClose: (
               checked={form.enabled}
               disabled={!canEdit}
               onChange={(event) => set({ enabled: event.target.checked })}
-              className="h-4 w-4 rounded border-tr-border"
+              className="h-4 w-4 rounded-compact border-tr-border"
             />
             Bật bản tin tự động
           </label>
@@ -126,7 +126,7 @@ export function FocusDigestDialog({ open, onClose }: { open: boolean; onClose: (
                   type="checkbox"
                   checked={form[kind]}
                   onChange={(event) => set({ [kind]: event.target.checked })}
-                  className="h-4 w-4 rounded border-tr-border"
+                  className="h-4 w-4 rounded-compact border-tr-border"
                 />
                 {KIND_LABEL[kind]}
               </label>
@@ -146,7 +146,7 @@ export function FocusDigestDialog({ open, onClose }: { open: boolean; onClose: (
                 type="checkbox"
                 checked={form.ai}
                 onChange={(event) => set({ ai: event.target.checked })}
-                className="h-4 w-4 rounded border-tr-border"
+                className="h-4 w-4 rounded-compact border-tr-border"
               />
               Kèm 3 ưu tiên do AI phân tích (tốn token AI mỗi lần gửi)
             </label>

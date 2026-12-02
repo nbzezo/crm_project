@@ -32,6 +32,7 @@ import {
   type CustomerSmartView,
 } from '../components/crm/customerInsights';
 import {
+  AddButton,
   Button,
   ColorBadge,
   EmptyState,
@@ -54,6 +55,8 @@ import {
 import { ACCOUNT_STATUS_COLORS, t } from '../i18n/vi';
 import { foldText, formatVND, formatVNDShort } from '../lib/format';
 import type { Customer } from '../types';
+import { StatTile } from '../components/common/StatTile';
+import { CustomerHealthBadge } from '../components/crm/CustomerHealthBadge';
 
 /* Lazy: modal chi tai khi nguoi dung mo. Nhap tinh thi chunk cua no nam
    trong bundle cua trang du phan lon luot xem khong bao gio mo toi. */
@@ -232,13 +235,7 @@ export default function CustomersPage() {
         title="Khách hàng"
         description="Các tổ chức loại Khách hàng đang tham gia CRM, cơ hội và hoạt động chăm sóc"
         className="mb-5"
-        actions={
-          <Button variant="primary" className="shrink-0" onClick={() => setCreating(true)}>
-            <Plus size={16} aria-hidden="true" />
-            <span className="hidden sm:inline">Thêm khách hàng</span>
-            <span className="sm:hidden">Thêm</span>
-          </Button>
-        }
+        actions={<AddButton label="Thêm khách hàng" onClick={() => setCreating(true)} />}
       />
 
       {isLoading ? (
@@ -298,7 +295,7 @@ export default function CustomersPage() {
             <div className="flex flex-wrap items-center gap-2">
               <div className="relative w-full md:w-72">
                 <Search
-                  size={15}
+                  size={16}
                   aria-hidden="true"
                   className="absolute top-1/2 left-2.5 -translate-y-1/2 text-tr-muted"
                 />
@@ -652,7 +649,7 @@ function CustomerTable({
                   </ColorBadge>
                 </td>
                 <td className="px-3 py-3 align-top">
-                  <HealthBadge health={health} />
+                  <CustomerHealthBadge health={health} showReason />
                 </td>
                 <td className="px-3 py-3 text-right align-top">
                   <button
@@ -732,7 +729,7 @@ function CustomerTable({
                       title="Xem nhanh"
                       className={`flex h-8 w-8 items-center justify-center rounded-control text-tr-muted hover:bg-tr-hover-strong hover:text-tr-primary ${focusRing}`}
                     >
-                      <Eye size={15} aria-hidden="true" />
+                      <Eye size={16} aria-hidden="true" />
                     </button>
                     <button
                       type="button"
@@ -822,7 +819,7 @@ function CustomerMobileList({
               <div>
                 <p className="text-xs font-semibold text-tr-muted">Sức khỏe</p>
                 <div className="mt-1">
-                  <HealthBadge health={health} />
+                  <CustomerHealthBadge health={health} showReason />
                 </div>
               </div>
               <div>
@@ -852,7 +849,7 @@ function CustomerMobileList({
                   tone="danger"
                   onClick={() => onDelete(customer)}
                 >
-                  <Trash2 size={15} aria-hidden="true" />
+                  <Trash2 size={16} aria-hidden="true" />
                 </IconButton>
                 <Button size="sm" variant="ghost" onClick={() => onSelect(customer)}>
                   Xem nhanh <ChevronRight size={14} aria-hidden="true" />
@@ -866,8 +863,10 @@ function CustomerMobileList({
   );
 }
 
+/* O chi so dau trang = StatTile dung chung (1.47.0). Tone canh bao chi bat khi co so
+   lieu that, de o "0" khong do ruc. Bam de loc nhanh (aria-pressed khi dang loc). */
 function SummaryItem({
-  icon: Icon,
+  icon,
   value,
   label,
   active,
@@ -883,31 +882,17 @@ function SummaryItem({
   onClick: () => void;
   className?: string;
 }) {
-  const iconTone =
-    tone === 'danger'
-      ? 'text-tr-danger bg-tr-danger/10'
-      : tone === 'warning'
-        ? 'text-tr-warning bg-tr-warning/10'
-        : 'text-tr-primary bg-tr-primary/10';
   return (
-    <button
-      type="button"
+    <StatTile
+      size="sm"
+      icon={icon}
+      label={label}
+      value={value}
+      tone={value > 0 ? tone : 'neutral'}
+      active={active}
       onClick={onClick}
-      aria-pressed={active}
-      className={`group flex min-h-20 items-center gap-3 rounded-panel border bg-tr-panel px-3 py-3 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-tr-primary/50 hover:shadow ${active ? 'border-tr-primary ring-1 ring-tr-primary/25' : 'border-tr-border'} ${focusRing} ${className}`}
-    >
-      <span
-        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-panel ${iconTone}`}
-      >
-        <Icon size={18} aria-hidden="true" />
-      </span>
-      <span className="min-w-0">
-        <strong className="block text-xl leading-none font-semibold tabular-nums text-tr-text">
-          {value}
-        </strong>
-        <span className="mt-1 block text-xs leading-snug text-tr-muted">{label}</span>
-      </span>
-    </button>
+      className={className}
+    />
   );
 }
 
@@ -921,29 +906,8 @@ function FilterChip({ label, onRemove }: { label: string; onRemove: () => void }
         aria-label={`Xóa ${label}`}
         className={`flex h-5 w-5 items-center justify-center rounded-full text-tr-muted hover:bg-tr-hover-strong hover:text-tr-text ${focusRing}`}
       >
-        <X size={12} aria-hidden="true" />
+        <X size={14} aria-hidden="true" />
       </button>
-    </span>
-  );
-}
-
-function HealthBadge({ health }: { health: ReturnType<typeof getCustomerHealth> }) {
-  const styles = {
-    good: 'bg-tr-success/10 text-tr-success',
-    attention: 'bg-tr-warning/10 text-tr-warning',
-    risk: 'bg-tr-danger/10 text-tr-danger',
-    new: 'bg-tr-hover text-tr-subtle',
-  };
-  return (
-    <span
-      className={`inline-flex max-w-full flex-col rounded-panel px-2 py-1 text-left ${styles[health.level]}`}
-      title={health.reason}
-    >
-      <span className="text-xs font-semibold">{health.label}</span>
-      {/* Khong dung `opacity-90` o day: muc chu von chi vua du AA tren chinh nen
-          tint 10% cua no, ha them 10% la rot xuong 3,7:1. Phan cap giu bang do
-          dam (semibold vs thuong), khong bang do mo. */}
-      <span className="truncate text-xs">{health.reason}</span>
     </span>
   );
 }

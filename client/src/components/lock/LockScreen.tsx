@@ -194,7 +194,7 @@ function LockOverlay() {
               label={`Đổi cảnh — đang là ${SCENE_INFO[prefs.scene].label}`}
               onClick={nextScene}
             >
-              <ImageIcon size={18} aria-hidden="true" />
+              <ImageIcon size={16} aria-hidden="true" />
             </RoundButton>
             {document.fullscreenEnabled && (
               <RoundButton
@@ -202,9 +202,9 @@ function LockOverlay() {
                 onClick={toggleFullscreen}
               >
                 {fullscreen ? (
-                  <Minimize2 size={18} aria-hidden="true" />
+                  <Minimize2 size={16} aria-hidden="true" />
                 ) : (
-                  <Maximize2 size={18} aria-hidden="true" />
+                  <Maximize2 size={16} aria-hidden="true" />
                 )}
               </RoundButton>
             )}
@@ -268,9 +268,9 @@ function LockOverlay() {
                       className="ls-icon-btn absolute top-1/2 right-2 -translate-y-1/2"
                     >
                       {showPin ? (
-                        <EyeOff size={17} aria-hidden="true" />
+                        <EyeOff size={16} aria-hidden="true" />
                       ) : (
-                        <Eye size={17} aria-hidden="true" />
+                        <Eye size={16} aria-hidden="true" />
                       )}
                     </button>
                   </div>
@@ -369,7 +369,7 @@ function LockOverlay() {
               <DockButton
                 active={panel === 'timer'}
                 onClick={() => setPanel(panel === 'timer' ? null : 'timer')}
-                icon={<Timer size={17} aria-hidden="true" />}
+                icon={<Timer size={16} aria-hidden="true" />}
                 showLabel={timerActive || timer.finished}
               >
                 {timerActive
@@ -381,7 +381,7 @@ function LockOverlay() {
               <DockButton
                 active={panel === 'music'}
                 onClick={() => setPanel(panel === 'music' ? null : 'music')}
-                icon={<Headphones size={17} aria-hidden="true" />}
+                icon={<Headphones size={16} aria-hidden="true" />}
                 showLabel={nowPlaying !== null}
               >
                 {nowPlaying ?? 'Nhạc study'}
@@ -389,7 +389,7 @@ function LockOverlay() {
               <DockButton
                 active={panel === 'calendar'}
                 onClick={() => setPanel(panel === 'calendar' ? null : 'calendar')}
-                icon={<CalendarDays size={17} aria-hidden="true" />}
+                icon={<CalendarDays size={16} aria-hidden="true" />}
               >
                 Lịch âm / dương
               </DockButton>

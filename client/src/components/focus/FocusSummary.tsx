@@ -39,7 +39,7 @@ function Stat({
     >
       <span className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-tr-subtle">
         <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-tr-hover">
-          <Icon size={13} aria-hidden="true" />
+          <Icon size={14} aria-hidden="true" />
         </span>
         <span className="truncate">{label}</span>
       </span>
@@ -68,7 +68,7 @@ function LoadStat({ data }: { data: FocusData }) {
     >
       <span className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-tr-subtle">
         <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-tr-hover">
-          <Gauge size={13} aria-hidden="true" />
+          <Gauge size={14} aria-hidden="true" />
         </span>
         <span className="truncate">Khối lượng</span>
       </span>

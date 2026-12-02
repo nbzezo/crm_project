@@ -5,7 +5,15 @@ Tài liệu này là nguồn tham chiếu ngắn cho các mẫu UI dùng chung. 
 ## Thành phần nền tảng
 
 - `PageShell` và `PageHeader`: khống chế chiều rộng, khoảng cách trang, tiêu đề và nhóm hành động. Trang mới không tự lặp lại `max-width` hoặc padding ngoài những ngoại lệ có chủ đích.
-- `Tabs`: dùng cho điều hướng trong cùng một màn hình. Thành phần đã hỗ trợ ARIA, roving focus và các phím mũi tên, Home, End.
+- `Tabs` và `Segmented` (quy tắc từ 1.47.0):
+  - `Tabs` (gạch chân) cho các **phần nội dung khác nhau** của một trang (Tổng quan: Hôm nay / Báo cáo; Doanh thu: Tổng / Mới / Nền / Dự báo). Có ARIA, roving focus, phím mũi tên, Home, End; dải ngang tràn thì tự cuộn tới tab đang chọn.
+  - `Segmented` cho **cùng dữ liệu, khác cách xem** (Danh sách / Kanban / Lịch), đặt trong `actions` của `PageHeader`.
+  - Không tự viết `role="tablist"` hay nhóm nút `aria-pressed` chọn-một; `check:ui` chặn tablist ngoài `common/Tabs.tsx`.
+- Tiêu đề trang: mọi trang trong khung app dùng `PageHeader` (hoặc `DetailHeader` cho trang chi tiết, kèm `Breadcrumbs`). `h1` một cỡ: 24px/600, 20px trên điện thoại. Route khai `visibleHeading` khớp với việc trang có `h1` nhìn thấy.
+- `AddButton`: nút thêm chính của trang, đặt trong `actions` của `PageHeader`. Nhãn đầy đủ từ `sm`, chỉ "Thêm" trên điện thoại; tên truy cập luôn là nhãn đầy đủ. Thao tác phụ trên điện thoại gom vào menu "…" (`IconButton` + `Popover`).
+- `StatTile`: ô số liệu KPI duy nhất (nhãn, giá trị, dòng phụ, icon tùy chọn, `tone`, `onClick`/`to`). Giữ móc `tr-kpi`, `data-tone`, `tr-kpi-value` cho theme Đơn sắc.
+- `Badge` và `ColorBadge`: hai họ huy hiệu duy nhất. `Badge` theo tone ngữ nghĩa (`neutral|info|success|warning|danger|review`, nền tint, chữ đậm) cho trạng thái có nghĩa cố định (`CustomerHealthBadge`, sức khỏe dự án, trạng thái thẻ, trạng thái dịch vụ, `StatusBadge` ở Cài đặt). `ColorBadge` cho màu dữ liệu người dùng cấu hình. `PriorityBadge` là cách hiển thị mức ưu tiên duy nhất.
+- Trạng thái tải: chờ dữ liệu dùng `Skeleton`/`SkeletonRows`; thao tác đang chạy dùng `Spinner` (có `role="status"` và nhãn). Không viết `<p>Đang tải…</p>` hay `animate-spin` tự dựng. Tải tệp lên ghi "Đang tải lên…".
 - `IconButton`: dùng cho thao tác chỉ có biểu tượng. Luôn truyền `label`; kích thước chạm tối thiểu 44 px trên màn hình cảm ứng và thu gọn trên desktop.
 - `FormModalActions`: cặp Hủy/Lưu chuẩn cho modal biểu mẫu, bao gồm trạng thái đang lưu và chống gửi lặp.
 - `TableHead`: kiểu tiêu đề bảng thống nhất. Mỗi ô tiêu đề vẫn phải có `scope="col"`.
@@ -36,6 +44,10 @@ Tài liệu này là nguồn tham chiếu ngắn cho các mẫu UI dùng chung. 
 `--tr-primary` chỉ dành cho hành động và trạng thái đang chọn. Đỏ và vàng dành
 cho trạng thái như quá hạn hoặc sắp hết hạn; vàng thương hiệu không dùng cho
 nhãn trang trí.
+
+### Thang icon
+
+Icon `lucide-react` theo thang 14 (trong chữ nhỏ, chip), 16 (mặc định trong nút), 20 (tiêu đề), 32 trở lên (trạng thái rỗng).
 
 ### Quy tắc chữ
 
@@ -135,7 +147,7 @@ dự phòng.
 
 Chạy `npm run check:ui` để chặn bo góc, màu tùy ý và bảng màu nhãn bị khai báo lặp. Lệnh này cũng nằm trong `npm run check`.
 
-Các luật đang khóa (cập nhật 1.46.1):
+Các luật đang khóa (cập nhật 1.47.0):
 
 | Luật | Nằm ở | Chặn gì |
 | --- | --- | --- |
@@ -144,6 +156,8 @@ Các luật đang khóa (cập nhật 1.46.1):
 | Bo góc, chữ hoa, hover | `check-ui-system.mjs` | `rounded-[3px]`, `uppercase`/`tracking-wide` trong `.tsx`, thao tác chỉ hiện khi hover, `<th>` thiếu `scope`. |
 | Tương phản AA | `client/scripts/check-contrast.mjs` | Mọi cặp chữ/nền khai trong script (kể cả chip tint `/10`, `/15` và cặp `--tr-review-*`) đạt ≥ 4,5:1 ở cả 4 theme. |
 | Chính tả, thuật ngữ | `client/src/i18n/terminology.test.ts` | "Xoá", "Huỷ", "Tuỳ", "Deal", "AI Brief" và thuật ngữ tiếng Anh cũ trong chuỗi hiển thị. Viết "Xóa", "Hủy", "Tùy", "cơ hội", "Tóm tắt AI". |
+| Thang chữ, bo góc | `check-ui-system.mjs` | `text-[Npx]` với N < 12; `rounded` trần và `rounded-sm/md/lg/xl/2xl` trong `.tsx` (ngoại lệ ghi tên trong `SCALE_ALLOWED_FILES`), từ 1.47.0. |
+| Tab tự dựng | `check-ui-system.mjs` | `role="tablist"` ngoài `components/common/Tabs.tsx`, từ 1.47.0. |
 | Một `h1` mỗi trang | `client/src/routeHeadings.test.ts` | Route trong `main.tsx` không khai `visibleHeading` tường minh, hoặc khai không khớp với việc trang có tự render `h1` (qua `PageHeader`). |
 
 Nút "Tạo nhanh" (desktop) được chừa chỗ bằng biến `--tr-fab-clearance`: `<main>` đệm dưới bằng biến

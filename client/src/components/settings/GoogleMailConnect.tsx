@@ -100,7 +100,7 @@ export function GoogleMailConnect({
           className="mt-2 inline-flex items-center gap-1 text-tr-primary hover:underline"
         >
           {t.emailSettings.googleConsoleLink}
-          <ExternalLink size={12} aria-hidden />
+          <ExternalLink size={14} aria-hidden />
         </a>
       </details>
 

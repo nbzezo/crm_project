@@ -8,7 +8,7 @@ import type {
   ReactNode,
   SelectHTMLAttributes,
 } from 'react';
-import { AlertCircle, CalendarDays, Inbox } from 'lucide-react';
+import { AlertCircle, CalendarDays, Inbox, Plus } from 'lucide-react';
 import { PRIORITY_COLORS, t } from '../../i18n/vi';
 import type { Priority } from '../../types';
 import { STATUS_COLOR_PLACEHOLDER } from '../../theme/palettes';
@@ -59,6 +59,28 @@ export function Button({
       {...props}
       className={`tr-button tr-button-${variant} inline-flex items-center justify-center gap-1.5 rounded-control font-medium transition-[background-color,color,filter,opacity] duration-150 disabled:cursor-not-allowed disabled:opacity-50 ${SIZES[size]} ${VARIANTS[variant]} ${focusRing} ${className}`}
     />
+  );
+}
+
+/* ---------- AddButton ---------- */
+/**
+ * Nut THEM chinh cua trang (1.47.0) — mot kieu cho moi trang: nut primary trong
+ * `PageHeader` actions, nhan day du tu `sm`, chi "Thêm" tren dien thoai (khong
+ * tran ngang, khong thanh nut to ca hang). Ten truy cap luon la nhan day du.
+ */
+export function AddButton({
+  label,
+  className = '',
+  ...props
+}: Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> & { label: string }) {
+  return (
+    <Button variant="primary" aria-label={label} className={`shrink-0 ${className}`} {...props}>
+      <Plus size={16} aria-hidden="true" />
+      <span className="max-sm:hidden">{label}</span>
+      <span className="sm:hidden" aria-hidden="true">
+        Thêm
+      </span>
+    </Button>
   );
 }
 
@@ -125,37 +147,49 @@ export function FormModalActions({
  * Dung cho thanh doi dang xem. Day la nhom nut chon che do, khong dieu khien
  * cac tabpanel rieng, nen dung aria-pressed thay vi semantics tab khong day du.
  */
+/**
+ * Chon MOT trong vai cach xem cung mot du lieu (Kanban/Danh sach/Lich, Dang dung/
+ * Thung rac…). Cac PHAN NOI DUNG khac nhau cua mot trang thi dung `Tabs`.
+ * `hideLabel`: chi hien icon, nhan van la ten truy cap (aria-label) va tooltip.
+ */
 export function Segmented<T extends string>({
   value,
   onChange,
   options,
   label,
+  disabled = false,
+  className = '',
 }: {
   value: T;
   onChange: (value: T) => void;
-  options: { value: T; label: string; icon?: ReactNode }[];
+  options: { value: T; label: string; icon?: ReactNode; title?: string; hideLabel?: boolean }[];
   label?: string;
+  disabled?: boolean;
+  className?: string;
 }) {
   return (
     <div
       role="group"
       aria-label={label}
-      className="tr-segmented inline-flex flex-wrap rounded-control border border-tr-border bg-tr-panel p-1 shadow-sm"
+      className={`tr-segmented inline-flex flex-wrap rounded-control border border-tr-border bg-tr-panel p-1 shadow-sm ${className}`}
     >
       {options.map((option) => (
         <button
           key={option.value}
           type="button"
           aria-pressed={value === option.value}
+          aria-label={option.hideLabel ? option.label : undefined}
+          title={option.title ?? (option.hideLabel ? option.label : undefined)}
+          disabled={disabled}
           onClick={() => onChange(option.value)}
-          className={`tr-segmented-option inline-flex items-center gap-1.5 rounded-control-inner px-3 py-1 text-sm whitespace-nowrap transition ${focusRing} ${
+          className={`tr-segmented-option inline-flex items-center gap-1.5 rounded-control-inner px-3 py-1 text-sm whitespace-nowrap transition disabled:cursor-not-allowed disabled:opacity-60 ${focusRing} ${
             value === option.value
               ? 'bg-tr-primary font-medium text-tr-on-primary'
               : 'text-tr-subtle hover:bg-tr-hover'
           }`}
         >
           {option.icon}
-          {option.label}
+          {!option.hideLabel && option.label}
         </button>
       ))}
     </div>
@@ -218,7 +252,7 @@ export function Field({
       )}
       {error && (
         <span id={errorId} className="mt-1 flex items-center gap-1 text-xs text-tr-danger">
-          <AlertCircle size={12} className="shrink-0" aria-hidden="true" />
+          <AlertCircle size={14} className="shrink-0" aria-hidden="true" />
           {error}
         </span>
       )}
@@ -326,7 +360,7 @@ export function DateInput({
         aria-expanded={picker.open}
         className={`absolute top-1/2 right-1 -translate-y-1/2 rounded-control p-2 text-tr-muted transition hover:bg-tr-hover hover:text-tr-text ${focusRing}`}
       >
-        <CalendarDays size={15} aria-hidden="true" />
+        <CalendarDays size={16} aria-hidden="true" />
       </button>
       <Popover
         open={picker.open}
@@ -615,6 +649,28 @@ export function SkeletonRows({ rows = 6, cols = 4 }: { rows?: number; cols?: num
             <Skeleton key={c} className={`h-5 ${c === 0 ? 'flex-[2]' : 'flex-1'}`} />
           ))}
         </div>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Khung xuong dang danh sach: n vach chu, vach cuoi ngan hon. Dung cho trang thai
+ * cho du lieu cua mot danh sach/khoi nho (thay cho `<p>Đang tải…</p>`).
+ */
+export function SkeletonList({
+  lines = 3,
+  label = 'Đang tải dữ liệu',
+  className = '',
+}: {
+  lines?: number;
+  label?: string;
+  className?: string;
+}) {
+  return (
+    <div className={`space-y-2 ${className}`} role="status" aria-label={label}>
+      {Array.from({ length: lines }).map((_, index) => (
+        <Skeleton key={index} className={`h-4 ${index === lines - 1 ? 'w-2/3' : 'w-full'}`} />
       ))}
     </div>
   );
