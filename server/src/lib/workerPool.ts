@@ -20,6 +20,7 @@ type Slot = { worker: Worker; pending?: { item: Pending; timer: NodeJS.Timeout; 
 const JOB_TIMEOUT_MS = 120_000;
 const IDLE_SHUTDOWN_MS = 30_000;
 const MAX_QUEUED_JOBS = 8;
+const WORKER_HEAP_MB = 512;
 let idleTimer: ReturnType<typeof setTimeout> | undefined;
 const maxWorkers = Math.max(1, Math.min(2, os.availableParallelism() - 1));
 let nextId = 1;
@@ -74,10 +75,12 @@ function attach(slot: Slot): void {
 function tryCreateWorker(): void {
   if (disabled || slots.length >= maxWorkers) return;
   try {
-    const worker = new Worker(
-      workerUrl(),
-      import.meta.url.endsWith('.ts') ? { execArgv: ['--import', 'tsx'] } : undefined
-    );
+    /* Tran heap rieng: tep doc hai lam worker het bo nho thi chi worker chet (thay worker moi),
+       khong keo ca tien trinh may chu (container 2 GB, luong chinh 1,5 GB). */
+    const worker = new Worker(workerUrl(), {
+      resourceLimits: { maxOldGenerationSizeMb: WORKER_HEAP_MB },
+      ...(import.meta.url.endsWith('.ts') ? { execArgv: ['--import', 'tsx'] } : {}),
+    });
     worker.unref();
     const slot: Slot = { worker };
     slots.push(slot);

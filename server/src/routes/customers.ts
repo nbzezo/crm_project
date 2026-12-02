@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { db } from '../db/connection.ts';
 import { assertPicklistValue, ensurePicklistValue } from '../lib/picklists.ts';
 import { assertInScope, defaultOwner, pushScope, scopeWhereOrUnowned } from '../lib/scope.ts';
+import { customerLastTouchSql } from '../lib/touchpoints.ts';
 import { HttpError, intParam, parseBody, required } from '../lib/validate.ts';
 import { assertRootOwner, paramGuard } from '../lib/recordAccess.ts';
 import { buildSearchText, fold } from '../lib/viSearch.ts';
@@ -125,7 +126,7 @@ const LIVE_SUBQUERIES = {
            WHERE k.customer_id = c.id AND k.is_done = 0 AND k.is_archived = 0
              AND k.due_date IS NOT NULL
              AND k.due_date < date('now','localtime')) AS overdue_task_count`,
-  last_contact_at: `(SELECT MAX(i.occurred_at) FROM customer_touchpoints i WHERE i.customer_id = c.id) AS last_contact_at`,
+  last_contact_at: `${customerLastTouchSql('c.id')} AS last_contact_at`,
   overdue_next_action_count: `(SELECT COUNT(*) FROM deals d
            WHERE d.customer_id = c.id AND d.stage_category = 'open'
              AND d.next_action_date IS NOT NULL

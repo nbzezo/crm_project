@@ -1,6 +1,7 @@
 import ExcelJS from 'exceljs';
 import type { ContractKind, ContractTerm, RevenueStage, ServiceStatus } from '@workflow/contracts';
 import { fold } from '../lib/viSearch.ts';
+import { assertZipWithinLimits } from '../lib/zipEntries.ts';
 import type { AnchorMode } from './revenueSegments.ts';
 
 /**
@@ -280,6 +281,7 @@ function isBlank(value: unknown): boolean {
 }
 
 export async function parseWorkbook(buffer: Buffer): Promise<ParsedWorkbook> {
+  assertZipWithinLimits(buffer);
   const wb = new ExcelJS.Workbook();
   await wb.xlsx.load(buffer as unknown as ArrayBuffer);
   const ws = wb.getWorksheet(IMPORT_SHEET) ?? wb.worksheets.find((s) => s.state === 'visible');

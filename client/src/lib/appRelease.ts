@@ -14,9 +14,18 @@ export interface ReleaseNote {
  * một nguồn. Khi phát hành, cập nhật ngày và thêm ghi chú mới ở đầu danh sách.
  */
 export const APP_VERSION = clientPackage.version;
-export const APP_UPDATED_AT = '2026-11-14';
+export const APP_UPDATED_AT = '2026-12-02';
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  {
+    version: '1.44.3',
+    date: '2026-12-02',
+    title: 'Tổng quan, Trọng tâm, Pipeline mở nhanh hơn; chặn tệp nén độc hại',
+    changes: [
+      'Tổng quan, Trọng tâm và Pipeline mở nhanh hơn khoảng 3 lần khi dữ liệu lớn (đo ở 15.000 cơ hội: Tổng quan 1,5 giây còn 0,4 giây). Cách tính "lần liên hệ cuối" và số ngày không tương tác giữ nguyên, kết quả hiển thị không đổi.',
+      'Tệp Word/Excel tải lên (đọc nội dung cho AI, nhập doanh thu) mà khi giải nén phình to bất thường — dấu hiệu tệp độc hại — nay bị từ chối kèm thông báo, thay vì có thể làm máy chủ hết bộ nhớ.',
+    ],
+  },
   {
     version: '1.44.2',
     date: '2026-11-14',

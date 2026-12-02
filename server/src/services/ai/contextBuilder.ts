@@ -1,4 +1,5 @@
 import type { Database } from 'better-sqlite3';
+import { dealLastTouchSql } from '../../lib/touchpoints.ts';
 import { required } from '../../lib/validate.ts';
 import { fold } from '../../lib/viSearch.ts';
 /* Quy trinh dang chay (v66): AI can biet viec dang o buoc nao, khong chi "chua xong". */
@@ -90,7 +91,7 @@ export function buildSearchContext(db: Database, query: string, scopes: AiScopes
       .prepare(
         `SELECT d.id, d.title, d.stage, d.value_vnd, d.next_action, d.next_action_date,
                 c.name AS customer_name,
-                (SELECT MAX(i.occurred_at) FROM customer_touchpoints i WHERE i.deal_id = d.id) AS last_interaction
+                ${dealLastTouchSql('d.id')} AS last_interaction
            FROM deals d JOIN customers c ON c.id = d.customer_id AND c.org_kind = 'customer'
           WHERE (d.search_text LIKE ? OR c.search_text LIKE ?)${deals.sql}
           ORDER BY d.updated_at DESC LIMIT 12`

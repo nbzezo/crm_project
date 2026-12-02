@@ -2,7 +2,7 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import zlib from 'node:zlib';
+import { assertZipWithinLimits, readZipEntries } from '../../lib/zipEntries.ts';
 
 export type ExtractMethod = 'text' | 'pdf' | 'docx' | 'xlsx' | 'none';
 export interface ExtractResult {
@@ -28,39 +28,6 @@ const TEXT_EXTENSIONS = new Set([
 function clamp(text: string, maxChars = MAX_TEXT_CHARS): string {
   return text.length > maxChars ? text.slice(0, maxChars) : text;
 }
-function readZipEntry(buffer: Buffer, wanted: (name: string) => boolean): Buffer[] {
-  let eocd = -1;
-  for (let i = buffer.length - 22; i >= 0 && i > buffer.length - 22 - 0xffff; i -= 1) {
-    if (buffer.readUInt32LE(i) === 0x06054b50) {
-      eocd = i;
-      break;
-    }
-  }
-  if (eocd < 0) throw new Error('Không đọc được mục lục ZIP');
-  const count = buffer.readUInt16LE(eocd + 10);
-  let offset = buffer.readUInt32LE(eocd + 16);
-  const found: Buffer[] = [];
-  for (let i = 0; i < count; i += 1) {
-    if (buffer.readUInt32LE(offset) !== 0x02014b50) break;
-    const method = buffer.readUInt16LE(offset + 10);
-    const compressedSize = buffer.readUInt32LE(offset + 20);
-    const nameLength = buffer.readUInt16LE(offset + 28);
-    const extraLength = buffer.readUInt16LE(offset + 30);
-    const commentLength = buffer.readUInt16LE(offset + 32);
-    const localOffset = buffer.readUInt32LE(offset + 42);
-    const name = buffer.toString('utf8', offset + 46, offset + 46 + nameLength);
-    offset += 46 + nameLength + extraLength + commentLength;
-    if (!wanted(name)) continue;
-    const start =
-      localOffset +
-      30 +
-      buffer.readUInt16LE(localOffset + 26) +
-      buffer.readUInt16LE(localOffset + 28);
-    const raw = buffer.subarray(start, start + compressedSize);
-    found.push(method === 0 ? raw : zlib.inflateRawSync(raw));
-  }
-  return found;
-}
 function xmlToText(xml: string, blockTags: RegExp): string {
   return xml
     .replace(blockTags, '\n')
@@ -76,17 +43,18 @@ function xmlToText(xml: string, blockTags: RegExp): string {
     .trim();
 }
 async function extractDocx(buffer: Buffer): Promise<string> {
+  assertZipWithinLimits(buffer);
   const mammoth = await import('mammoth');
   return (await mammoth.extractRawText({ buffer })).value.trim();
 }
 function extractXlsx(buffer: Buffer): string {
-  const [shared] = readZipEntry(buffer, (name) => name === 'xl/sharedStrings.xml');
+  const [shared] = readZipEntries(buffer, (name) => name === 'xl/sharedStrings.xml');
   const strings = shared
     ? [...shared.toString('utf8').matchAll(/<si>([\s\S]*?)<\/si>/g)].map((m) =>
         xmlToText(m[1] ?? '', /<\/t>/g)
       )
     : [];
-  const sheets = readZipEntry(buffer, (name) => /^xl\/worksheets\/sheet\d+\.xml$/.test(name));
+  const sheets = readZipEntries(buffer, (name) => /^xl\/worksheets\/sheet\d+\.xml$/.test(name));
   const lines: string[] = [];
   for (const sheet of sheets)
     for (const [, row] of sheet.toString('utf8').matchAll(/<row[^>]*>([\s\S]*?)<\/row>/g)) {
