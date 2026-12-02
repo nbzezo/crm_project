@@ -67,7 +67,8 @@ jobs:
           # tao ra mot inode moi — container nginx dang chay van doc inode cu, nen ca
           # `nginx -s reload` lan `docker compose restart nginx` deu khong thay noi dung
           # moi. Chi tao lai container moi gan lai mount, nen phai --force-recreate.
-          ssh root@10.10.10.5 'cd /opt/crm && docker compose up -d --build && docker compose up -d --force-recreate nginx' 2>&1 | tee deploy.log
+          # Giu anh dang chay thanh crm-app:prev truoc khi build de quay lui nhanh (runbook).
+          ssh root@10.10.10.5 'cd /opt/crm && (docker image tag crm-app:current crm-app:prev 2>/dev/null || true) && docker compose up -d --build && docker compose up -d --force-recreate nginx' 2>&1 | tee deploy.log
 
       - name: Report deploy failure
         if: failure()
@@ -78,5 +79,30 @@ jobs:
 
       - name: Health check
         run: |
-          sleep 15
-          curl -sf http://10.10.10.5/api/health && echo "DEPLOY OK" || (echo "Health check failed"; exit 1)
+          # Lan dau sau 1.45.0 entrypoint chown volume, va moi lan co migration se chup CSDL
+          # truoc (premigrate): cho toi 3 phut thay vi mot nhat 15 giay.
+          for i in $(seq 1 18); do
+            if BODY=$(curl -sf --max-time 5 http://10.10.10.5/api/health); then
+              echo "$BODY"
+              echo "DEPLOY OK"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Health check failed"
+          exit 1
+
+      - name: Notify Telegram on failure
+        # Tuy chon: dat repo secrets TELEGRAM_BOT_TOKEN va TELEGRAM_CHAT_ID thi nguoi quan tri
+        # nhan tin ngay khi deploy hong, khong phai mo GitHub. Thieu secret thi bo qua.
+        if: failure()
+        env:
+          TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          [ -n "$TG_TOKEN" ] && [ -n "$TG_CHAT" ] || { echo "Chua dat secret Telegram, bo qua"; exit 0; }
+          curl -s --max-time 15 "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TG_CHAT}" \
+            --data-urlencode "text=WorkFlow CRM: DEPLOY THAT BAI (${GITHUB_SHA::7}). Xem: ${RUN_URL}" \
+            >/dev/null || echo "Khong gui duoc Telegram"

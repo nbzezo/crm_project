@@ -45,7 +45,7 @@ npm run check:ui                  # cấm mã màu nguyên bản ngoài theme/pa
 npm run lint                      # eslint . --max-warnings=0 (CẢNH BÁO cũng làm trượt)
 npm run typecheck                 # contracts + server + client
 npm run build -w @workflow/contracts
-npm test -w server                # 596 test
+npm test -w server                # 614 test
 npm test -w client                # 233 test
 npm run build                     # có kiểm kích thước bundle
 npm run test:e2e                  # Playwright

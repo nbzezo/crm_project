@@ -57,13 +57,18 @@ test('health check kiem tra ca ung dung va database', async () => {
   const response = await json('GET', '/api/health');
   assert.equal(response.status, 200);
   /* 1.38.0: kiem them schema da nang cap het va thu muc du lieu ghi duoc (healthcheck Docker). */
-  assert.deepEqual(response.data, {
+  const { disk_free_mb: diskFree, disk_low: diskLow, ...rest } = response.data;
+  assert.deepEqual(rest, {
     ok: true,
     app: 'WorkFlow',
     database: 'ready',
     schema: db.pragma('user_version', { simple: true }),
     storage: 'writable',
   });
+  /* 1.45.0: dung luong o con trong, de cong cu giam sat canh bao truoc khi day. */
+  assert.equal(typeof diskFree, 'number');
+  assert.ok((diskFree as number) > 0);
+  assert.equal(diskLow, (diskFree as number) < 2048);
 
   const missing = await json('GET', '/api/khong-ton-tai');
   assert.equal(missing.status, 404);

@@ -1,6 +1,9 @@
 # ---- Build stage ----
-# node:22-bookworm (full) có sẵn build tools cho better-sqlite3 nếu prebuilt không khớp
-FROM node:22-bookworm AS build
+# node:22-bookworm (full) có sẵn build tools cho better-sqlite3 nếu prebuilt không khớp.
+# Ghim dòng 22.23 (1.45.0): tag trôi `22-bookworm` có thể đổi Node giữa hai lần deploy mà không
+# ai biết. Build và runtime PHẢI cùng tag (better-sqlite3 biên dịch theo ABI của Node). Nâng cấp:
+# sửa cả hai dòng FROM, chạy đủ kiểm tra, ghi vào ghi chú phát hành.
+FROM node:22.23-bookworm AS build
 WORKDIR /app
 
 # Dùng npm mirror để tải nhanh trên mạng VNPT (đường tới registry.npmjs.org bị nghẽn quốc tế)
@@ -18,7 +21,7 @@ COPY . .
 RUN npm run build
 
 # ---- Runtime stage ----
-FROM node:22-bookworm-slim AS runtime
+FROM node:22.23-bookworm-slim AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=3001
@@ -37,6 +40,9 @@ COPY --from=build /app/client/dist ./client/dist
 COPY docker-entrypoint.sh /docker-entrypoint.sh
 RUN chmod +x /docker-entrypoint.sh
 
+# Tien trinh app chay bang user `node` (uid 1000), khong phai root (1.45.0). Entrypoint van
+# bat dau bang root de chown volume /data cu (tao tu khi app con chay root) roi ha quyen qua
+# setpriv — xem docker-entrypoint.sh.
 EXPOSE 3001
 ENTRYPOINT ["/docker-entrypoint.sh"]
 CMD ["node", "server/dist/index.js"]

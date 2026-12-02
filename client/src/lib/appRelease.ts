@@ -18,6 +18,20 @@ export const APP_UPDATED_AT = '2026-12-02';
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    version: '1.45.0',
+    date: '2026-12-02',
+    title: 'Giám sát, sao lưu ngoài máy chủ và làm cứng hệ thống',
+    changes: [
+      'Trang kiểm tra sức khỏe máy chủ báo thêm dung lượng ổ đĩa còn trống và cảnh báo khi sắp đầy (mặc định dưới 2 GB).',
+      'Thêm công cụ cho người quản trị: tự sao lưu hằng ngày ra một máy khác (cơ sở dữ liệu, tệp tải lên và khóa AI), canh máy chủ mỗi 5 phút và nhắn Telegram khi máy chủ ngừng hoạt động, hồi phục hoặc ổ đĩa sắp đầy. Triển khai thất bại cũng được báo qua Telegram.',
+      'Thêm tài liệu vận hành: sao lưu, khôi phục, quay lui một bản triển khai lỗi và xử lý sự cố thường gặp.',
+      'Máy chủ ứng dụng không còn chạy bằng quyền quản trị hệ thống (root), giảm thiệt hại nếu có lỗ hổng.',
+      'Thêm các lớp bảo vệ trình duyệt (chống nhúng trang vào trang lạ, chống đoán sai loại tệp) và bắt đầu theo dõi chính sách nội dung để chuẩn bị chặn mã lạ.',
+      'Cố định phiên bản nền tảng máy chủ để mỗi lần triển khai chạy đúng môi trường đã kiểm tra; giữ lại bản trước để quay lui nhanh.',
+      'Tự dọn các tệp giao diện cũ hơn 30 ngày sau mỗi lần cập nhật.',
+    ],
+  },
+  {
     version: '1.44.4',
     date: '2026-12-02',
     title: 'Tự sao lưu trước mỗi lần nâng cấp, triển khai an toàn hơn',

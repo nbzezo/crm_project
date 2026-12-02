@@ -187,6 +187,7 @@ moi được dữ liệu phòng khác, và không màn hình nào làm lộ ra.
 | `WORKFLOW_DB_PATH` | | `<WORKFLOW_DATA_DIR>/app.db` | Đường dẫn SQLite cụ thể; `:memory:` cho test |
 | `WORKFLOW_SKIP_PREMIGRATE_BACKUP` | | — | Đặt `1` để **bỏ qua** bản sao lưu tự động trước migration. Chỉ dùng khi bất khả kháng |
 | `WORKFLOW_MEM_LIMIT` | | `3g` | Giới hạn RAM container (Docker). Phải lớn hơn heap chính + 2 × 512 MB worker |
+| `WORKFLOW_DISK_WARN_MB` | | `2048` | Dưới ngưỡng này `/api/health` trả `disk_low: true` để cảnh báo |
 | `WORKFLOW_NODE_HEAP_MB` | | `1536` | Heap V8 của luồng chính. Máy ít RAM thì hạ số này, đừng hạ `WORKFLOW_MEM_LIMIT` |
 
 Server **từ chối khởi động** nếu thiếu `WORKFLOW_SESSION_SECRET`, hoặc nếu bảng `users` rỗng mà không
@@ -197,7 +198,7 @@ có `WORKFLOW_ADMIN_USER`/`WORKFLOW_ADMIN_PASSWORD`. Sau lần seed đầu, đ�
 # chạy từ mã nguồn (dev):
 npm run auth:reset-password -w server -- "<mật-khẩu-mới>"
 # trong container Docker (không có tsx, gọi thẳng bản đã build):
-docker compose exec app node server/dist/db/resetPassword.js "<mật-khẩu-mới>"
+docker compose exec -u node app node server/dist/db/resetPassword.js "<mật-khẩu-mới>"
 ```
 
 ### Triển khai bằng Docker
@@ -224,7 +225,7 @@ không xoá gì — mục không có trong hồ sơ mà chưa có dữ liệu th
 npm run config:apply --workspace server -- docs/profiles/phan-mem-b2b.json --dry-run
 # Trong container (bản build): chép tệp vào container rồi chạy bản đã biên dịch
 docker compose cp docs/profiles/phan-mem-b2b.json app:/tmp/ho-so.json
-docker compose exec app node server/dist/db/applyProfile.js /tmp/ho-so.json
+docker compose exec -u node app node server/dist/db/applyProfile.js /tmp/ho-so.json
 ```
 
 Cũng làm được trên giao diện ở *Cài đặt → Hồ sơ cấu hình*.
@@ -279,6 +280,9 @@ hiện ra ngoài thành cùng một mã 502. Bảng tra cứu ở
 [docs/VOICE-TO-TEXT-502.md](docs/VOICE-TO-TEXT-502.md).
 
 ## Dữ liệu và sao lưu
+
+> Vận hành production (sao lưu ngoài máy chủ, khôi phục, quay lui deploy, cảnh báo Telegram, sự cố
+> thường gặp): xem **[docs/RUNBOOK-VAN-HANH.md](docs/RUNBOOK-VAN-HANH.md)**.
 
 - Toàn bộ dữ liệu nằm trong một file SQLite: `server/data/app.db`.
 - Nút **Sao lưu ngay** trong mục *Cài đặt* tạo bản sao an toàn (dùng `db.backup()`, đúng cả khi bật WAL) vào `server/data/backups/`.

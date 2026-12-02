@@ -55,6 +55,7 @@ import notifications from './routes/notifications.ts';
 import telegram from './routes/telegram.ts';
 import shares from './routes/shares.ts';
 import publicShare from './routes/publicShare.ts';
+import cspReport from './routes/cspReport.ts';
 import feed from './routes/feed.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -62,6 +63,22 @@ const CLIENT_DIST = path.resolve(here, '../../client/dist');
 
 /** Request lau hon muc nay bi ghi `[slow]` ra log. */
 const SLOW_REQUEST_MS = 1000;
+
+/** Duoi nguong nay `/api/health` bao `disk_low: true` de cong cu giam sat canh bao (1.45.0). */
+function diskWarnMb(): number {
+  const value = Number(process.env.WORKFLOW_DISK_WARN_MB ?? 2048);
+  return Number.isFinite(value) && value >= 0 ? value : 2048;
+}
+
+/** MB con trong cua o chua thu muc du lieu; null neu he dieu hanh khong tra loi duoc. */
+function diskFreeMb(dir: string): number | null {
+  try {
+    const { bavail, bsize } = fs.statfsSync(dir);
+    return Math.floor((bavail * bsize) / (1024 * 1024));
+  } catch {
+    return null;
+  }
+}
 
 interface AppOptions {
   /** Bat lop dang nhap (session + requireAuth). Tat trong unit test khong can auth. */
@@ -100,6 +117,14 @@ export function createApp(options: AppOptions = {}): Express {
         '[auth] Thieu WORKFLOW_SESSION_SECRET — dat mot chuoi ngau nhien dai (>= 32 ky tu) roi khoi dong lai.'
       );
     }
+    /* Chua tu choi khoi dong: production hien tai chua kiem duoc do dai secret that, chan ngay
+       se khoa ca he thong. Doi secret (dang xuat moi nguoi) roi moi nang thanh loi. */
+    if (secret.length < 32) {
+      console.warn(
+        `[auth] WORKFLOW_SESSION_SECRET chi dai ${secret.length} ky tu (nen >= 32). ` +
+          'Sinh moi: openssl rand -base64 48 — doi secret se dang xuat moi nguoi dung.'
+      );
+    }
     app.use(
       session({
         name: 'sid',
@@ -133,14 +158,23 @@ export function createApp(options: AppOptions = {}): Express {
       writable = false;
     }
     const ok = schema === LATEST_VERSION && writable;
+    /* Dung luong o (1.45.0): chi BAO, khong doi ma trang thai. Tra 503 khi o gan day chi lam
+       Docker khoi dong lai container lien tuc ma khong giai quyet duoc gi; viec canh bao la
+       cua cong cu giam sat ben ngoai (scripts/healthwatch.sh doc `disk_low`). */
+    const free = diskFreeMb(RUNTIME_DATA_DIR);
     res.status(ok ? 200 : 503).json({
       ok,
       app: 'WorkFlow',
       database: 'ready',
       schema,
       storage: writable ? 'writable' : 'read-only',
+      disk_free_mb: free,
+      disk_low: free !== null && free < diskWarnMb(),
     });
   });
+
+  /* Bao cao CSP tu trinh duyet: cong khai, tu gioi han toc do (routes/cspReport.ts). */
+  app.use('/api/csp-report', cspReport);
 
   /* Lien ket chia se cong khai: KHONG dang nhap, nen phai nam TRUOC requireAuth.
      Router tu gioi han toc do va chi tra ra cac truong da duoc loc. */

@@ -9,6 +9,10 @@ x-logging: &default-logging
 services:
   app:
     build: .
+    # Ten anh co dinh (1.45.0) de deploy.yml giu ban truoc thanh `crm-app:prev` truoc moi lan
+    # build: quay lui ma nguon chi con la `docker image tag crm-app:prev crm-app:current` + up.
+    # Co migration thi phai khoi phuc ca CSDL — xem docs/RUNBOOK-VAN-HANH.md.
+    image: crm-app:current
     restart: unless-stopped
     logging: *default-logging
     # .env chua bi mat auth: WORKFLOW_SESSION_SECRET (bat buoc), WORKFLOW_ADMIN_USER /
@@ -48,7 +52,9 @@ services:
       - client-dist:/public # chia sẻ client build cho nginx
 
   nginx:
-    image: nginx:alpine
+    # Ghim dong on dinh 1.30 (1.45.0) thay vi tag troi `alpine`: van nhan ban va loi, khong tu
+    # nhay sang dong mainline moi giua hai lan deploy.
+    image: nginx:1.30-alpine
     restart: unless-stopped
     logging: *default-logging
     ports:
