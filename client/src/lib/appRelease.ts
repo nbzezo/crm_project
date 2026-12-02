@@ -18,6 +18,20 @@ export const APP_UPDATED_AT = '2026-12-02';
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    version: '1.47.0',
+    date: '2026-12-02',
+    title: 'Giao diện đồng nhất: tiêu đề, tab, ô số liệu và nhãn trạng thái',
+    changes: [
+      'Mọi trang có tiêu đề cùng một cỡ và cùng vị trí, kể cả Tổng quan, Công việc, Trợ lý AI, Bảng tin, Lịch, Nội bộ & đối tác và chi tiết bảng. Trên điện thoại, tiêu đề trùng với thanh trên cùng không còn lặp lại.',
+      'Tab thống nhất: các phần nội dung khác nhau (Tổng quan, Doanh thu, Hiệu suất, thông báo) dùng tab gạch chân; các cách xem cùng dữ liệu (Danh sách / Kanban / Lịch) dùng nút gạt đặt cạnh nút chính. Chi tiết bảng bỏ thanh nổi dưới đáy và menu "Kanban".',
+      'Ô số liệu ở Tổng quan, Khách hàng, Cơ hội và Doanh thu cùng một kiểu. Mức ưu tiên hiện cùng một nhãn ở bảng Công việc, thẻ Kanban và Tổng quan; ở bảng, bấm vào nhãn để đổi.',
+      'Nhãn trạng thái (sức khỏe khách hàng, sức khỏe dự án, trạng thái công việc, trạng thái dịch vụ, trạng thái trong Cài đặt) dùng chung một kiểu màu nền nhạt chữ đậm, đọc rõ ở mọi giao diện.',
+      'Nút thêm chính ở Công việc, Khách hàng, Cơ hội, Hợp đồng và Doanh thu cùng một kiểu, nằm cạnh tiêu đề; trên điện thoại ghi gọn "Thêm". Doanh thu trên điện thoại gom Nhập Excel, Quản lý dịch vụ, Xuất CSV vào nút "…".',
+      'Chữ không còn nhỏ hơn 12px, bo góc và cỡ biểu tượng theo một thang chung.',
+      'Khi đang tải dữ liệu, các trang hiện khung xương thay cho dòng chữ "Đang tải…"; vòng xoay chờ dùng chung một kiểu và dừng xoay nếu bạn bật giảm chuyển động.',
+    ],
+  },
+  {
     version: '1.46.1',
     date: '2026-12-02',
     title: 'Thống nhất giao diện – phần 1: sửa lỗi hiển thị và chính tả',
