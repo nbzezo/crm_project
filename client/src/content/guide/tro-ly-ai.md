@@ -19,7 +19,7 @@ Gõ câu hỏi bằng tiếng Việt thường. Ví dụ hệ thống gợi ý s
 
 - *Cơ hội nào cần tôi xử lý trước hôm nay?*
 - *Khách hàng nào có hợp đồng sắp hết hạn?*
-- *Deal nào trên 500 triệu chưa có tương tác gần đây?*
+- *Cơ hội nào trên 500 triệu chưa có tương tác gần đây?*
 - *Tóm tắt rủi ro từ các tài liệu liên quan đến báo giá.*
 
 > **Lưu ý** Trợ lý **chỉ đọc trong phạm vi quyền của người đang hỏi**. Hỏi về dữ liệu phòng khác thì
@@ -43,9 +43,9 @@ làm, liên kết CRM kèm **độ tin cậy** của từng liên kết.
 
 Kết quả mở ra trong **biểu mẫu tạo việc** để bạn sửa và tự lưu. **AI không bao giờ lưu thẳng.**
 
-## AI Brief
+## Tóm tắt AI
 
-Nút **AI Brief** có ở Tổng quan, hồ sơ khách hàng và trang chi tiết cơ hội: nhờ AI tóm tắt tình hình
+Nút **Tóm tắt AI** có ở Tổng quan, hồ sơ khách hàng và trang chi tiết cơ hội: nhờ AI tóm tắt tình hình
 của đúng hồ sơ đó.
 
 ## Tab Sử dụng

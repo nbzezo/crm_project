@@ -94,7 +94,7 @@ describe('loadTasksInChunks', () => {
     expect(onProgress).not.toHaveBeenCalled();
   });
 
-  it('dừng khi bị huỷ', async () => {
+  it('dừng khi bị hủy', async () => {
     const controller = new AbortController();
     let calls = 0;
     await expect(

@@ -7,7 +7,7 @@
  * không gọi tên giai đoạn, nên thêm/đổi tên/sắp xếp không cần cập nhật phần mềm.
  *
  * Thành công và Thất bại là hai giai đoạn hệ thống: luôn đứng cuối, đổi tên và màu
- * được, không ẩn hay xoá được (máy chủ cũng chặn).
+ * được, không ẩn hay xóa được (máy chủ cũng chặn).
  */
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -200,7 +200,7 @@ export function PipelineSettings() {
       )}
       <ConfirmDialog
         open={deleting !== null}
-        message={`Xoá hẳn giai đoạn "${deleting?.label ?? ''}"? Giai đoạn chưa từng có cơ hội nào.`}
+        message={`Xóa hẳn giai đoạn "${deleting?.label ?? ''}"? Giai đoạn chưa từng có cơ hội nào.`}
         onConfirm={() => deleting && remove.mutate(deleting.id)}
         onCancel={() => setDeleting(null)}
       />
@@ -314,7 +314,7 @@ function StageRow({
                 <RotateCcw size={14} aria-hidden="true" />
               </IconButton>
               <IconButton
-                label={`Xoá hẳn "${stage.label}"`}
+                label={`Xóa hẳn "${stage.label}"`}
                 tone="danger"
                 disabled={!canEdit}
                 onClick={onDelete}
@@ -535,7 +535,7 @@ function ArchiveDialog({
       width="max-w-md"
       footer={
         <>
-          <Button onClick={onClose}>Huỷ</Button>
+          <Button onClick={onClose}>Hủy</Button>
           <Button
             variant="primary"
             disabled={archive.isPending || (count > 0 && !target)}

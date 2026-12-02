@@ -11,7 +11,7 @@ trên trang đều bấm được để đi tới đúng danh sách đằng sau 
 | **Trọng tâm** | Một kỳ bạn chọn (tuần, tháng, quý) đã làm được gì |
 | **Báo cáo tổng** | Số liệu gộp của cả hệ thống |
 
-Góc trên bên phải có ngày hiện tại, nút **AI Brief** (nhờ AI tóm tắt tình hình) và nút làm mới.
+Góc trên bên phải có ngày hiện tại, nút **Tóm tắt AI** (nhờ AI tóm tắt tình hình) và nút làm mới.
 
 ## Dải chỉ số
 

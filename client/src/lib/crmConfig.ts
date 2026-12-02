@@ -179,7 +179,7 @@ export interface PicklistChoice {
 
 /**
  * Lựa chọn sẵn cho `<select>`: giá trị + nhãn. Bản ghi đang mang một giá trị không
- * có trong danh mục thì vẫn có một dòng cho nó, để mở form không âm thầm xoá mất.
+ * có trong danh mục thì vẫn có một dòng cho nó, để mở form không âm thầm xóa mất.
  */
 function choicesIn(config: CrmConfig, list: PicklistKey, current?: string | null) {
   const choices: PicklistChoice[] = optionsIn(config, list, current).map((item) => ({

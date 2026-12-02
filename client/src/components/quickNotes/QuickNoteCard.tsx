@@ -59,7 +59,7 @@ function ConvertToCrmNoteDialog({
       width="max-w-md"
       footer={
         <>
-          <Button onClick={onClose}>Huỷ</Button>
+          <Button onClick={onClose}>Hủy</Button>
           <Button
             variant="primary"
             disabled={pending}
@@ -202,7 +202,7 @@ function MoreMenu({
           </div>
           {reminderAt && (
             <Button size="sm" onClick={() => saveReminder('')}>
-              Huỷ nhắc
+              Hủy nhắc
             </Button>
           )}
         </div>
@@ -420,7 +420,7 @@ function PreviewCard({
             </button>
             <button
               type="button"
-              aria-label="Xoá vĩnh viễn"
+              aria-label="Xóa vĩnh viễn"
               onClick={() => setConfirmForever(true)}
               className="rounded-full p-1.5 hover:bg-black/10"
               style={{ color: fg }}
@@ -459,11 +459,11 @@ function PreviewCard({
             </button>
             <button
               type="button"
-              aria-label="Xoá ghi chú"
+              aria-label="Xóa ghi chú"
               onClick={() => {
                 remove.mutate(note.id, {
                   onSuccess: () =>
-                    useUiStore.getState().pushToast('Đã xoá ghi chú', 'success', {
+                    useUiStore.getState().pushToast('Đã xóa ghi chú', 'success', {
                       label: 'Hoàn tác',
                       run: () => restore.mutate(note.id),
                     }),
@@ -499,9 +499,9 @@ function PreviewCard({
 
       <ConfirmDialog
         open={confirmForever}
-        title="Xoá vĩnh viễn ghi chú"
-        message="Ghi chú và toàn bộ tệp đính kèm của nó sẽ bị xoá vĩnh viễn, không thể khôi phục."
-        confirmLabel="Xoá vĩnh viễn"
+        title="Xóa vĩnh viễn ghi chú"
+        message="Ghi chú và toàn bộ tệp đính kèm của nó sẽ bị xóa vĩnh viễn, không thể khôi phục."
+        confirmLabel="Xóa vĩnh viễn"
         onConfirm={() => {
           permanentlyDelete.mutate(note.id);
           setConfirmForever(false);
@@ -640,7 +640,7 @@ function ActiveCard({
           <button
             ref={moreButtonRef}
             type="button"
-            aria-label="Tuỳ chọn khác"
+            aria-label="Tùy chọn khác"
             onClick={() => setMoreOpen((v) => !v)}
             className="shrink-0 rounded-full p-2 hover:bg-black/10"
             style={{ color: fg }}
@@ -649,13 +649,13 @@ function ActiveCard({
           </button>
           <button
             type="button"
-            aria-label="Xoá ghi chú"
+            aria-label="Xóa ghi chú"
             onClick={() =>
               remove.mutate(note.id, {
                 onSuccess: () => {
                   finishedRef.current = true;
                   onDeactivate();
-                  useUiStore.getState().pushToast('Đã xoá ghi chú', 'success', {
+                  useUiStore.getState().pushToast('Đã xóa ghi chú', 'success', {
                     label: 'Hoàn tác',
                     run: () => restore.mutate(note.id),
                   });
@@ -678,7 +678,7 @@ function ActiveCard({
         open={moreOpen}
         onClose={() => setMoreOpen(false)}
         anchor={moreButtonRef.current}
-        title="Tuỳ chọn khác"
+        title="Tùy chọn khác"
         width={328}
       >
         <MoreMenu

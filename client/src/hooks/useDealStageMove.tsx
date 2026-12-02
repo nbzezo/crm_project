@@ -6,7 +6,7 @@
  *  - F-04: cổng giai đoạn chặn khi điểm BANT chưa đủ, ghi đè được nhưng bắt
  *    buộc nhập lý do (lưu vào lịch sử điểm).
  *  - BR-03: chuyển sang "Thua" bắt buộc chọn lý do trước khi máy chủ chấp nhận.
- *  - FR-OPP-06: chuyển sang "Thành công" mở form nhập giá trị chốt thật, tuỳ chọn
+ *  - FR-OPP-06: chuyển sang "Thành công" mở form nhập giá trị chốt thật, tùy chọn
  *    tạo luôn hợp đồng.
  *
  * Chỉ có MỘT endpoint chạy đủ 3 luồng trên: `PATCH /api/deals/:id/move` —

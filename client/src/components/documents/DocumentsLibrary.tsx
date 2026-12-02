@@ -467,7 +467,7 @@ export function DocumentsLibrary({
                 }}
                 className={`text-tr-subtle underline hover:text-tr-text ${focusRing}`}
               >
-                Xoá lọc
+                Xóa bộ lọc
               </button>
             )}
             {crossHint && <span className="sm:ml-auto">{crossHint}</span>}

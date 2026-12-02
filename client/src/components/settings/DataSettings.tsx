@@ -173,7 +173,7 @@ function ServerBackupPanel({ backups }: { backups: BackupFile[] }) {
     >
       <p className="mb-3 text-xs text-tr-muted">
         Chỉ gồm cơ sở dữ liệu, không gồm tệp tải lên — tệp được sao lưu bằng Google Drive bên dưới.
-        Máy chủ giữ 10 bản mới nhất; bản cũ hơn tự xoá.
+        Máy chủ giữ 10 bản mới nhất; bản cũ hơn tự xóa.
       </p>
       <FormError error={backup.error} />
       {backups.length === 0 ? (

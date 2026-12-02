@@ -4,7 +4,7 @@
  * Xuất toàn bộ cấu hình nghiệp vụ (danh mục, giai đoạn bán hàng, chấm điểm, bàn
  * giao, triển khai, vị trí & quyền) thành một tệp JSON, và nhập lại ở bản cài khác.
  * Nhập luôn qua hai bước: chạy thử để xem những gì sẽ đổi, rồi mới áp dụng.
- * Không xoá gì — mục chỉ có ở bản cài này được giữ nguyên.
+ * Không xóa gì — mục chỉ có ở bản cài này được giữ nguyên.
  */
 import { useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -133,7 +133,7 @@ export function ConfigProfileSettings() {
             details={[
               `${report?.created.length ?? 0} mục được thêm mới`,
               `${report?.updated.length ?? 0} mục được cập nhật`,
-              'Mục chỉ có ở bản cài này được giữ nguyên, không xoá gì.',
+              'Mục chỉ có ở bản cài này được giữ nguyên, không xóa gì.',
             ]}
             confirmLabel="Áp dụng"
             pending={run.isPending}

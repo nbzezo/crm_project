@@ -76,7 +76,7 @@ export function RevenueCustomerFilter({
               disabled={!active}
               className={`rounded-control-inner px-1 py-0.5 hover:text-tr-primary disabled:opacity-50 ${focusRing}`}
             >
-              Bỏ lọc
+              Xóa bộ lọc
             </button>
           </div>
           <ul className="-mx-1" aria-label="Danh sách khách hàng">

@@ -494,9 +494,9 @@ export function EmailSettings() {
 
       <ConfirmDialog
         open={confirm !== null}
-        title={confirm === 'google' ? 'Ngắt kết nối Google?' : 'Xoá mật khẩu đã lưu?'}
+        title={confirm === 'google' ? 'Ngắt kết nối Google?' : 'Xóa mật khẩu đã lưu?'}
         message="Hệ thống sẽ không gửi được thư — thư mời, đặt lại mật khẩu, thông báo — cho tới khi đăng nhập lại."
-        confirmLabel={confirm === 'google' ? 'Ngắt kết nối' : 'Xoá mật khẩu'}
+        confirmLabel={confirm === 'google' ? 'Ngắt kết nối' : 'Xóa mật khẩu'}
         pending={disconnectGoogle.isPending || clearPassword.isPending}
         onConfirm={() =>
           confirm === 'google' ? disconnectGoogle.mutate() : clearPassword.mutate()

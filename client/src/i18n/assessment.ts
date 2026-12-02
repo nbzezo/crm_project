@@ -88,7 +88,7 @@ export const CELL_INFO: Record<number, { label: string; questions: string[] }> =
     questions: [
       'Đội bán cần đầu tư bao nhiêu thời gian cho cơ hội này?',
       'Cần thêm nguồn lực nội bộ hoặc bên ngoài nào để giành được hợp đồng?',
-      'Chi phí bán hàng dự kiến? Theo deal này thì ta bỏ lỡ deal nào (chi phí cơ hội)?',
+      'Chi phí bán hàng dự kiến? Theo cơ hội này thì ta bỏ lỡ cơ hội nào (chi phí cơ hội)?',
     ],
   },
   7: {
@@ -163,7 +163,7 @@ export const CELL_INFO: Record<number, { label: string; questions: string[] }> =
   16: {
     label: 'Lợi nhuận',
     questions: [
-      'Giá trị deal là bao nhiêu? Có đạt ngưỡng biên lợi nhuận của mình không?',
+      'Giá trị cơ hội là bao nhiêu? Có đạt ngưỡng biên lợi nhuận của mình không?',
       'Chiết khấu ảnh hưởng tới lợi nhuận thế nào? Làm sao cải thiện lợi nhuận?',
     ],
   },
@@ -232,7 +232,7 @@ export const CRITERION_RUBRICS: Record<AssessmentCriterion, [string, string, str
   ],
   follow_on: [
     'Chưa biết.',
-    'Deal một lần, không thấy gì tiếp theo.',
+    'Cơ hội một lần, không thấy gì tiếp theo.',
     'Có khả năng mở rộng hoặc gia hạn trong 1–3 năm.',
     'Đã thấy rõ dự án/doanh thu tiếp theo, khách đã nhắc tới.',
   ],
@@ -244,8 +244,8 @@ export const CRITERION_RUBRICS: Record<AssessmentCriterion, [string, string, str
   ],
   resources: [
     'Chưa ước lượng công sức.',
-    'Tốn nhiều công, chi phí bán hàng lớn so với giá trị, kéo người khỏi deal khác.',
-    'Công sức vừa phải, không ảnh hưởng deal khác.',
+    'Tốn nhiều công, chi phí bán hàng lớn so với giá trị, kéo người khỏi cơ hội khác.',
+    'Công sức vừa phải, không ảnh hưởng cơ hội khác.',
     'Ít công sức: có sẵn mẫu, sẵn đội, chi phí bán hàng thấp.',
   ],
   delivery_risk: [
@@ -301,7 +301,7 @@ export const VERDICT_INFO: Record<
   win_not_worth: {
     label: 'Có lợi thế nhưng chưa đáng làm',
     advice:
-      'Cân nhắc đàm phán lại điều kiện (giá, phạm vi, thanh toán) hoặc rút để giữ nguồn lực cho deal tốt hơn.',
+      'Cân nhắc đàm phán lại điều kiện (giá, phạm vi, thanh toán) hoặc rút để giữ nguồn lực cho cơ hội tốt hơn.',
     tone: 'warning',
   },
   reshape: {

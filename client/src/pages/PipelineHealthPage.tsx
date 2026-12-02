@@ -195,7 +195,7 @@ export default function PipelineHealthPage() {
             </Select>
             <Select
               value={minValue}
-              aria-label="Lọc theo quy mô deal"
+              aria-label="Lọc theo quy mô cơ hội"
               onChange={(e) => setMinValue(e.target.value)}
               fullWidth={false}
               className="min-h-8 w-auto py-1 text-xs leading-[1.4]"

@@ -100,7 +100,7 @@ export function ScoringSettings() {
         </Field>
 
         <Field
-          label="Ngưỡng deal lớn bắt buộc phản biện 4P"
+          label="Ngưỡng cơ hội lớn bắt buộc phản biện 4P"
           hint="Trên ngưỡng này, chấm 4P từ 2 điểm phải trả lời câu phản biện"
         >
           <Input
@@ -112,7 +112,7 @@ export function ScoringSettings() {
         </Field>
 
         <Field
-          label="Số deal tối thiểu cho báo cáo thành công/thất bại"
+          label="Số cơ hội tối thiểu cho báo cáo thành công/thất bại"
           hint="Dưới ngưỡng này, báo cáo chỉ hiện số đếm, không gợi ý hiệu chỉnh ngưỡng"
         >
           <Input

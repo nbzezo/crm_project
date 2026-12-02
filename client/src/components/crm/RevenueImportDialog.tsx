@@ -145,7 +145,7 @@ export function RevenueImportDialog({
           </li>
           <li>
             <span className="font-medium text-tr-text">2. Điền số liệu</span> — ô để trống là giữ
-            nguyên; xoá dòng khỏi file không xoá dữ liệu. Xem sheet "Hướng dẫn" trong file.
+            nguyên; xóa dòng khỏi file không xóa dữ liệu. Xem sheet "Hướng dẫn" trong file.
           </li>
           <li>
             <span className="font-medium text-tr-text">3. Tải lên để xem trước</span>, kiểm tra rồi

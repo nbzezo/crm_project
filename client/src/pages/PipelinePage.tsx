@@ -431,14 +431,14 @@ export default function PipelinePage() {
             <button
               type="button"
               onClick={() => changeView('board')}
-              aria-label="Xem dạng pipeline"
+              aria-label="Xem dạng Kanban"
               aria-pressed={view === 'board'}
               className={`flex h-11 items-center gap-1 rounded-control px-2 text-xs fine:h-8 ${focusRing} ${
                 view === 'board' ? 'bg-tr-primary text-tr-on-primary' : 'text-tr-muted'
               }`}
             >
               <LayoutGrid size={14} aria-hidden="true" />
-              <span className="max-sm:sr-only">Pipeline</span>
+              <span className="max-sm:sr-only">Kanban</span>
             </button>
             <button
               type="button"
@@ -669,7 +669,7 @@ function FilterMetric({
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      title={active ? 'Bỏ lọc, hiện lại toàn bộ pipeline' : 'Chỉ hiện cơ hội đang chờ bàn giao'}
+      title={active ? 'Xóa bộ lọc, hiện lại mọi cơ hội' : 'Chỉ hiện cơ hội đang chờ bàn giao'}
       className={`rounded-control px-2 py-1 text-left transition ${focusRing} ${
         active ? 'bg-tr-warning/15 ring-1 ring-tr-warning' : 'hover:bg-tr-hover'
       }`}

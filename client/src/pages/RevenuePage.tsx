@@ -932,7 +932,7 @@ export default function RevenuePage() {
             <button
               type="button"
               onClick={() => setCustomerIds([])}
-              aria-label="Bỏ lọc khách hàng"
+              aria-label="Xóa bộ lọc khách hàng"
               className={`rounded-control-inner px-1 text-tr-muted hover:text-tr-primary ${focusRing}`}
             >
               ×

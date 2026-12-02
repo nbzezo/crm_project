@@ -225,7 +225,7 @@ export function BoardFilter({
               onClick={reset}
               className="min-h-11 rounded-control bg-tr-hover text-sm text-tr-text"
             >
-              Xóa lọc
+              Xóa bộ lọc
             </button>
             <button
               type="button"

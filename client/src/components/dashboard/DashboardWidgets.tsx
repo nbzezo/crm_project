@@ -178,7 +178,7 @@ export function KpiSummary({
     },
     {
       icon: Layers,
-      label: 'Pipeline',
+      label: 'Giá trị cơ hội mở',
       value: formatVNDShort(data.kpi.pipeline_vnd),
       hint: `có trọng số ${formatVNDShort(data.kpi.weighted_pipeline_vnd)}`,
       tone: 'business',

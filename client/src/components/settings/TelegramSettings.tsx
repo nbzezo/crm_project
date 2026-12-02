@@ -85,7 +85,7 @@ export function TelegramSettings({ onOpen }: { onOpen?: (tab: SettingsTab) => vo
     onSuccess: () => {
       setConfirmClear(false);
       void refresh();
-      pushToast('Đã xoá Bot Token', 'success');
+      pushToast('Đã xóa Bot Token', 'success');
     },
   });
 
@@ -190,7 +190,7 @@ export function TelegramSettings({ onOpen }: { onOpen?: (tab: SettingsTab) => vo
               className="text-tr-danger"
               onClick={() => setConfirmClear(true)}
             >
-              Xoá Bot Token
+              Xóa Bot Token
             </Button>
           )}
         </div>
@@ -251,9 +251,9 @@ export function TelegramSettings({ onOpen }: { onOpen?: (tab: SettingsTab) => vo
 
       <ConfirmDialog
         open={confirmClear}
-        title="Xoá Bot Token?"
+        title="Xóa Bot Token?"
         message="Hệ thống sẽ ngừng gửi mọi tin Telegram — thông báo và sao lưu định kỳ — cho tới khi nhập token mới."
-        confirmLabel="Xoá token"
+        confirmLabel="Xóa token"
         pending={clearToken.isPending}
         onConfirm={() => clearToken.mutate()}
         onCancel={() => setConfirmClear(false)}

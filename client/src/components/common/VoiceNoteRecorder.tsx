@@ -296,7 +296,7 @@ export function VoiceNoteRecorder({
           </Select>
           <Button size="sm" disabled={busy} onClick={convert}>
             {pendingAction === 'convert' && phase === 'uploading' ? (
-              'Đang tải…'
+              'Đang tải lên…'
             ) : phase === 'converting' ? (
               'Đang xử lý…'
             ) : templateKey ? (

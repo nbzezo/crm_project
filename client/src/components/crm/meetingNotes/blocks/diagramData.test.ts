@@ -82,7 +82,7 @@ describe('chu tren so do logic', () => {
       elements: [
         { type: 'rectangle' },
         { type: 'text', text: 'Bắt\n đầu' },
-        { type: 'text', text: 'Đã xoá', isDeleted: true },
+        { type: 'text', text: 'Đã xóa', isDeleted: true },
         { type: 'text', text: '  ' },
         { type: 'text', text: 'Duyệt' },
       ],

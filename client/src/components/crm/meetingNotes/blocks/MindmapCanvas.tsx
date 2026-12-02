@@ -47,7 +47,7 @@ const VI: LangPack = {
   addChild: 'Thêm nhánh con',
   addParent: 'Thêm nhánh cha',
   addSibling: 'Thêm nhánh ngang',
-  removeNode: 'Xoá nhánh',
+  removeNode: 'Xóa nhánh',
   focus: 'Chỉ xem nhánh này',
   cancelFocus: 'Xem toàn bộ',
   moveUp: 'Lên trên',
@@ -553,7 +553,7 @@ function MindmapEditor({
               if (instance?.currentNode) void instance.removeNodes([instance.currentNode]);
             }}
           >
-            Xoá
+            Xóa
           </button>
         </div>
       )}
