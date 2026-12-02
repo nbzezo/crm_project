@@ -16,8 +16,7 @@ import { useAssignees } from '../components/tasks/AssigneePicker';
 import { BoardMenu } from '../components/kanban/BoardMenu';
 import { BoardFilter } from '../components/kanban/BoardFilter';
 import {
-  BoardViewChip,
-  BoardViewDock,
+  BOARD_VIEWS,
   BoardViewSegmented,
   type BoardViewMode,
 } from '../components/kanban/BoardViews';
@@ -25,7 +24,7 @@ import { LazyCalendarView } from '../components/calendar/LazyCalendarView';
 import { TimelineBoard } from '../components/views/TimelineBoard';
 import { TaskTable } from '../components/tasks/TaskTable';
 import { usePopover } from '../components/common/Popover';
-import { ErrorState, Skeleton } from '../components/common/ui';
+import { ErrorState, Segmented, Skeleton } from '../components/common/ui';
 import { backgroundStyle, boardScrim } from '../lib/backgrounds';
 import { t } from '../i18n/vi';
 import { countActiveFilters, useUiStore } from '../stores/uiStore';
@@ -193,8 +192,19 @@ export default function BoardPage() {
           )}
         </h1>
 
+        {/* Mot cach doi dang xem tren desktop (1.47.0): Segmented ngay canh ten bang.
+            Bo dropdown "Kanban" va thanh dock noi duoi day vi ca hai lam cung viec. */}
         <div className="hidden md:block">
-          <BoardViewChip value={view} onChange={setView} />
+          <Segmented
+            label="Dạng xem luồng việc"
+            value={view}
+            onChange={setView}
+            options={BOARD_VIEWS.map(({ value, label, icon: Icon }) => ({
+              value,
+              label,
+              icon: <Icon size={16} aria-hidden="true" />,
+            }))}
+          />
         </div>
 
         <button
@@ -300,25 +310,22 @@ export default function BoardPage() {
       <div className="min-h-0 flex-1 overflow-auto">
         {view === 'board' && <BoardView board={board} onActiveListChange={onActiveListChange} />}
         {view === 'calendar' && (
-          /* Cung cong thuc full-height nhu trang Lich. Giu `pb-20` vi
-             BoardViewDock noi o day — khong co no thi hang cuoi bi che khuat. */
-          <div className="flex h-full min-h-[520px] flex-col p-4 pb-4 md:pb-20">
+          /* Cung cong thuc full-height nhu trang Lich; le duoi chua cho nut "Tạo nhanh". */
+          <div className="flex h-full min-h-[520px] flex-col p-4 pb-4 md:pb-[var(--tr-fab-clearance)]">
             <LazyCalendarView boardId={id} />
           </div>
         )}
         {view === 'timeline' && (
-          <div className="p-4 pb-4 md:pb-20">
+          <div className="p-4 pb-4 md:pb-[var(--tr-fab-clearance)]">
             <TimelineBoard boardId={id} />
           </div>
         )}
         {view === 'table' && (
-          <div className="p-4 pb-4 md:pb-20">
+          <div className="p-4 pb-4 md:pb-[var(--tr-fab-clearance)]">
             <TaskTable tasks={boardTasks} />
           </div>
         )}
       </div>
-
-      <BoardViewDock value={view} onChange={setView} />
 
       <BoardFilter
         open={filterPopover.open}

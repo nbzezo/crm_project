@@ -1,6 +1,6 @@
 import { useRef, type ReactNode } from 'react';
 import { Search, Trash2, X } from 'lucide-react';
-import { Input, focusRing } from '../common/ui';
+import { focusRing, Input, Segmented } from '../common/ui';
 
 export type LibraryView = 'active' | 'trash';
 
@@ -59,28 +59,16 @@ export function DocumentsToolbar({
         )}
       </div>
       {children}
-      <div
-        className="ml-auto flex rounded-full border border-tr-border bg-tr-surface p-1"
-        role="group"
-        aria-label="Vị trí tài liệu"
-      >
-        <button
-          type="button"
-          aria-pressed={view === 'active'}
-          onClick={() => onViewChange('active')}
-          className={`rounded-full px-3 py-1 text-xs font-medium transition ${focusRing} ${view === 'active' ? 'bg-tr-primary text-tr-on-primary' : 'text-tr-subtle hover:bg-tr-hover'}`}
-        >
-          Đang dùng
-        </button>
-        <button
-          type="button"
-          aria-pressed={view === 'trash'}
-          onClick={() => onViewChange('trash')}
-          className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium transition ${focusRing} ${view === 'trash' ? 'bg-tr-primary text-tr-on-primary' : 'text-tr-subtle hover:bg-tr-hover'}`}
-        >
-          <Trash2 size={14} aria-hidden="true" /> Thùng rác
-        </button>
-      </div>
+      <Segmented
+        className="ml-auto"
+        label="Vị trí tài liệu"
+        value={view}
+        onChange={onViewChange}
+        options={[
+          { value: 'active', label: 'Đang dùng' },
+          { value: 'trash', label: 'Thùng rác', icon: <Trash2 size={14} aria-hidden="true" /> },
+        ]}
+      />
     </div>
   );
 }

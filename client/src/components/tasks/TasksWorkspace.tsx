@@ -42,7 +42,7 @@ import { LoadMoreSentinel } from '../common/LoadMoreSentinel';
 import { useTaskCounts, type TaskCounts } from '../../hooks/useTaskCounts';
 import { Popover, usePopover } from '../common/Popover';
 import { PAGE_TITLE_CLASS, PageShell } from '../common/PageShell';
-import { Button, ErrorState, Select, SkeletonRows, focusRing } from '../common/ui';
+import { Button, ErrorState, focusRing, Segmented, Select, SkeletonRows } from '../common/ui';
 import { parseAssigneeFilter } from '../kanban/BoardFilter';
 import { useAssignees } from './AssigneePicker';
 import { TaskQuickAdd } from './TaskQuickAdd';
@@ -785,47 +785,45 @@ export function TasksWorkspace() {
                   </p>
                 </div>
               </div>
-              <Button
-                variant="primary"
-                aria-expanded={adding}
-                onClick={() => setAdding((value) => !value)}
-              >
-                {/* Duoi sm chi con bieu tuong: chu "Them cong viec" day nut xuong hang rieng,
-                    ton them mot hang tren man vot vat trong khi da co nut Tao o thanh duoi. */}
-                <Plus size={16} aria-hidden="true" />
-                <span className="max-sm:sr-only">Thêm công việc</span>
-              </Button>
-            </div>
-            {scope !== 'activity' && (
-              <div
-                className="flex items-center gap-1 px-3 lg:px-5"
-                role="tablist"
-                aria-label="Kiểu hiển thị công việc"
-              >
-                {(
-                  [
-                    ['list', 'Danh sách', <List size={16} key="list" />],
-                    ['kanban', 'Kanban', <KanbanSquare size={16} key="kanban" />],
-                    ['calendar', 'Lịch', <CalendarDays size={16} key="calendar" />],
-                  ] as const
-                ).map(([value, label, icon]) => (
-                  <button
-                    key={value}
-                    type="button"
-                    role="tab"
-                    aria-selected={mode === value}
-                    onClick={() => setMode(value)}
-                    className={`relative inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 px-3 text-sm font-medium lg:min-h-10 lg:flex-none lg:text-xs ${focusRing} ${mode === value ? 'text-tr-primary' : 'text-tr-muted hover:text-tr-text'}`}
-                  >
-                    {icon}
-                    {label}
-                    {mode === value && (
-                      <span className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-tr-primary" />
-                    )}
-                  </button>
-                ))}
+              {/* Che do xem la cung du lieu, khac cach xem -> Segmented (1.47.0), dat canh
+                  nut chinh nhu cac trang Co hoi / Lich / Bang. */}
+              <div className="flex flex-wrap items-center gap-2 max-sm:w-full max-sm:justify-between">
+                {scope !== 'activity' && (
+                  <Segmented
+                    label="Kiểu hiển thị công việc"
+                    value={mode}
+                    onChange={setMode}
+                    options={[
+                      {
+                        value: 'list',
+                        label: 'Danh sách',
+                        icon: <List size={16} aria-hidden="true" />,
+                      },
+                      {
+                        value: 'kanban',
+                        label: 'Kanban',
+                        icon: <KanbanSquare size={16} aria-hidden="true" />,
+                      },
+                      {
+                        value: 'calendar',
+                        label: 'Lịch',
+                        icon: <CalendarDays size={16} aria-hidden="true" />,
+                      },
+                    ]}
+                  />
+                )}
+                <Button
+                  variant="primary"
+                  aria-expanded={adding}
+                  onClick={() => setAdding((value) => !value)}
+                >
+                  {/* Duoi sm chi con bieu tuong: chu "Them cong viec" day nut xuong hang rieng,
+                      ton them mot hang tren man vot vat trong khi da co nut Tao o thanh duoi. */}
+                  <Plus size={16} aria-hidden="true" />
+                  <span className="max-sm:sr-only">Thêm công việc</span>
+                </Button>
               </div>
-            )}
+            </div>
           </header>
 
           {adding && <TaskQuickAdd onClose={() => setAdding(false)} />}

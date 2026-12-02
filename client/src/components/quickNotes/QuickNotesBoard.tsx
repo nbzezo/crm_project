@@ -21,7 +21,7 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { Filter, LayoutGrid, List, Pin, Plus, Search, StickyNote, X } from 'lucide-react';
-import { Segmented, Skeleton, EmptyState, focusRing } from '../common/ui';
+import { EmptyState, focusRing, Segmented, Skeleton } from '../common/ui';
 import { Popover, usePopover } from '../common/Popover';
 import { useDialog } from '../common/useDialog';
 import { useUiStore } from '../../stores/uiStore';
@@ -410,34 +410,25 @@ export function QuickNotesBoard() {
                 )}
               </div>
 
-              <div className="flex shrink-0 items-center rounded-full border border-tr-border p-0.5">
-                <button
-                  type="button"
-                  onClick={() => setLayout('grid')}
-                  aria-label="Xem dạng lưới"
-                  aria-pressed={layout === 'grid'}
-                  className={`rounded-full p-1.5 transition ${
-                    layout === 'grid'
-                      ? 'bg-tr-primary text-tr-on-primary'
-                      : 'text-tr-subtle hover:bg-tr-hover'
-                  }`}
-                >
-                  <LayoutGrid size={14} aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setLayout('list')}
-                  aria-label="Xem dạng danh sách"
-                  aria-pressed={layout === 'list'}
-                  className={`rounded-full p-1.5 transition ${
-                    layout === 'list'
-                      ? 'bg-tr-primary text-tr-on-primary'
-                      : 'text-tr-subtle hover:bg-tr-hover'
-                  }`}
-                >
-                  <List size={14} aria-hidden="true" />
-                </button>
-              </div>
+              <Segmented
+                label="Cách hiển thị ghi chú"
+                value={layout}
+                onChange={setLayout}
+                options={[
+                  {
+                    value: 'grid',
+                    label: 'Xem dạng lưới',
+                    hideLabel: true,
+                    icon: <LayoutGrid size={14} aria-hidden="true" />,
+                  },
+                  {
+                    value: 'list',
+                    label: 'Xem dạng danh sách',
+                    hideLabel: true,
+                    icon: <List size={14} aria-hidden="true" />,
+                  },
+                ]}
+              />
 
               <button
                 type="button"

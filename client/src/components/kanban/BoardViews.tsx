@@ -65,36 +65,6 @@ export function BoardViewChip({
   );
 }
 
-/** Thanh dock nổi dưới đáy bảng — đổi dạng xem tại chỗ. */
-export function BoardViewDock({
-  value,
-  onChange,
-}: {
-  value: BoardViewMode;
-  onChange: (mode: BoardViewMode) => void;
-}) {
-  return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-4 z-30 flex justify-center max-md:hidden">
-      <nav className="tr-popover-shadow pointer-events-auto flex items-center gap-1 rounded-panel border border-tr-border bg-tr-panel p-1">
-        {BOARD_VIEWS.map(({ value: mode, label, icon: Icon }) => (
-          <button
-            key={mode}
-            onClick={() => onChange(mode)}
-            className={`flex items-center gap-1.5 rounded-control px-3 py-1.5 text-sm transition ${
-              value === mode
-                ? 'bg-tr-hover font-medium text-tr-primary'
-                : 'text-tr-subtle hover:bg-tr-hover'
-            }`}
-          >
-            <Icon size={16} />
-            {label}
-          </button>
-        ))}
-      </nav>
-    </div>
-  );
-}
-
 export function BoardViewSegmented({
   value,
   onChange,

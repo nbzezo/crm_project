@@ -125,37 +125,49 @@ export function FormModalActions({
  * Dung cho thanh doi dang xem. Day la nhom nut chon che do, khong dieu khien
  * cac tabpanel rieng, nen dung aria-pressed thay vi semantics tab khong day du.
  */
+/**
+ * Chon MOT trong vai cach xem cung mot du lieu (Kanban/Danh sach/Lich, Dang dung/
+ * Thung rac…). Cac PHAN NOI DUNG khac nhau cua mot trang thi dung `Tabs`.
+ * `hideLabel`: chi hien icon, nhan van la ten truy cap (aria-label) va tooltip.
+ */
 export function Segmented<T extends string>({
   value,
   onChange,
   options,
   label,
+  disabled = false,
+  className = '',
 }: {
   value: T;
   onChange: (value: T) => void;
-  options: { value: T; label: string; icon?: ReactNode }[];
+  options: { value: T; label: string; icon?: ReactNode; title?: string; hideLabel?: boolean }[];
   label?: string;
+  disabled?: boolean;
+  className?: string;
 }) {
   return (
     <div
       role="group"
       aria-label={label}
-      className="tr-segmented inline-flex flex-wrap rounded-control border border-tr-border bg-tr-panel p-1 shadow-sm"
+      className={`tr-segmented inline-flex flex-wrap rounded-control border border-tr-border bg-tr-panel p-1 shadow-sm ${className}`}
     >
       {options.map((option) => (
         <button
           key={option.value}
           type="button"
           aria-pressed={value === option.value}
+          aria-label={option.hideLabel ? option.label : undefined}
+          title={option.title ?? (option.hideLabel ? option.label : undefined)}
+          disabled={disabled}
           onClick={() => onChange(option.value)}
-          className={`tr-segmented-option inline-flex items-center gap-1.5 rounded-control-inner px-3 py-1 text-sm whitespace-nowrap transition ${focusRing} ${
+          className={`tr-segmented-option inline-flex items-center gap-1.5 rounded-control-inner px-3 py-1 text-sm whitespace-nowrap transition disabled:cursor-not-allowed disabled:opacity-60 ${focusRing} ${
             value === option.value
               ? 'bg-tr-primary font-medium text-tr-on-primary'
               : 'text-tr-subtle hover:bg-tr-hover'
           }`}
         >
           {option.icon}
-          {option.label}
+          {!option.hideLabel && option.label}
         </button>
       ))}
     </div>

@@ -29,9 +29,10 @@ import {
   ColorBadge,
   EmptyState,
   ErrorState,
+  focusRing,
+  Segmented,
   Select,
   Skeleton,
-  focusRing,
 } from '../components/common/ui';
 import { PageHeader, PageShell } from '../components/common/PageShell';
 import { labelsOf, useLabelMap } from '../components/labels/EntityLabels';
@@ -379,9 +380,29 @@ export default function PipelinePage() {
         title={t.nav.pipeline}
         description="Theo dõi cơ hội bán hàng theo từng giai đoạn."
         actions={
-          <Button variant="primary" onClick={() => setForm({ open: true, deal: null })}>
-            <Plus size={16} /> {t.deal.newDeal}
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Cung du lieu, khac cach xem -> Segmented trong PageHeader (1.47.0). */}
+            <Segmented
+              label="Kiểu hiển thị cơ hội"
+              value={view}
+              onChange={changeView}
+              options={[
+                {
+                  value: 'board',
+                  label: 'Kanban',
+                  icon: <LayoutGrid size={14} aria-hidden="true" />,
+                },
+                {
+                  value: 'list',
+                  label: 'Danh sách',
+                  icon: <ListIcon size={14} aria-hidden="true" />,
+                },
+              ]}
+            />
+            <Button variant="primary" onClick={() => setForm({ open: true, deal: null })}>
+              <Plus size={16} /> {t.deal.newDeal}
+            </Button>
+          </div>
         }
       />
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 pt-4">
@@ -427,32 +448,6 @@ export default function PipelinePage() {
               ))}
             </Select>
           )}
-          <div className="inline-flex shrink-0 rounded-control border border-tr-border bg-tr-panel p-0.5 max-md:ml-auto">
-            <button
-              type="button"
-              onClick={() => changeView('board')}
-              aria-label="Xem dạng Kanban"
-              aria-pressed={view === 'board'}
-              className={`flex h-11 items-center gap-1 rounded-control px-2 text-xs fine:h-8 ${focusRing} ${
-                view === 'board' ? 'bg-tr-primary text-tr-on-primary' : 'text-tr-muted'
-              }`}
-            >
-              <LayoutGrid size={14} aria-hidden="true" />
-              <span className="max-sm:sr-only">Kanban</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => changeView('list')}
-              aria-label="Xem dạng danh sách"
-              aria-pressed={view === 'list'}
-              className={`flex h-11 items-center gap-1 rounded-control px-2 text-xs fine:h-8 ${focusRing} ${
-                view === 'list' ? 'bg-tr-primary text-tr-on-primary' : 'text-tr-muted'
-              }`}
-            >
-              <ListIcon size={14} aria-hidden="true" />
-              <span className="max-sm:sr-only">Danh sách</span>
-            </button>
-          </div>
         </div>
       </div>
 

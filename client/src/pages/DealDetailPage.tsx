@@ -31,7 +31,7 @@ import { MeetingNotesPanel } from '../components/crm/meetingNotes/MeetingNotesPa
 import { AiBrief } from '../components/ai/AiBrief';
 import { EntityLabels } from '../components/labels/EntityLabels';
 import { Tabs } from '../components/common/Tabs';
-import { Button, ErrorState, Panel, Skeleton, focusRing } from '../components/common/ui';
+import { Button, ErrorState, focusRing, Panel, Segmented, Skeleton } from '../components/common/ui';
 import { t } from '../i18n/vi';
 import { VERDICT_INFO } from '../i18n/assessment';
 import { QUICK_VERDICT_INFO } from '../i18n/quickAssessment';
@@ -238,24 +238,16 @@ export default function DealDetailPage() {
       />
 
       <div className="mb-4 flex justify-end">
-        <div
-          className="inline-flex rounded-control border border-tr-border bg-tr-panel p-1"
-          role="group"
-          aria-label="Chế độ xem"
-        >
-          {(['basic', 'advanced'] as const).map((value) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={mode === value}
-              disabled={saving}
-              onClick={() => void setMode(value)}
-              className={`min-h-11 rounded-control px-3 text-sm fine:min-h-9 ${focusRing} ${mode === value ? 'bg-tr-primary text-white' : 'text-tr-muted hover:bg-tr-hover'}`}
-            >
-              {value === 'basic' ? 'Cơ bản' : 'Nâng cao'}
-            </button>
-          ))}
-        </div>
+        <Segmented
+          label="Chế độ xem"
+          value={mode}
+          disabled={saving}
+          onChange={(value) => void setMode(value)}
+          options={[
+            { value: 'basic', label: 'Cơ bản' },
+            { value: 'advanced', label: 'Nâng cao' },
+          ]}
+        />
       </div>
 
       <div className="mb-4">
