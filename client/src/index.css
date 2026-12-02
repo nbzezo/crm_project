@@ -135,6 +135,10 @@
 :root {
   --tr-safe-bottom: env(safe-area-inset-bottom, 0px);
   --tr-tabbar-h: calc(56px + var(--tr-safe-bottom));
+  /* Nut "Tạo nhanh" chi hien tu md: cao 56px, cach day 2rem, cong 16px de dong
+     cuoi khong sat nut. <main> va cac vung cuon cua trang `fullHeight` dem duoi
+     bang bien nay (App.tsx). Duoi md nut an nen bang 0. */
+  --tr-fab-clearance: 0px;
   --tr-vvh: 100dvh;
   --tr-keyboard-inset: 0px;
   color-scheme: light;
@@ -1018,6 +1022,12 @@ select.tr-field-control {
     to {
       mask-image: linear-gradient(to bottom, #000 100%, transparent);
     }
+  }
+}
+
+@media (min-width: 768px) {
+  :root {
+    --tr-fab-clearance: calc(2rem + 56px + 16px);
   }
 }
 

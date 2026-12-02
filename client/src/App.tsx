@@ -53,6 +53,10 @@ export default function App() {
               permission?: PermissionKey;
               /** Trang tu co o nhap ghim day man hinh — nut "Tạo nhanh" se de len no. */
               hideQuickCreate?: boolean;
+              /** Trang cao dung bang khung nhin va tu cuon ben trong (Lich, Bang, Cong
+                  viec…): <main> khong them khoang dem cho nut "Tạo nhanh" tren desktop,
+                  trang tu chua cho no trong vung cuon cua minh. */
+              fullHeight?: boolean;
               mobileChrome?: 'full' | 'no-topbar';
             }
           | undefined
@@ -106,7 +110,16 @@ export default function App() {
                ben trong — vd mot bang Kanban con rong — nguoi dung ban phim khong
                cach nao cuon noi dung. Skip-link van hoat dong y nguyen. */
             tabIndex={0}
-            className="relative min-w-0 flex-1 overflow-auto bg-transparent pb-[var(--tr-tabbar-h)] outline-none"
+            /* Desktop: dem cuoi bang --tr-fab-clearance (cao nut "Tạo nhanh" + le + 16px)
+               de cuon het thi khong con dong du lieu nao nam duoi nut. Trang cao bang
+               khung nhin (`fullHeight`) hoac khong co nut thi khong dem — truoc day
+               56px dem cua thanh tab mobile con sot lai tren desktop, tao mot dai
+               trong va thanh cuon thua o duoi Cong viec / Lich / Bang. */
+            className={`relative min-w-0 flex-1 overflow-auto bg-transparent pb-[var(--tr-tabbar-h)] outline-none ${
+              pageHandle?.fullHeight || pageHandle?.hideQuickCreate
+                ? 'md:pb-0'
+                : 'md:pb-[var(--tr-fab-clearance)]'
+            }`}
           >
             {!pageHandle?.visibleHeading && <h1 className="sr-only">{pageTitle}</h1>}
             {blocked ? (

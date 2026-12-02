@@ -10,7 +10,8 @@ import { LazyCalendarView } from '../components/calendar/LazyCalendarView';
  */
 export default function CalendarPage() {
   return (
-    <div className="flex h-full min-h-[520px] flex-col p-4 sm:p-6">
+    /* Route `fullHeight`: le duoi tren desktop chua cho nut "Tạo nhanh". */
+    <div className="flex h-full min-h-[520px] flex-col p-4 sm:p-6 md:pb-[var(--tr-fab-clearance)]">
       <LazyCalendarView />
     </div>
   );

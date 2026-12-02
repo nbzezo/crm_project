@@ -93,7 +93,7 @@ const router = createBrowserRouter([
       ].map((path) => ({
         path,
         element: <FeedPage />,
-        handle: { title: t.nav.feed, visibleHeading: false },
+        handle: { title: t.nav.feed, visibleHeading: false, fullHeight: true },
       })),
       {
         path: 'boards',
@@ -107,6 +107,7 @@ const router = createBrowserRouter([
           permission: 'boards:read',
           title: 'Chi tiết luồng việc',
           mobileChrome: 'no-topbar',
+          fullHeight: true,
           /* Chua co h1 nhin thay (nen bang chiem ca trang) — giu h1 an cua App.tsx. */
           visibleHeading: false,
         },
@@ -163,7 +164,12 @@ const router = createBrowserRouter([
       {
         path: 'calendar',
         element: <CalendarPage />,
-        handle: { permission: 'tasks:read', title: t.nav.calendar, visibleHeading: false },
+        handle: {
+          permission: 'tasks:read',
+          title: t.nav.calendar,
+          visibleHeading: false,
+          fullHeight: true,
+        },
       },
       {
         path: 'timeline',
@@ -185,7 +191,12 @@ const router = createBrowserRouter([
       {
         path: 'tasks',
         element: <TasksPage />,
-        handle: { permission: 'tasks:read', title: t.nav.tasks, visibleHeading: true },
+        handle: {
+          permission: 'tasks:read',
+          title: t.nav.tasks,
+          visibleHeading: true,
+          fullHeight: true,
+        },
       },
       {
         path: 'projects',
