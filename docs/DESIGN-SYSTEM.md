@@ -134,3 +134,21 @@ dự phòng.
 ## Kiểm tra tự động
 
 Chạy `npm run check:ui` để chặn bo góc, màu tùy ý và bảng màu nhãn bị khai báo lặp. Lệnh này cũng nằm trong `npm run check`.
+
+Các luật đang khóa (cập nhật 1.46.1):
+
+| Luật | Nằm ở | Chặn gì |
+| --- | --- | --- |
+| Màu Tailwind mặc định | `client/scripts/check-ui-system.mjs` | Lớp `bg/text/border/ring/fill/stroke/from/to/via/outline/divide/decoration-<màu>-<số>` (vd. `text-amber-500`) trong `.tsx`. Dùng token `tr-*`; thiếu thì thêm cặp `--tr-*-bg/--tr-*-fg` cho cả 4 theme. |
+| Mã màu nguyên bản | `check-ui-system.mjs` | Chuỗi `'#rrggbb'` ngoài `HEX_ALLOWED_FILES`, lớp `bg-[#…]`. |
+| Bo góc, chữ hoa, hover | `check-ui-system.mjs` | `rounded-[3px]`, `uppercase`/`tracking-wide` trong `.tsx`, thao tác chỉ hiện khi hover, `<th>` thiếu `scope`. |
+| Tương phản AA | `client/scripts/check-contrast.mjs` | Mọi cặp chữ/nền khai trong script (kể cả chip tint `/10`, `/15` và cặp `--tr-review-*`) đạt ≥ 4,5:1 ở cả 4 theme. |
+| Chính tả, thuật ngữ | `client/src/i18n/terminology.test.ts` | "Xoá", "Huỷ", "Tuỳ", "Deal", "AI Brief" và thuật ngữ tiếng Anh cũ trong chuỗi hiển thị. Viết "Xóa", "Hủy", "Tùy", "cơ hội", "Tóm tắt AI". |
+| Một `h1` mỗi trang | `client/src/routeHeadings.test.ts` | Route trong `main.tsx` không khai `visibleHeading` tường minh, hoặc khai không khớp với việc trang có tự render `h1` (qua `PageHeader`). |
+
+Nút "Tạo nhanh" (desktop) được chừa chỗ bằng biến `--tr-fab-clearance`: `<main>` đệm dưới bằng biến
+này. Trang cao bằng khung nhìn và tự cuộn bên trong khai `handle.fullHeight` rồi tự đệm trong vùng
+cuộn của mình.
+
+Dải cuộn ngang (`Tabs`, nhóm nút chọn màn hình) dùng `tr-scroll-x-fade`: mép phải mờ dần khi còn mục
+phía sau.

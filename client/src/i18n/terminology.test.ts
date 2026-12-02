@@ -74,4 +74,30 @@ describe('thuật ngữ giao diện', () => {
 
     expect(offenders).toEqual([]);
   });
+
+  /*
+   * Quy chuan chinh ta 1.46.1 (docs/PLAN-DONG-NHAT-UI-UX.md, muc B1): giu kieu dang
+   * chiem da so — "Xóa", "Hủy", "Tùy" — va khong de thuat ngu tieng Anh "Deal",
+   * "AI Brief" lot ra giao dien. Quet MOI file .ts/.tsx cua client chu khong chi
+   * i18n/crm/pages: nut "Xoá" nam rai rac khap components.
+   * Regex chi bat dung to hop dau sai (oá, uỷ, uỳ) nen khong vuong "hoàn", "hoà".
+   */
+  it('không dùng chính tả cũ (Xoá/Huỷ/Tuỳ) hay "Deal", "AI Brief" trong chuỗi hiển thị', () => {
+    const banned = /[Xx]oá|[Hh]uỷ|[Tt]uỳ|\bdeals?\b|AI Brief/i;
+    const files = [...filesUnder(root, '.ts'), ...filesUnder(root, '.tsx')].filter(
+      (file) =>
+        !/\.test\.tsx?$/.test(file) &&
+        /* Ghi chu phat hanh cu la lich su, giu nguyen van; tu khoa tim kiem cua
+           Huong dan co chu y giu tu dong nghia tieng Anh ("deal", "follow up"). */
+        !file.endsWith(path.join('lib', 'appRelease.ts')) &&
+        !file.endsWith(path.join('lib', 'guideNav.ts'))
+    );
+    const offenders = files.flatMap((file) =>
+      visibleStrings(fs.readFileSync(file, 'utf8'))
+        .filter((value) => banned.test(value))
+        .map((value) => `${path.relative(root, file)}: ${value}`)
+    );
+
+    expect(offenders).toEqual([]);
+  });
 });
