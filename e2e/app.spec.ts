@@ -582,10 +582,10 @@ test('timeline full-width, filter, tooltip, group va responsive sidebar', async 
   const search = page.getByRole('searchbox', { name: 'Tìm công việc trên dòng thời gian' });
   await search.fill(taskTitle);
   await expect(page.getByText('1/2 công việc đã xếp lịch')).toBeVisible();
-  await page.getByRole('button', { name: 'Đặt lại' }).click();
+  await page.getByRole('button', { name: 'Xóa bộ lọc' }).click();
   await page.getByRole('combobox', { name: 'Lọc theo mức ưu tiên' }).selectOption('urgent');
   await expect(page.getByText('1/2 công việc đã xếp lịch')).toBeVisible();
-  await page.getByRole('button', { name: 'Đặt lại' }).click();
+  await page.getByRole('button', { name: 'Xóa bộ lọc' }).click();
 
   await expect(page.getByTitle(`Xếp lịch cho ${unscheduledTitle}`)).toBeVisible();
 

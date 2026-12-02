@@ -530,7 +530,7 @@ function BaselineInput({
       aria-label={`TB tháng năm trước — ${line.customer_name}`}
       title={
         saved !== null
-          ? 'Đã nhập tay. Xoá trắng để dùng số tự tính.'
+          ? 'Đã nhập tay. Xóa trắng để dùng số tự tính.'
           : 'Chưa nhập — đang dùng TB tự tính từ dữ liệu năm trước (chữ nghiêng)'
       }
       onChange={(e) =>

@@ -43,9 +43,9 @@ làm, liên kết CRM kèm **độ tin cậy** của từng liên kết.
 
 Kết quả mở ra trong **biểu mẫu tạo việc** để bạn sửa và tự lưu. **AI không bao giờ lưu thẳng.**
 
-## AI Brief
+## Tóm tắt AI
 
-Nút **AI Brief** có ở Tổng quan, hồ sơ khách hàng và trang chi tiết cơ hội: nhờ AI tóm tắt tình hình
+Nút **Tóm tắt AI** có ở Tổng quan, hồ sơ khách hàng và trang chi tiết cơ hội: nhờ AI tóm tắt tình hình
 của đúng hồ sơ đó.
 
 ## Tab Sử dụng

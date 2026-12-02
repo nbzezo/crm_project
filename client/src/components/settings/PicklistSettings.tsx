@@ -5,7 +5,7 @@
  * lưu ngay từng mục (khác Bàn giao lưu cả bộ): mỗi thay đổi ở đây độc lập và có
  * hiệu lực với mọi người ngay, nên không có "bản nháp" nào để giữ.
  *
- * Không xoá cứng mục đang có dữ liệu: ẩn để nó rời khỏi ô chọn mà bản ghi cũ vẫn
+ * Không xóa cứng mục đang có dữ liệu: ẩn để nó rời khỏi ô chọn mà bản ghi cũ vẫn
  * hiện đúng tên, hoặc gộp vào mục khác để bỏ hẳn.
  */
 import { useState } from 'react';
@@ -228,7 +228,7 @@ function PicklistEditor({ list, title, hint }: { list: PicklistKey; title: strin
                 <Combine size={14} aria-hidden="true" />
               </IconButton>
               <IconButton
-                label={`Xoá "${item.label}"`}
+                label={`Xóa "${item.label}"`}
                 tone="danger"
                 disabled={!canEdit || item.is_system === 1 || (used ?? 1) > 0}
                 title={(used ?? 0) > 0 ? 'Còn bản ghi đang dùng — hãy gộp vào mục khác' : undefined}
@@ -294,7 +294,7 @@ function PicklistEditor({ list, title, hint }: { list: PicklistKey; title: strin
       />
       <ConfirmDialog
         open={deleting !== null}
-        message={`Xoá hẳn mục "${deleting?.label ?? ''}"? Mục chưa có bản ghi nào dùng.`}
+        message={`Xóa hẳn mục "${deleting?.label ?? ''}"? Mục chưa có bản ghi nào dùng.`}
         onConfirm={() => deleting && remove.mutate(deleting.id)}
         onCancel={() => setDeleting(null)}
       />
@@ -372,7 +372,7 @@ function MergeDialog({
       width="max-w-md"
       footer={
         <>
-          <Button onClick={onClose}>Huỷ</Button>
+          <Button onClick={onClose}>Hủy</Button>
           <Button
             variant="primary"
             disabled={!into || merge.isPending}
@@ -386,7 +386,7 @@ function MergeDialog({
       <FormError error={merge.error} />
       <p className="mb-3 text-sm text-tr-subtle">
         {used === undefined ? 'Mọi' : `${used}`} bản ghi đang dùng "{from.label}" sẽ chuyển sang mục
-        được chọn, rồi "{from.label}" bị xoá. Không hoàn tác được.
+        được chọn, rồi "{from.label}" bị xóa. Không hoàn tác được.
       </p>
       <Field label="Gộp vào">
         <Select value={into} onChange={(event) => setInto(Number(event.target.value))}>

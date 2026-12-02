@@ -118,7 +118,7 @@ export default function SettingsPage() {
           <button
             type="button"
             onClick={() => setQuery('')}
-            aria-label="Xoá ô tìm"
+            aria-label="Xóa ô tìm"
             className="rounded-control p-0.5 text-tr-muted hover:text-tr-text"
           >
             <X size={14} aria-hidden="true" />

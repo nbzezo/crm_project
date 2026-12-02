@@ -38,6 +38,14 @@ const HEX_ALLOWED_FILES = new Set(
 
 const HEX_LITERAL = /['"`]#[0-9a-fA-F]{3,8}['"`]/;
 
+/**
+ * Lop mau Tailwind mac dinh (`amber-500`, `violet-400`…) khong doi theo theme va
+ * khong qua check-contrast.mjs: ban 1.46.0 co chip `text-amber-500` tren nen tint
+ * chi dat 1,83:1 o theme Sang. Moi mau giao dien phai la token `tr-*`.
+ */
+const TAILWIND_DEFAULT_COLOR =
+  /\b(?:bg|text|border|ring|fill|stroke|from|to|via|outline|divide|decoration)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3}\b/;
+
 async function walk(directory) {
   const entries = await readdir(directory, { withFileTypes: true });
   const files = [];
@@ -104,6 +112,11 @@ for (const file of await walk(sourceRoot)) {
     if (relative !== allowedPaletteFile && /const\s+LABEL_(?:COLORS|PALETTE)/.test(line)) {
       findings.push(
         `${relative}:${index + 1} khai báo bảng màu nhãn riêng; hãy dùng theme/palettes.`
+      );
+    }
+    if (/\.tsx$/.test(relative) && TAILWIND_DEFAULT_COLOR.test(codeLines[index] ?? '')) {
+      findings.push(
+        `${relative}:${index + 1} dùng màu Tailwind mặc định; hãy dùng token tr-* (đổi theo theme, có kiểm tương phản).`
       );
     }
     if (/\.tsx$/.test(relative) && /\b(?:uppercase|tracking-wide)\b/.test(codeLines[index] ?? '')) {

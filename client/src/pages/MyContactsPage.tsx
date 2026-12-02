@@ -183,7 +183,7 @@ export default function MyContactsPage() {
       ),
     onSuccess: (result) => {
       pushToast(
-        `Đồng bộ xong: ${result.imported} mới, ${result.updated} cập nhật, ${result.removed} đã xoá.`,
+        `Đồng bộ xong: ${result.imported} mới, ${result.updated} cập nhật, ${result.removed} đã xóa.`,
         'success'
       );
       void refreshAll();
@@ -213,7 +213,7 @@ export default function MyContactsPage() {
     onSuccess: (result) => {
       setDeleting(false);
       setSelected(new Set());
-      pushToast(`Đã xoá ${result.deleted} liên hệ khỏi danh bạ cá nhân.`, 'success');
+      pushToast(`Đã xóa ${result.deleted} liên hệ khỏi danh bạ cá nhân.`, 'success');
       void refreshAll();
     },
   });
@@ -311,9 +311,9 @@ export default function MyContactsPage() {
               {google.last_success_at
                 ? `Đồng bộ thành công lúc ${formatDate(google.last_success_at)}: ${
                     google.last_imported ?? 0
-                  } mới, ${google.last_updated ?? 0} cập nhật, ${google.last_removed ?? 0} đã xoá.`
+                  } mới, ${google.last_updated ?? 0} cập nhật, ${google.last_removed ?? 0} đã xóa.`
                 : 'Chưa đồng bộ lần nào.'}{' '}
-              Chỉ đọc danh bạ — CRM không sửa hay xoá gì trên Google.
+              Chỉ đọc danh bạ — CRM không sửa hay xóa gì trên Google.
             </p>
             {google.last_error && (
               <p role="alert" className="text-xs text-tr-danger">
@@ -417,7 +417,7 @@ export default function MyContactsPage() {
               </Button>
             )}
             <Button size="sm" variant="danger" onClick={() => setDeleting(true)}>
-              <Trash2 size={14} aria-hidden="true" /> Xoá khỏi danh bạ cá nhân
+              <Trash2 size={14} aria-hidden="true" /> Xóa khỏi danh bạ cá nhân
             </Button>
             <Button size="sm" variant="ghost" onClick={() => setSelected(new Set())}>
               Bỏ chọn
@@ -516,8 +516,8 @@ export default function MyContactsPage() {
 
       <ConfirmDialog
         open={deleting}
-        title="Xoá khỏi danh bạ cá nhân"
-        message={`Xoá ${selected.size} liên hệ khỏi danh bạ cá nhân? Người đã đưa vào CRM vẫn nằm ở CRM. Liên hệ lấy từ Gmail sẽ hiện lại ở lần đồng bộ sau nếu còn trên Google.`}
+        title="Xóa khỏi danh bạ cá nhân"
+        message={`Xóa ${selected.size} liên hệ khỏi danh bạ cá nhân? Người đã đưa vào CRM vẫn nằm ở CRM. Liên hệ lấy từ Gmail sẽ hiện lại ở lần đồng bộ sau nếu còn trên Google.`}
         onCancel={() => setDeleting(false)}
         onConfirm={() => remove.mutate([...selected])}
       />
@@ -680,7 +680,7 @@ function PromoteModal({
       width="max-w-md"
       footer={
         <>
-          <Button onClick={onClose}>Huỷ</Button>
+          <Button onClick={onClose}>Hủy</Button>
           <Button
             variant="primary"
             disabled={customerId === '' || promote.isPending}
@@ -740,7 +740,7 @@ function DisconnectModal({
       width="max-w-md"
       footer={
         <>
-          <Button onClick={onCancel}>Huỷ</Button>
+          <Button onClick={onCancel}>Hủy</Button>
           <Button variant="danger" disabled={pending} onClick={() => onConfirm(removeContacts)}>
             Ngắt kết nối
           </Button>
@@ -760,7 +760,7 @@ function DisconnectModal({
             onChange={(event) => setRemoveContacts(event.target.checked)}
           />
           <span>
-            Xoá luôn các liên hệ đã kéo về từ Gmail (chưa đưa vào CRM) khỏi danh bạ cá nhân.
+            Xóa luôn các liên hệ đã kéo về từ Gmail (chưa đưa vào CRM) khỏi danh bạ cá nhân.
           </span>
         </label>
       </div>

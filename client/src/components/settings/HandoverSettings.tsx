@@ -16,7 +16,7 @@ import { ReorderButtons, SaveBar, moveItem } from './SettingsKit';
 import { useSettingsDirty } from './settingsDirty';
 import type { HandoverSettingsData, HandoverTemplateItem } from '../../types';
 
-/** Bộ mẫu này là chỗ rơi về của mọi cơ hội nên không cho xoá. */
+/** Bộ mẫu này là chỗ rơi về của mọi cơ hội nên không cho xóa. */
 const FALLBACK_KEY = 'default';
 
 export function HandoverSettings() {
@@ -213,7 +213,7 @@ export function HandoverSettings() {
         disabled={hasBlank || (draft[FALLBACK_KEY] ?? []).length === 0}
         problem={
           hasBlank
-            ? 'Còn mục để trống — điền nội dung hoặc xoá mục đó.'
+            ? 'Còn mục để trống — điền nội dung hoặc xóa mục đó.'
             : (draft[FALLBACK_KEY] ?? []).length === 0
               ? 'Bộ mẫu mặc định không được để rỗng.'
               : null
@@ -229,9 +229,9 @@ export function HandoverSettings() {
 
       <ConfirmDialog
         open={confirmDeleteSet}
-        title={`Xoá bộ mẫu “${activeKey}”?`}
+        title={`Xóa bộ mẫu “${activeKey}”?`}
         message="Cơ hội thuộc loại giải pháp này sẽ dùng bộ mặc định cho checklist tạo sau này. Checklist đã có giữ nguyên. Thay đổi chỉ áp dụng khi bạn bấm Lưu thay đổi."
-        confirmLabel="Xoá bộ mẫu"
+        confirmLabel="Xóa bộ mẫu"
         onConfirm={() => {
           const next = { ...draft };
           delete next[activeKey];

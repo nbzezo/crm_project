@@ -534,7 +534,7 @@ function VoicePromptTemplatesSettings({ providers }: { providers: AiProviderConf
         dirty={dirty}
         saving={save.isPending}
         disabled={invalid}
-        problem={invalid ? 'Còn mẫu thiếu tên hoặc nội dung — điền đầy đủ hoặc xoá mẫu đó.' : null}
+        problem={invalid ? 'Còn mẫu thiếu tên hoặc nội dung — điền đầy đủ hoặc xóa mẫu đó.' : null}
         onSave={() => save.mutate()}
         onReset={() => loaded && setDraft(structuredClone(loaded))}
       />

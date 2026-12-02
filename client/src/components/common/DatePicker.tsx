@@ -153,7 +153,7 @@ export function DatePicker({
           onClick={() => onSelect(null)}
           className={`rounded-control px-2 py-1.5 text-xs text-tr-muted transition hover:bg-tr-hover hover:text-tr-text ${focusRing}`}
         >
-          Xoá ngày
+          Xóa ngày
         </button>
       </div>
     </div>

@@ -28,13 +28,11 @@ export function PageShell({
   spacing?: PageSpacing;
 }) {
   return (
-    /* pb-24: nut "Tạo nhanh" ghim co dinh o goc duoi phai (56px + le) va truoc
-       day de len dong cuoi bang Khach hang, panel Hoat dong, va the "Cần bạn xử
-       lý" tren mobile. Chua chan cho san o day de moi trang dung PageShell deu
-       cuon het duoc noi dung. */
+    /* Khoang chua cho nut "Tạo nhanh" (truoc la md:pb-28 o day) nay do <main> lo
+       qua --tr-fab-clearance (App.tsx), de trang khong dung PageShell cung duoc. */
     <div
       {...props}
-      className={`${WIDTHS[width]} ${SPACING[spacing]} p-4 pb-6 md:p-6 md:pb-28 ${className}`}
+      className={`${WIDTHS[width]} ${SPACING[spacing]} p-4 pb-6 md:p-6 ${className}`}
     />
   );
 }

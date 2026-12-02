@@ -383,7 +383,7 @@ export function DealRevenuePlanPanel({ deal }: { deal: Deal }) {
                       {canEdit && (
                         <button
                           type="button"
-                          aria-label="Xoá dòng kế hoạch"
+                          aria-label="Xóa dòng kế hoạch"
                           onClick={() => {
                             setDirty(true);
                             setDraft((lines) => lines.filter((l) => l.key !== line.key));
@@ -465,7 +465,7 @@ export function DealRevenuePlanPanel({ deal }: { deal: Deal }) {
                   setDraft(toDraft(plan));
                 }}
               >
-                Huỷ thay đổi
+                Hủy thay đổi
               </Button>
             )}
             <Button
@@ -557,7 +557,7 @@ function QuickFill({
       </label>
       <div className="flex justify-end gap-1.5 pt-1">
         <Button size="sm" variant="ghost" onClick={onCancel}>
-          Huỷ
+          Hủy
         </Button>
         <Button
           size="sm"

@@ -5,7 +5,7 @@ nằm trong một sổ danh bạ dùng chung với phần công việc.
 
 ## Danh sách khách hàng
 
-Dải chỉ số đầu trang: **Tổng khách hàng · Tiềm năng · Có cơ hội mở · Cần follow-up · Không tương tác
+Dải chỉ số đầu trang: **Tổng khách hàng · Tiềm năng · Có cơ hội mở · Cần theo dõi · Không tương tác
 > 30 ngày**. Bấm một ô là lọc theo ô đó.
 
 Các cột trong bảng:

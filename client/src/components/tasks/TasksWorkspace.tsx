@@ -926,7 +926,7 @@ export function TasksWorkspace() {
                         onClick={resetFilters}
                         className="min-h-11 rounded-control bg-tr-hover text-sm text-tr-text"
                       >
-                        Xóa lọc
+                        Xóa bộ lọc
                       </button>
                       <button
                         type="button"
@@ -1087,8 +1087,8 @@ export function TasksWorkspace() {
             </div>
           )}
 
-          {/* md:pb-28 nhu PageShell: chua cho nut "Tạo nhanh" de dong cuoi cuon ra khoi nut. */}
-          <div className="tr-scroll min-h-0 flex-1 overflow-auto p-3 md:pb-28 lg:p-5 lg:pb-28">
+          {/* Route `fullHeight`: vung cuon nay tu chua cho nut "Tạo nhanh" (--tr-fab-clearance). */}
+          <div className="tr-scroll min-h-0 flex-1 overflow-auto p-3 md:pb-[var(--tr-fab-clearance)] lg:p-5 lg:pb-[var(--tr-fab-clearance)]">
             {scope === 'activity' ? (
               <ActivityFeed />
             ) : isLoading ? (

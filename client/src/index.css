@@ -41,6 +41,9 @@
   --color-tr-success: var(--tr-success);
   --color-tr-on-success: var(--tr-on-success);
   --color-tr-warning: var(--tr-warning);
+  /* Tim "dang review" / doi tac ben cung cap: cap nen + chu dac, khong pha loang. */
+  --color-tr-review-bg: var(--tr-review-bg);
+  --color-tr-review-fg: var(--tr-review-fg);
   --color-tr-hover: var(--tr-hover);
   --color-tr-hover-strong: var(--tr-hover-strong);
   --color-tr-overlay: var(--tr-overlay);
@@ -132,6 +135,10 @@
 :root {
   --tr-safe-bottom: env(safe-area-inset-bottom, 0px);
   --tr-tabbar-h: calc(56px + var(--tr-safe-bottom));
+  /* Nut "Tạo nhanh" chi hien tu md: cao 56px, cach day 2rem, cong 16px de dong
+     cuoi khong sat nut. <main> va cac vung cuon cua trang `fullHeight` dem duoi
+     bang bien nay (App.tsx). Duoi md nut an nen bang 0. */
+  --tr-fab-clearance: 0px;
   --tr-vvh: 100dvh;
   --tr-keyboard-inset: 0px;
   color-scheme: light;
@@ -191,6 +198,8 @@
   --tr-badge-overdue-fg: #a72f25;
   --tr-badge-soon-bg: #f4e9b5;
   --tr-badge-soon-fg: #70540a;
+  --tr-review-bg: #ece4f8;
+  --tr-review-fg: #5b3596;
   --service-status-using-bg: #e6f4ea;
   --service-status-using-fg: #17643b;
   --service-status-pending-bg: #e9f2ff;
@@ -307,6 +316,8 @@
   --tr-badge-overdue-fg: #fd9891;
   --tr-badge-soon-bg: #533f04;
   --tr-badge-soon-fg: #f5cd47;
+  --tr-review-bg: #352a4d;
+  --tr-review-fg: #cdb8ff;
 
   --interaction-call-bg: #0c2d55;
   --interaction-call-fg: #85b8ff;
@@ -411,6 +422,8 @@
   --tr-badge-overdue-fg: #f87168;
   --tr-badge-soon-bg: #4a3a12;
   --tr-badge-soon-fg: #f5c211;
+  --tr-review-bg: #3d2547;
+  --tr-review-fg: #dcc2ff;
 
   --interaction-call-bg: #17304f;
   --interaction-call-fg: #85b8ff;
@@ -554,6 +567,8 @@
   --tr-badge-overdue-fg: #ffffff;
   --tr-badge-soon-bg: #ffffff;
   --tr-badge-soon-fg: #111111;
+  --tr-review-bg: #e9e9e6;
+  --tr-review-fg: #3d3d3b;
 
   --tr-navfg: #111111;
   --tr-navfg-muted: #5c5c59;
@@ -1006,6 +1021,32 @@ select.tr-field-control {
     }
     to {
       mask-image: linear-gradient(to bottom, #000 100%, transparent);
+    }
+  }
+}
+
+@media (min-width: 768px) {
+  :root {
+    --tr-fab-clearance: calc(2rem + 56px + 16px);
+  }
+}
+
+/* Dai cuon NGANG (Tabs, cac nut chon man hinh): mep phai mo dan khi con muc phia
+   sau, het mo khi da cuon toi cuoi. Cung ky thuat voi .tr-nav-scroll o tren; dai
+   khong tran thi timeline khong hoat dong nen khong co mask nao. */
+@supports (animation-timeline: scroll()) {
+  .tr-scroll-x-fade {
+    animation: tr-scroll-x-fade linear both;
+    animation-timeline: scroll(self inline);
+    animation-range: contain;
+  }
+
+  @keyframes tr-scroll-x-fade {
+    from {
+      mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+    }
+    to {
+      mask-image: linear-gradient(to right, #000 100%, transparent);
     }
   }
 }

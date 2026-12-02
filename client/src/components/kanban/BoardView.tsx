@@ -482,7 +482,7 @@ export function BoardView({
             if (scrollFrame.current !== null) cancelAnimationFrame(scrollFrame.current);
             scrollFrame.current = requestAnimationFrame(reportActiveList);
           }}
-          className={`tr-scroll-onboard flex h-full snap-x snap-mandatory scroll-px-3 items-start gap-3 overflow-x-auto px-3 pt-3 pb-4 md:snap-none ${activeCard || activeListName ? 'snap-none' : ''}`}
+          className={`tr-scroll-onboard flex h-full snap-x snap-mandatory scroll-px-3 items-start gap-3 overflow-x-auto px-3 pt-3 pb-4 md:snap-none md:pb-[var(--tr-fab-clearance)] ${activeCard || activeListName ? 'snap-none' : ''}`}
         >
           <SortableContext items={listIds} strategy={horizontalListSortingStrategy}>
             {columns.map(({ list, visible, hiddenCount }) => (

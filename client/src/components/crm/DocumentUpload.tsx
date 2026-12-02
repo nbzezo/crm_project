@@ -113,7 +113,8 @@ export function DocumentPanel({ links, title }: { links: Links; title?: string }
           onClick={() => inputRef.current?.click()}
           disabled={upload.isPending}
         >
-          <Upload size={15} aria-hidden="true" /> {upload.isPending ? 'Đang tải…' : 'Tải tệp lên'}
+          <Upload size={15} aria-hidden="true" />{' '}
+          {upload.isPending ? 'Đang tải lên…' : 'Tải tệp lên'}
         </Button>
       </div>
 

@@ -69,6 +69,11 @@ const PAIRS = [
   ['--tr-badge-soon-fg', '--tr-badge-soon-bg'],
   ['--tr-badge-done-fg', '--tr-badge-done-bg'],
   ['--tr-nav-active-text', '--tr-nav-active-bg'],
+  /* Chip tim "Đang review" / ben cung cap (1.46.1): truoc la `violet-400` tren
+     `violet-500/15`, chi 2,27:1 o theme Sang. Chu tim con dung mot minh tren tieu
+     de cot Kanban (CARD_STATUS_TEXT) nen do ca tren panel. */
+  ['--tr-review-fg', '--tr-review-bg'],
+  ['--tr-review-fg', '--tr-panel'],
 ];
 
 function parseBlocks(css) {

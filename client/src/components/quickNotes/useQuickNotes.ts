@@ -93,7 +93,7 @@ export function useQuickNoteMutations() {
     mutationFn: (id: number) => api.del(`/api/quick-notes/${id}/permanent`),
     onSuccess: () => {
       void invalidate();
-      pushToast('Đã xoá vĩnh viễn ghi chú', 'success');
+      pushToast('Đã xóa vĩnh viễn ghi chú', 'success');
     },
   });
 

@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useMemo, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from 'react-router';
 import {
@@ -199,6 +199,14 @@ export default function RevenuePage() {
   const groupSet = groupSetOf(view, kind);
   const group = view === 'total' || summaryView ? undefined : view === 'base' ? 'base' : kind;
   const [year, setYear] = useState(() => new Date().getFullYear());
+  /* Mo thang /revenue/base tren dien thoai: lua chon dang chon nam ngoai mep phai
+     cua dai cuon. Keo no vao tam nhin moi khi doi man hinh. */
+  const viewScrollRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    viewScrollRef.current
+      ?.querySelector<HTMLElement>('[aria-pressed="true"]')
+      ?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  }, [view]);
   const [term, setTerm] = useState('');
   const [status, setStatus] = useState('');
   const [serviceId, setServiceId] = useState('');
@@ -782,7 +790,12 @@ export default function RevenuePage() {
 
       {/* Ba màn hình: Tổng / Mới + Mở rộng / Nền — mỗi màn hình có đường dẫn riêng. */}
       <div className="flex flex-wrap items-center gap-2">
-        <div className="max-w-full overflow-x-auto [&>div]:flex-nowrap">
+        {/* Tren dien thoai 5 nut khong vua mot hang: cuon ngang, mep phai mo dan khi
+            con muc phia sau (tr-scroll-x-fade) de nguoi dung biet con "Doanh thu nền"… */}
+        <div
+          ref={viewScrollRef}
+          className="tr-scroll tr-scroll-x-fade max-w-full overflow-x-auto [&>div]:flex-nowrap"
+        >
           <Segmented
             label="Màn hình doanh thu"
             value={view}
@@ -799,7 +812,8 @@ export default function RevenuePage() {
 
       {/* Thanh lọc: năm, tìm kiếm, bộ lọc nghiệp vụ */}
       <div className="grid grid-cols-2 items-center gap-2 rounded-panel border border-tr-border bg-tr-panel p-2.5 sm:flex sm:flex-wrap">
-        <div className="order-2 w-full sm:order-none sm:w-28">
+        {/* min-w-36: sm:w-28 cu chi du cho "Năm 202" — so cuoi bi mui ten o chon che. */}
+        <div className="order-2 w-full sm:order-none sm:w-auto sm:min-w-36">
           <Select
             value={year}
             onChange={(e) => setYear(Number(e.target.value))}

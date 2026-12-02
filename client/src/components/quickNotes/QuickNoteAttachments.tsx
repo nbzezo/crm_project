@@ -102,7 +102,7 @@ export function QuickNoteAttachments({ noteId }: { noteId: number }) {
         disabled={upload.isPending}
         className="inline-flex items-center gap-1 rounded px-1 py-1 text-sm text-tr-subtle transition hover:text-tr-text disabled:opacity-50"
       >
-        <Upload size={14} /> {upload.isPending ? 'Đang tải…' : 'Đính kèm tệp'}
+        <Upload size={14} /> {upload.isPending ? 'Đang tải lên…' : 'Đính kèm tệp'}
       </button>
     </div>
   );

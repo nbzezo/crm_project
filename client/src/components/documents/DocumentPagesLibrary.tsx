@@ -206,10 +206,10 @@ export function DocumentPagesLibrary({
     onSuccess: () => {
       void invalidate();
       void queryClient.invalidateQueries({ queryKey: ['documents'] });
-      pushToast('Đã xoá vĩnh viễn trang tài liệu', 'success');
+      pushToast('Đã xóa vĩnh viễn trang tài liệu', 'success');
     },
     onError: (err) =>
-      pushToast(err instanceof Error ? err.message : 'Không xoá được trang tài liệu'),
+      pushToast(err instanceof Error ? err.message : 'Không xóa được trang tài liệu'),
   });
 
   // Mo / dong mot trang la doi man: dua ve dau trang thay vi giu vi tri cuon cu.
@@ -244,7 +244,7 @@ export function DocumentPagesLibrary({
       return (
         <EmptyState
           message="Không mở được trang tài liệu"
-          hint="Trang có thể đã bị xoá hoặc bạn không có quyền xem."
+          hint="Trang có thể đã bị xóa hoặc bạn không có quyền xem."
           action={
             <button
               type="button"
@@ -388,7 +388,7 @@ export function DocumentPagesLibrary({
                 onClick={clearFilters}
                 className={`text-tr-subtle underline hover:text-tr-text ${focusRing}`}
               >
-                Xoá lọc
+                Xóa bộ lọc
               </button>
             </>
           )}
@@ -442,7 +442,7 @@ export function DocumentPagesLibrary({
               }
               hint={
                 view === 'trash'
-                  ? 'Trang đã xoá sẽ nằm ở đây để bạn khôi phục.'
+                  ? 'Trang đã xóa sẽ nằm ở đây để bạn khôi phục.'
                   : hasFilters
                     ? 'Thử bỏ bớt bộ lọc hoặc dùng từ khoá khác.'
                     : 'Bấm "Tạo trang" và chọn một mẫu để bắt đầu.'
@@ -498,7 +498,7 @@ export function DocumentPagesLibrary({
                       <div className="flex shrink-0 flex-col items-end gap-1 text-xs text-tr-muted tabular-nums">
                         <span>
                           {view === 'trash' && note.deleted_at
-                            ? `Xoá ${sqlTime(note.deleted_at)}`
+                            ? `Xóa ${sqlTime(note.deleted_at)}`
                             : sort === 'meeting' && note.meeting_at
                               ? `Họp ${sqlTime(note.meeting_at)}`
                               : sqlTime(note.updated_at)}
@@ -520,7 +520,7 @@ export function DocumentPagesLibrary({
                             disabled={purge.isPending}
                             className={`inline-flex min-h-9 items-center gap-1 rounded-control px-2 text-xs font-medium text-tr-danger hover:bg-tr-hover ${focusRing}`}
                           >
-                            <Trash2 size={14} aria-hidden="true" /> Xoá vĩnh viễn
+                            <Trash2 size={14} aria-hidden="true" /> Xóa vĩnh viễn
                           </button>
                         )}
                       </div>
@@ -543,9 +543,9 @@ export function DocumentPagesLibrary({
       {picker}
       <ConfirmDialog
         open={purgeTarget !== null}
-        title="Xoá vĩnh viễn trang tài liệu"
-        confirmLabel="Xoá vĩnh viễn"
-        message={`Xoá vĩnh viễn trang "${purgeTarget?.title || 'Trang không tiêu đề'}"? Nội dung và tệp đính kèm của trang sẽ bị xoá khỏi máy chủ, không khôi phục được.`}
+        title="Xóa vĩnh viễn trang tài liệu"
+        confirmLabel="Xóa vĩnh viễn"
+        message={`Xóa vĩnh viễn trang "${purgeTarget?.title || 'Trang không tiêu đề'}"? Nội dung và tệp đính kèm của trang sẽ bị xóa khỏi máy chủ, không khôi phục được.`}
         onCancel={() => setPurgeTarget(null)}
         onConfirm={() => {
           if (purgeTarget) purge.mutate(purgeTarget.id);
