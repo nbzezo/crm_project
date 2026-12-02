@@ -894,7 +894,7 @@
 
 /* Moi bang: dau cot chu hoa nho, ke duoi dam. Ap cho ca <thead> thuan lan TableHead. */
 [data-theme='mono'] table > thead > tr > th {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -1472,7 +1472,7 @@ select.tr-field-control {
 }
 .fc .fc-timegrid-event .fc-event-time {
   flex-shrink: 0;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
 }
 .fc .fc-timegrid-event .fc-event-title-container {
   min-width: 0;
