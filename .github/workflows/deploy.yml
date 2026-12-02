@@ -13,34 +13,31 @@ jobs:
     runs-on: self-hosted
     timeout-minutes: 30
     steps:
-      - name: Checkout source (auto direct/proxy)
+      - name: Checkout tested commit (git, verify SHA)
         run: |
-          set -e
-          rm -rf ./src src.tar.gz
+          set -euo pipefail
           SHA="${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}"
-          test -n "$SHA"
-          BASE_URL="https://github.com/nbzezo/crm_project/archive/${SHA}.tar.gz"
-          PROXY_URL="https://gh-proxy.com/${BASE_URL}"
-          echo "Deploying tested commit: $SHA"
+          echo "$SHA" | grep -Eq '^[0-9a-f]{40}$' || { echo "::error::SHA khong hop le: $SHA"; exit 1; }
+          rm -rf ./src src.tar.gz
+          git init -q ./src
+          cd ./src
 
-          # Thu truc tiep, do toc do; neu < 0.5 MB/s hoac loi thi chuyen sang proxy
-          SPEED=$(curl -fsSL --max-time 25 -o src.tar.gz -w '%{speed_download}' "$BASE_URL" 2>/dev/null || echo 0)
-          echo "Direct speed: $(awk "BEGIN{printf \"%.2f\", ${SPEED:-0}/1000000}") MB/s"
-          USE_PROXY=0
-          if ! awk "BEGIN{exit !(${SPEED:-0} >= 500000)}"; then
-            echo "Direct too slow (<0.5 MB/s) or failed -> switching to gh-proxy.com"
-            USE_PROXY=1
+          # Lay dung commit da qua Quality bang git, KHONG tai tarball. Object git duoc dinh danh
+          # bang chinh hash noi dung, nen ke ca khi phai di qua gh-proxy.com (duong VNPT cham),
+          # proxy cung khong the dua ma khac vao ma van khop SHA. Tarball truoc day thi khong
+          # kiem duoc gi — ai kiem soat proxy la chay duoc ma voi quyen root tren production.
+          fetch() {
+            git -c http.lowSpeedLimit=500000 -c http.lowSpeedTime=20 \
+              fetch -q --depth 1 --no-tags "$1" "$SHA"
+          }
+          if ! fetch https://github.com/nbzezo/crm_project.git; then
+            echo "Direct cham (<0.5 MB/s) hoac loi -> chuyen sang gh-proxy.com"
+            fetch https://gh-proxy.com/https://github.com/nbzezo/crm_project.git
           fi
-          if ! tar tzf src.tar.gz >/dev/null 2>&1; then
-            echo "Direct tarball invalid -> switching to gh-proxy.com"
-            USE_PROXY=1
-          fi
-          if [ "$USE_PROXY" = "1" ]; then
-            rm -f src.tar.gz
-            curl -fsSL --max-time 300 -o src.tar.gz "$PROXY_URL"
-          fi
-          mkdir -p ./src && tar xzf src.tar.gz -C ./src --strip-components=1
-          rm -f src.tar.gz
+          git -c advice.detachedHead=false checkout -q FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$SHA" || { echo "::error::SHA sau checkout khong khop"; exit 1; }
+          git fsck --no-dangling --connectivity-only
+          echo "Deploying verified commit: $SHA"
 
       - name: Ensure rsync on target
         run: |

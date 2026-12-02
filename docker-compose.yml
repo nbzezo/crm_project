@@ -1,7 +1,16 @@
+# Xoay vong log (1.44.4): mac dinh json-file cua Docker khong gioi han, log lon mai toi khi
+# day o — ma o day thi SQLite khong ghi duoc. Moi service giu toi da 5 x 10 MB.
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: '10m'
+    max-file: '5'
+
 services:
   app:
     build: .
     restart: unless-stopped
+    logging: *default-logging
     # .env chua bi mat auth: WORKFLOW_SESSION_SECRET (bat buoc), WORKFLOW_ADMIN_USER /
     # WORKFLOW_ADMIN_PASSWORD (chi doc lan dau), WORKFLOW_AI_MASTER_KEY (tuy chon).
     # Copy tu .env.example. Tren server, .github/workflows/deploy.yml tu ghi file nay
@@ -16,7 +25,11 @@ services:
       # thay vi bi kernel giet khong de lai dau vet.
       - NODE_OPTIONS=--max-old-space-size=${WORKFLOW_NODE_HEAP_MB:-1536}
     # Gioi han RAM cua container (dat WORKFLOW_MEM_LIMIT trong .env theo may chu).
-    mem_limit: ${WORKFLOW_MEM_LIMIT:-2g}
+    # Phai LON HON tong tran heap, khong thi kernel giet ca container truoc khi Node kip bao
+    # loi: luong chinh 1,5 GB + toi da 2 worker x 512 MB (lib/workerPool.ts) = 2,5 GB, chua
+    # ke bo dem Buffer nam ngoai heap (giai nen toi 256 MB). Mac dinh 3 GB tu 1.44.4 (truoc la
+    # 2 GB, nho hon tong tran). May chu it RAM thi ha WORKFLOW_NODE_HEAP_MB thay vi ha dong nay.
+    mem_limit: ${WORKFLOW_MEM_LIMIT:-3g}
     healthcheck:
       # Anh node:slim khong co curl — dung fetch cua chinh Node.
       test:
@@ -37,6 +50,7 @@ services:
   nginx:
     image: nginx:alpine
     restart: unless-stopped
+    logging: *default-logging
     ports:
       - '80:80'
     volumes:

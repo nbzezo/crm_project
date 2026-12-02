@@ -2,7 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import Database from 'better-sqlite3';
-import { migrate } from './migrate.ts';
+import { LATEST_VERSION, migrate } from './migrate.ts';
+import { backupBeforeMigrate } from './premigrateBackup.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -41,6 +42,8 @@ function openDatabase(dbPath = DATABASE_PATH): Database.Database {
   database.pragma('temp_store = MEMORY');
   database.pragma(`mmap_size = ${256 * 1024 * 1024}`);
   database.pragma('busy_timeout = 5000');
+  /* Chup lai truoc khi nang schema: day `main` la migration chay thang tren du lieu that. */
+  backupBeforeMigrate(database, dbPath, BACKUP_DIR, LATEST_VERSION);
   migrate(database);
   return database;
 }

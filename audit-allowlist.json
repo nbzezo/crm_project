@@ -1,0 +1,20 @@
+{
+  "$comment": "Lo hong trong dependency production duoc chap nhan TAM THOI. Ly do tung muc: docs/DEPENDENCY-AUDIT-ALLOWLIST.md. Het han thi scripts/audit-gate.mjs lam truot CI: phai ra soat lai va gia han hoac go.",
+  "expires": "2026-12-31",
+  "packages": [
+    "@chevrotain/cst-dts-gen",
+    "@chevrotain/gast",
+    "@excalidraw/excalidraw",
+    "@excalidraw/mermaid-to-excalidraw",
+    "@mermaid-js/parser",
+    "chevrotain",
+    "chevrotain-allstar",
+    "exceljs",
+    "katex",
+    "langium",
+    "lodash-es",
+    "mermaid",
+    "nanoid",
+    "uuid"
+  ]
+}

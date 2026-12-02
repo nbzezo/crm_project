@@ -18,6 +18,19 @@ export const APP_UPDATED_AT = '2026-12-02';
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    version: '1.44.4',
+    date: '2026-12-02',
+    title: 'Tự sao lưu trước mỗi lần nâng cấp, triển khai an toàn hơn',
+    changes: [
+      'Mỗi lần nâng cấp có thay đổi cấu trúc dữ liệu, hệ thống tự tạo một bản sao lưu ngay trước đó (tên bắt đầu bằng "premigrate-"), xem và tải được ở Cài đặt → Sao lưu. Giữ 5 bản gần nhất. Không tạo được bản sao lưu (ví dụ đầy ổ đĩa) thì máy chủ dừng lại, không nâng cấp khi chưa có đường lùi.',
+      'Khi triển khai, máy chủ chỉ nhận đúng mã đã qua kiểm tra: mã được lấy bằng git và đối chiếu mã commit, kể cả khi phải đi qua máy chủ trung gian vì mạng chậm.',
+      'Giới hạn dung lượng nhật ký máy chủ (tối đa 50 MB mỗi dịch vụ), tránh đầy ổ đĩa theo thời gian.',
+      'Nâng giới hạn bộ nhớ mặc định của máy chủ lên 3 GB cho khớp với tổng bộ nhớ các tiến trình xử lý tệp, tránh bị hệ điều hành dừng đột ngột khi đọc tệp lớn.',
+      'Tệp Word/Excel bị hỏng nay báo "Tệp hỏng hoặc không đúng định dạng Word/Excel" thay vì "Lỗi máy chủ".',
+      'Vá các thư viện có lỗ hổng bảo mật (cross-spawn, react-router); kiểm tra lỗ hổng thư viện trở thành bước bắt buộc trước mỗi lần triển khai.',
+    ],
+  },
+  {
     version: '1.44.3',
     date: '2026-12-02',
     title: 'Tổng quan, Trọng tâm, Pipeline mở nhanh hơn; chặn tệp nén độc hại',

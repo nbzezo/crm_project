@@ -28,6 +28,23 @@ export function readZipEntries(
   keep = true,
   limit = MAX_UNZIPPED_BYTES
 ): Buffer[] {
+  try {
+    return scanEntries(buffer, wanted, keep, limit);
+  } catch (error) {
+    /* Muc luc tro ra ngoai tep (tep cat cut / gia mao) lam Buffer.read* nem RangeError tieng Anh
+       ma ERR_OUT_OF_RANGE; trinh xu ly loi coi `code` la loi he thong va chi bao "Loi may chu". */
+    if (error instanceof RangeError)
+      throw new Error('Tệp hỏng hoặc không đúng định dạng Word/Excel');
+    throw error;
+  }
+}
+
+function scanEntries(
+  buffer: Buffer,
+  wanted: (name: string) => boolean,
+  keep: boolean,
+  limit: number
+): Buffer[] {
   let eocd = -1;
   for (let i = buffer.length - 22; i >= 0 && i > buffer.length - 22 - 0xffff; i -= 1) {
     if (buffer.readUInt32LE(i) === 0x06054b50) {

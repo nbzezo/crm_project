@@ -36,9 +36,10 @@ kế tiếp, gộp ghi chú của các thay đổi chưa có trong `RELEASE_NOTE
 **Cổng chặn thật nằm ở `.github/workflows/quality.yml`.** Deploy chỉ chạy sau khi workflow
 `Quality` thành công (`deploy.yml` nghe `workflow_run` với điều kiện
 `conclusion == 'success'`), nên Quality trượt là **không có gì lên máy chủ** — bản 1.44.0 và
-1.44.1 đã bị chặn đúng kiểu đó. Trước khi đẩy `main`, chạy đủ chín bước y như CI:
+1.44.1 đã bị chặn đúng kiểu đó. Trước khi đẩy `main`, chạy đủ mười bước y như CI:
 
 ```bash
+node scripts/audit-gate.mjs       # lo hong dependency ngoai audit-allowlist.json / allowlist het han
 npm run format:check              # prettier --check . (TOÀN repo, không chỉ file vừa sửa)
 npm run check:ui                  # cấm mã màu nguyên bản ngoài theme/palettes.ts + kiểm tương phản
 npm run lint                      # eslint . --max-warnings=0 (CẢNH BÁO cũng làm trượt)
@@ -50,14 +51,17 @@ npm run build                     # có kiểm kích thước bundle
 npm run test:e2e                  # Playwright
 ```
 
-Ba bước dễ bị bỏ sót nhất vì không có trong lệnh rút gọn: `format:check` (chạy cả repo),
-`check:ui` (chặn hex ngoài palette) và `build` (kiểm bundle).
+Bốn bước dễ bị bỏ sót nhất vì không có trong lệnh rút gọn: `audit-gate` (allowlist có hạn,
+hết hạn là trượt), `format:check` (chạy cả repo), `check:ui` (chặn hex ngoài palette) và `build`
+(kiểm bundle).
 
-⚠️ **`npm run test:e2e` trong container đám mây không đáng tin.** Hai bài
+⚠️ **`npm run test:e2e` trong container đám mây không đáng tin.** Các bài
 `notification center xu ly, hoan tac va mo dung ngu canh lich` và
 `quet a11y tren cac route chinh o ca theme sang va toi` trượt ngay cả trên commit mà CI báo
-xanh (đã kiểm chứng trên 960a83e / 1.43.2), do Chromium và thời gian chạy khác CI. 56 bài còn
-lại thì tin được. Nếu chỉ hai bài đó trượt, hãy để CI phán quyết.
+xanh (đã kiểm chứng trên 960a83e / 1.43.2), do Chromium và thời gian chạy khác CI. Từ 2026-12-02
+có thêm bài thứ ba `ghi chu hop: chen khoi So do tu duy va So do logic` (Chromium trong container
+báo `Permissions policy violation: unload`; trượt cả trên 23d6182 / 1.44.3). Các bài còn lại thì
+tin được. Nếu chỉ ba bài đó trượt, hãy để CI phán quyết.
 
 ## Dọn worktree trên Windows: tháo junction TRƯỚC khi xóa
 

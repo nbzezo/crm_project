@@ -185,6 +185,9 @@ moi được dữ liệu phòng khác, và không màn hình nào làm lộ ra.
 | `PORT` | | `3001` | Cổng HTTP của API |
 | `WORKFLOW_DATA_DIR` | | `server/data` | Thư mục chứa DB, file tải lên và backup |
 | `WORKFLOW_DB_PATH` | | `<WORKFLOW_DATA_DIR>/app.db` | Đường dẫn SQLite cụ thể; `:memory:` cho test |
+| `WORKFLOW_SKIP_PREMIGRATE_BACKUP` | | — | Đặt `1` để **bỏ qua** bản sao lưu tự động trước migration. Chỉ dùng khi bất khả kháng |
+| `WORKFLOW_MEM_LIMIT` | | `3g` | Giới hạn RAM container (Docker). Phải lớn hơn heap chính + 2 × 512 MB worker |
+| `WORKFLOW_NODE_HEAP_MB` | | `1536` | Heap V8 của luồng chính. Máy ít RAM thì hạ số này, đừng hạ `WORKFLOW_MEM_LIMIT` |
 
 Server **từ chối khởi động** nếu thiếu `WORKFLOW_SESSION_SECRET`, hoặc nếu bảng `users` rỗng mà không
 có `WORKFLOW_ADMIN_USER`/`WORKFLOW_ADMIN_PASSWORD`. Sau lần seed đầu, đổi mật khẩu trong
@@ -280,6 +283,10 @@ hiện ra ngoài thành cùng một mã 502. Bảng tra cứu ở
 - Toàn bộ dữ liệu nằm trong một file SQLite: `server/data/app.db`.
 - Nút **Sao lưu ngay** trong mục *Cài đặt* tạo bản sao an toàn (dùng `db.backup()`, đúng cả khi bật WAL) vào `server/data/backups/`.
 - Nút **Xuất dữ liệu JSON** tải toàn bộ bảng về dạng JSON.
+- Khi khởi động mà schema cần nâng cấp, máy chủ **tự chụp** CSDL vào
+  `backups/premigrate-vCU-to-vMOI-<thời gian>.db` trước khi chạy migration (giữ 5 bản gần nhất).
+  Không chụp được thì máy chủ dừng, không nâng cấp. Migration lỗi: dừng app, chép bản này đè
+  `app.db`, **xóa `app.db-wal` và `app.db-shm`**, rồi deploy lại commit cũ.
 - Muốn chuyển sang máy khác: copy cả thư mục `server/data/`.
 - Nếu cấu hình `WORKFLOW_DATA_DIR`, hãy sao lưu toàn bộ thư mục đã cấu hình. Không chỉ copy file
   `app.db`, vì tài liệu tải lên nằm trong `files/` và các bản backup nằm trong `backups/`.

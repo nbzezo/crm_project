@@ -115,3 +115,13 @@ test('bom ZIP .docx/.xlsx bị từ chối thay vì bung hết vào RAM', async 
   }
   await assert.rejects(parseWorkbook(bomb), /bung ra quá lớn/);
 });
+
+test('muc luc ZIP tro ra ngoai tep: bao tep hong bang tieng Viet, khong nem RangeError', () => {
+  const zip = deflatedZip([['word/document.xml', Buffer.from('<w:t>x</w:t>')]]);
+  const eocd = zip.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
+  const broken = Buffer.from(zip);
+  broken.writeUInt32LE(zip.length + 1000, eocd + 16); // offset muc luc vuot cuoi tep
+  assert.throws(() => assertZipWithinLimits(broken), {
+    message: 'Tệp hỏng hoặc không đúng định dạng Word/Excel',
+  });
+});
