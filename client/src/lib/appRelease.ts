@@ -29,6 +29,7 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
       'Mỗi trang chỉ còn một tiêu đề chính cho trình đọc màn hình (trước đây 10 trang bị đọc tiêu đề hai lần).',
       'Thống nhất chính tả: "Xóa", "Hủy", "Tùy"; nút bỏ lọc ở mọi nơi là "Xóa bộ lọc"; khi tải tệp hiện "Đang tải lên…".',
       'Đổi thuật ngữ tiếng Anh còn sót: "AI Brief" thành "Tóm tắt AI", "Deal" thành "cơ hội", nút "Pipeline / Danh sách" thành "Kanban / Danh sách", "Cần follow-up" thành "Cần theo dõi".',
+      'Ô chỉ số "Pipeline" ở Tổng quan đổi tên thành "Giá trị cơ hội mở". Trên điện thoại, dải chọn màn hình Doanh thu tự cuộn tới màn đang xem.',
     ],
   },
   {

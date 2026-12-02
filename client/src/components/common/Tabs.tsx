@@ -1,4 +1,4 @@
-import { Fragment, useRef, type KeyboardEvent, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { focusRing } from './ui';
 
 interface TabItem<T extends string> {
@@ -56,6 +56,15 @@ export function Tabs<T extends string>({
   before?: ReactNode;
 }) {
   const listRef = useRef<HTMLDivElement>(null);
+  /* Dai tab ngang tran (dien thoai): mo thang mot tab nam ngoai mep — vd.
+     /revenue/base — thi keo tab dang chon vao tam nhin, khong de nguoi dung
+     tuong man hinh dang xem la tab dau. */
+  useEffect(() => {
+    if (orientation === 'vertical') return;
+    listRef.current
+      ?.querySelector<HTMLElement>('[aria-selected="true"]')
+      ?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  }, [value, orientation]);
   const panelId = `${idPrefix}-panel`;
   const vertical = orientation === 'vertical';
 
