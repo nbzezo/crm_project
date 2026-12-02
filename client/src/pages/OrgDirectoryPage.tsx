@@ -37,6 +37,7 @@ import {
 import { t } from '../i18n/vi';
 import { formatDate } from '../lib/format';
 import type { Contact, Customer, OrgKind } from '../types';
+import { PageHeader, PageShell } from '../components/common/PageShell';
 
 /* Lazy: modal chi tai khi nguoi dung mo. Nhap tinh thi chunk cua no nam
    trong bundle cua trang du phan lon luot xem khong bao gio mo toi. */
@@ -184,8 +185,8 @@ export default function OrgDirectoryPage() {
 
   if (isLoading || error) {
     return (
-      <div className="space-y-4 p-4 sm:p-6">
-        <p className="tr-display text-base font-bold text-tr-text">{t.nav.orgDirectory}</p>
+      <PageShell>
+        <PageHeader />
         {isLoading ? (
           <div className="rounded-panel border border-tr-border bg-tr-panel">
             <SkeletonRows rows={5} cols={3} />
@@ -193,24 +194,21 @@ export default function OrgDirectoryPage() {
         ) : (
           <ErrorState onRetry={() => refetch()} />
         )}
-      </div>
+      </PageShell>
     );
   }
 
   return (
-    <div className="space-y-4 p-4 sm:p-6">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <p className="tr-display text-base font-bold text-tr-text">{t.nav.orgDirectory}</p>
-          <p className="text-xs text-tr-muted">
-            Quản lý công ty, đối tác, nhà cung cấp và người liên hệ.
-          </p>
-        </div>
-        <Button variant="primary" onClick={(e) => setNewMenuAnchor(e.currentTarget)}>
-          <Plus size={16} aria-hidden="true" /> Thêm mới{' '}
-          <ChevronDown size={14} aria-hidden="true" />
-        </Button>
-      </div>
+    <PageShell>
+      <PageHeader
+        description="Quản lý công ty, đối tác, nhà cung cấp và người liên hệ."
+        actions={
+          <Button variant="primary" onClick={(e) => setNewMenuAnchor(e.currentTarget)}>
+            <Plus size={16} aria-hidden="true" /> Thêm mới{' '}
+            <ChevronDown size={14} aria-hidden="true" />
+          </Button>
+        }
+      />
 
       {!ownOrg ? (
         <div className="flex flex-wrap items-center gap-3 rounded-panel border border-tr-warning/40 bg-tr-warning/10 px-4 py-3">
@@ -711,6 +709,6 @@ export default function OrgDirectoryPage() {
           </>
         )}
       </Modal>
-    </div>
+    </PageShell>
   );
 }

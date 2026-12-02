@@ -14,7 +14,7 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { api, qs } from '../api/client';
 import { EmptyState, ErrorState, Panel, Skeleton, focusRing } from '../components/common/ui';
 import { ChartDataTable } from '../components/common/ChartDataTable';
-import { PageHeader } from '../components/common/PageShell';
+import { PageHeader, PageShell } from '../components/common/PageShell';
 import { ReportRangePicker } from '../components/common/ReportRangePicker';
 import { t } from '../i18n/vi';
 import { formatDateShort, formatPercent, todayStr } from '../lib/format';
@@ -226,9 +226,9 @@ export default function PerformancePage() {
 
   if (error)
     return (
-      <div className="p-6">
+      <PageShell>
         <ErrorState onRetry={() => refetch()} />
-      </div>
+      </PageShell>
     );
 
   const meInScope = data?.me != null && data.people.some((p) => p.contact_id === data.me);
@@ -279,7 +279,7 @@ export default function PerformancePage() {
   const onlyOne = (data?.people.length ?? 0) <= 1;
 
   return (
-    <div className="space-y-4 p-6">
+    <PageShell>
       <PageHeader
         description={
           screen === 'me'
@@ -470,7 +470,7 @@ export default function PerformancePage() {
           )}
         </>
       )}
-    </div>
+    </PageShell>
   );
 }
 

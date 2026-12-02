@@ -31,6 +31,7 @@ import {
   GroupTasks,
   roleLabel,
 } from '../components/feed/GroupPanels';
+import { PageHeader } from '../components/common/PageShell';
 
 /*
  * Bang tin nhom (1.33.0) — trao doi trong cong ty, phong ban, du an nhu mot nhom
@@ -98,11 +99,14 @@ export default function FeedPage() {
           showNavOnly ? 'block' : 'hidden'
         }`}
       >
+        {/* /feed/menu tren dien thoai chi con cot menu: h1 nam o day. */}
+        {showNavOnly && <PageHeader className="mb-4" />}
         {navColumn}
       </aside>
       {!showNavOnly && (
         <div className="tr-scroll min-w-0 flex-1 md:overflow-y-auto">
           <div className="mx-auto w-full max-w-[76rem] p-4 pb-28 md:p-6">
+            <PageHeader className="mb-4" />
             <Link
               to="/feed/menu"
               className={`mb-3 inline-flex min-h-11 items-center gap-2 rounded-control px-2 text-sm font-medium text-tr-primary md:hidden ${focusRing}`}

@@ -13,12 +13,12 @@ nhanh bạn đã ghim.
 
 Bảng theo từng người phụ trách:
 
-| Cột | Nghĩa là |
-|---|---|
+| Cột                     | Nghĩa là                              |
+| ----------------------- | ------------------------------------- |
 | **Hoàn thành trong kỳ** | Thông lượng — làm xong được bao nhiêu |
-| **Đang mở** | Khối lượng đang gánh |
-| **Quá hạn** | Phần đang trượt |
-| **Đến hạn tuần này** | Việc sắp tới, kèm tổng giờ ước lượng |
+| **Đang mở**             | Khối lượng đang gánh                  |
+| **Quá hạn**             | Phần đang trượt                       |
+| **Đến hạn tuần này**    | Việc sắp tới, kèm tổng giờ ước lượng  |
 
 > **Lưu ý** Cột giờ ước lượng hiện dấu `≥` khi chưa phải việc nào cũng có ước lượng. Một tổng cộng
 > dồn từ dữ liệu thiếu là một tổng **sai**, nên hệ thống nói rõ nó chỉ là sàn dưới thay vì đưa ra
@@ -26,8 +26,8 @@ Bảng theo từng người phụ trách:
 
 ## Phân bố số lần dời hạn
 
-Biểu đồ đếm xem có bao nhiêu việc bị dời hạn 1 lần, 2 lần, 3 lần… Đây là cách nhìn vấn đề *ước
-lượng* và *cam kết*, không phải cách chấm điểm con người: một người nhận toàn việc phụ thuộc bên
+Biểu đồ đếm xem có bao nhiêu việc bị dời hạn 1 lần, 2 lần, 3 lần… Đây là cách nhìn vấn đề _ước
+lượng_ và _cam kết_, không phải cách chấm điểm con người: một người nhận toàn việc phụ thuộc bên
 ngoài sẽ luôn có nhiều lần dời hạn hơn.
 
 ## Liên quan

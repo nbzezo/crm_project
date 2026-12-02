@@ -1,13 +1,13 @@
-Khác với [Trợ lý AI](/huong-dan?bai=tro-ly-ai) — nơi bạn *hỏi* — phần này là AI **điền hộ** vào biểu
+Khác với [Trợ lý AI](/huong-dan?bai=tro-ly-ai) — nơi bạn _hỏi_ — phần này là AI **điền hộ** vào biểu
 mẫu bạn đang mở.
 
 ## Hai chỗ dùng được
 
-| Ở đâu | Nút | Làm gì |
-|---|---|---|
-| Biểu mẫu tạo/sửa công việc | **Gợi ý bằng AI** | Đọc tiêu đề và mô tả bạn vừa gõ, điền nốt hạn, mức ưu tiên, việc cần làm, liên kết CRM |
-| Tài liệu vừa tải lên | **Đọc bằng AI** | Đọc nội dung PDF/DOCX/XLSX, rút ra tên, loại, mô tả |
-| Biểu mẫu hợp đồng | **Tải hợp đồng (AI điền)** | Rút số hợp đồng, giá trị, ngày hiệu lực từ tệp |
+| Ở đâu                      | Nút                        | Làm gì                                                                                 |
+| -------------------------- | -------------------------- | -------------------------------------------------------------------------------------- |
+| Biểu mẫu tạo/sửa công việc | **Gợi ý bằng AI**          | Đọc tiêu đề và mô tả bạn vừa gõ, điền nốt hạn, mức ưu tiên, việc cần làm, liên kết CRM |
+| Tài liệu vừa tải lên       | **Đọc bằng AI**            | Đọc nội dung PDF/DOCX/XLSX, rút ra tên, loại, mô tả                                    |
+| Biểu mẫu hợp đồng          | **Tải hợp đồng (AI điền)** | Rút số hợp đồng, giá trị, ngày hiệu lực từ tệp                                         |
 
 ## Hai luật không đổi
 

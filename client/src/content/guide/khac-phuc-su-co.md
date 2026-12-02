@@ -8,8 +8,8 @@ Gần như luôn là **phạm vi dữ liệu**, không phải lỗi.
 1. Hồ sơ đó có **người phụ trách** là ai? Bạn chỉ thấy hồ sơ của mình và của cấp dưới trong cây đơn
    vị.
 2. Trong màn hình đang mở còn **bộ lọc** nào bật không? Nút lọc hiện số bộ lọc đang bật.
-3. Nếu bạn cần quyền rộng hơn, nhờ quản trị xem lại vị trí của bạn ở *Cài đặt → Vị trí & phân
-   quyền* — xem [Tổ chức, vị trí và phân quyền](/huong-dan?bai=qt-phan-quyen).
+3. Nếu bạn cần quyền rộng hơn, nhờ quản trị xem lại vị trí của bạn ở _Cài đặt → Vị trí & phân
+   quyền_ — xem [Tổ chức, vị trí và phân quyền](/huong-dan?bai=qt-phan-quyen).
 
 > **Lưu ý** Bản ghi ngoài phạm vi trả về **"không tìm thấy"** chứ không phải "không có quyền". Nên
 > một đường link đồng nghiệp gửi có thể mở ra trang không tìm thấy — đó là thiết kế.
@@ -28,20 +28,20 @@ hình máy chủ, không phải lỗi tài khoản của bạn.
 
 1. Kiểm tra hộp thư rác.
 2. Liên kết chỉ **dùng một lần** và hết hạn sau **60 phút** — nhờ quản trị gửi lại.
-3. Nếu liên kết trỏ về một địa chỉ lạ, quản trị chưa khai **Địa chỉ ứng dụng** ở *Cài đặt → Email*.
-4. Nếu công ty chưa cấu hình SMTP, quản trị lấy liên kết ngay trên màn hình *Người dùng* và gửi tay.
+3. Nếu liên kết trỏ về một địa chỉ lạ, quản trị chưa khai **Địa chỉ ứng dụng** ở _Cài đặt → Email_.
+4. Nếu công ty chưa cấu hình SMTP, quản trị lấy liên kết ngay trên màn hình _Người dùng_ và gửi tay.
 
 ## "Tính năng AI báo lỗi"
 
 Mở trang **Trợ lý AI → tab Sử dụng** và đọc **mã lỗi** của lần gọi gần nhất. Mọi lỗi phía nhà cung
 cấp đều hiện ra ngoài thành một mã chung, nên bảng này là chỗ duy nhất thấy nguyên nhân thật.
 
-| Thường gặp | Cách xử lý |
-|---|---|
-| Chưa cấu hình API key | Quản trị nhập key ở *Cài đặt → Trợ lý AI* |
-| Hết quota | Chờ chu kỳ sau, hoặc nâng hạn mức với nhà cung cấp |
-| Tệp quá lớn | Chia nhỏ tệp hoặc bản ghi âm |
-| Model không đọc được âm thanh | Đổi model ở *Cài đặt → Ghi âm → văn bản* |
+| Thường gặp                    | Cách xử lý                                         |
+| ----------------------------- | -------------------------------------------------- |
+| Chưa cấu hình API key         | Quản trị nhập key ở _Cài đặt → Trợ lý AI_          |
+| Hết quota                     | Chờ chu kỳ sau, hoặc nâng hạn mức với nhà cung cấp |
+| Tệp quá lớn                   | Chia nhỏ tệp hoặc bản ghi âm                       |
+| Model không đọc được âm thanh | Đổi model ở _Cài đặt → Ghi âm → văn bản_           |
 
 ## "Không bật được micro"
 

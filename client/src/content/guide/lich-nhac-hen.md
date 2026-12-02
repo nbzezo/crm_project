@@ -24,10 +24,10 @@ việc không phải "làm xong" mà là "đừng quên lúc đó": gọi lại 
 
 Một công việc có hai mốc thời gian khác nhau:
 
-| Ô | Nghĩa là |
-|---|---|
+| Ô                  | Nghĩa là                   |
+| ------------------ | -------------------------- |
 | **Hạn hoàn thành** | Đến lúc này việc phải xong |
-| **Nhắc lúc** | Đến lúc này hãy gọi tôi |
+| **Nhắc lúc**       | Đến lúc này hãy gọi tôi    |
 
 Khi tới giờ của **Nhắc lúc**, hệ thống bật một popup giữa màn hình — không phải một dòng nhỏ ở góc
 dễ bị bỏ qua. Trên popup bạn hoãn lại hoặc đánh dấu hoàn thành ngay.

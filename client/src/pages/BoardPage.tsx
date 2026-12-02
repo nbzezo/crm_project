@@ -119,6 +119,8 @@ export default function BoardPage() {
         aria-label={t.common.loading}
         className="flex h-full items-start gap-3 p-3"
       >
+        {/* Route khai visibleHeading: true — luc cho ten bang van can mot h1. */}
+        <h1 className="sr-only">Chi tiết luồng việc</h1>
         {Array.from({ length: 4 }).map((_, col) => (
           <div key={col} className="w-[272px] shrink-0 space-y-2 rounded-modal bg-tr-list p-2">
             <Skeleton className="h-6 w-32" />
@@ -132,6 +134,7 @@ export default function BoardPage() {
   if (error || !board)
     return (
       <div className="p-6">
+        <h1 className="sr-only">Chi tiết luồng việc</h1>
         <ErrorState
           message={(error as Error)?.message ?? t.common.error}
           onRetry={() => queryClient.invalidateQueries({ queryKey: ['board', id] })}
@@ -154,37 +157,41 @@ export default function BoardPage() {
         >
           <ChevronLeft size={22} />
         </Link>
-        {editingName ? (
-          <input
-            autoFocus
-            value={nameDraft}
-            onChange={(e) => setNameDraft(e.target.value)}
-            onBlur={() => {
-              setEditingName(false);
-              if (nameDraft.trim() && nameDraft !== board.name)
-                patchBoard.mutate({ name: nameDraft.trim() });
-            }}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') e.currentTarget.blur();
-              if (e.key === 'Escape') setEditingName(false);
-            }}
-            className="min-w-0 max-w-[55vw] rounded-control border-2 border-white bg-white/95 px-2 py-1 text-base font-bold text-tr-text outline-none sm:max-w-xs"
-          />
-        ) : coarsePointer ? (
-          <span className="tr-display min-w-0 max-w-[55vw] truncate px-2 py-1 text-base font-bold sm:max-w-xs">
-            {board.name}
-          </span>
-        ) : (
-          <button
-            onClick={() => {
-              setNameDraft(board.name);
-              setEditingName(true);
-            }}
-            className="tr-display min-h-11 min-w-0 max-w-[55vw] truncate rounded-control px-2 py-1 text-left text-base font-bold transition hover:bg-white/20 fine:min-h-0 sm:max-w-xs"
-          >
-            {board.name}
-          </button>
-        )}
+        {/* h1 la ten bang (1.47.0): giu thanh tieu de tren nen bang, khong dung
+            PageHeader. Co chu giu nho cho vua thanh cao 48px. */}
+        <h1 className="flex min-w-0">
+          {editingName ? (
+            <input
+              autoFocus
+              value={nameDraft}
+              onChange={(e) => setNameDraft(e.target.value)}
+              onBlur={() => {
+                setEditingName(false);
+                if (nameDraft.trim() && nameDraft !== board.name)
+                  patchBoard.mutate({ name: nameDraft.trim() });
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') e.currentTarget.blur();
+                if (e.key === 'Escape') setEditingName(false);
+              }}
+              className="min-w-0 max-w-[55vw] rounded-control border-2 border-white bg-white/95 px-2 py-1 text-base font-bold text-tr-text outline-none sm:max-w-xs"
+            />
+          ) : coarsePointer ? (
+            <span className="tr-display min-w-0 max-w-[55vw] truncate px-2 py-1 text-base font-bold sm:max-w-xs">
+              {board.name}
+            </span>
+          ) : (
+            <button
+              onClick={() => {
+                setNameDraft(board.name);
+                setEditingName(true);
+              }}
+              className="tr-display min-h-11 min-w-0 max-w-[55vw] truncate rounded-control px-2 py-1 text-left text-base font-bold transition hover:bg-white/20 fine:min-h-0 sm:max-w-xs"
+            >
+              {board.name}
+            </button>
+          )}
+        </h1>
 
         <div className="hidden md:block">
           <BoardViewChip value={view} onChange={setView} />

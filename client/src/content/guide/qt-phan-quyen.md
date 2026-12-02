@@ -7,27 +7,27 @@ Phân quyền có **hai lớp**, và hiểu được chúng là hiểu được 
 
 ![Cài đặt → Sơ đồ tổ chức](/guide/img/cai-dat-so-do-to-chuc.jpg)
 
-*Cài đặt → Sơ đồ tổ chức* dựng cây đơn vị: `Công ty → Trung tâm → Khối → Phòng → Tổ → …`, **sâu bao
+_Cài đặt → Sơ đồ tổ chức_ dựng cây đơn vị: `Công ty → Trung tâm → Khối → Phòng → Tổ → …`, **sâu bao
 nhiêu cấp cũng được**.
 
-> **Lưu ý** *Loại đơn vị* chỉ là nhãn hiển thị và cũng tự thêm được. Nó **không** quyết định quyền.
+> **Lưu ý** _Loại đơn vị_ chỉ là nhãn hiển thị và cũng tự thêm được. Nó **không** quyết định quyền.
 
 ## Vị trí và ma trận quyền
 
 ![Cài đặt → Vị trí & phân quyền với ma trận nhóm chức năng × thao tác](/guide/img/cai-dat-vi-tri-quyen.jpg)
 
-*Cài đặt → Vị trí & phân quyền*: mỗi **vị trí** là một bộ quyền; người giữ vị trí nhận đúng bộ quyền
+_Cài đặt → Vị trí & phân quyền_: mỗi **vị trí** là một bộ quyền; người giữ vị trí nhận đúng bộ quyền
 đó. Thêm, **nhân bản rồi sửa**, hoặc xóa vị trí. Bảy vị trí cài sẵn chỉ là mẫu.
 
 Ma trận là **nhóm chức năng × thao tác → phạm vi**. Mỗi ô chọn một trong năm mức:
 
-| Phạm vi | Thấy / làm được với |
-|---|---|
-| **Không** | Không gì cả |
-| **Của mình** | Bản ghi mình phụ trách |
-| **Đơn vị** | Bản ghi của đơn vị mình |
+| Phạm vi           | Thấy / làm được với                    |
+| ----------------- | -------------------------------------- |
+| **Không**         | Không gì cả                            |
+| **Của mình**      | Bản ghi mình phụ trách                 |
+| **Đơn vị**        | Bản ghi của đơn vị mình                |
 | **Cả cây đơn vị** | Đơn vị mình và **mọi đơn vị cấp dưới** |
-| **Toàn công ty** | Tất cả |
+| **Toàn công ty**  | Tất cả                                 |
 
 **"Cả cây đơn vị" chính là thứ tạo nên phân cấp.** Một Trưởng phòng và một Giám đốc Khối dùng chung
 luật đó, chỉ khác điểm xuất phát trong cây.
@@ -59,7 +59,7 @@ phiên. Hệ thống cố ý không lưu đệm quyền.
 Mỗi **khách hàng, cơ hội, bảng công việc và dòng doanh thu** có một **người phụ trách**. Hồ sơ hiện
 ra với người đó và với **cấp trên của họ trong cây đơn vị**; người ở đơn vị khác không thấy.
 
-Đổi ô *Người phụ trách* trên biểu mẫu chính là **bàn giao**.
+Đổi ô _Người phụ trách_ trên biểu mẫu chính là **bàn giao**.
 
 ### Ba luật không hiển nhiên
 

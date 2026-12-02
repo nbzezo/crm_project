@@ -30,7 +30,7 @@ import {
 import { FACTOR_LABELS, QUADRANT_COLORS, QUADRANT_LABELS } from '../i18n/scoring';
 import { AssigneeChip } from '../components/tasks/AssigneePicker';
 import type { Factor, InteractionType, OrgKind, Priority, Quadrant, Stage } from '../types';
-import { PageHeader } from '../components/common/PageShell';
+import { PageHeader, PageShell } from '../components/common/PageShell';
 import { ReportRangePicker } from '../components/common/ReportRangePicker';
 import { resolveRange, type RangeKey } from '../lib/reportRange';
 import { computedAtOf, freshUrl, refreshFresh } from '../lib/freshFetch';
@@ -101,10 +101,10 @@ const AXIS_PROPS = {
  */
 export default function ReportsPage() {
   return (
-    <div className="space-y-4 p-6">
+    <PageShell>
       <PageHeader description="Tiến độ dự án và công việc theo khoảng thời gian đã chọn." />
       <ReportsContent variant="projects" />
-    </div>
+    </PageShell>
   );
 }
 

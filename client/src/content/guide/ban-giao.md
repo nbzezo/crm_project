@@ -6,7 +6,7 @@ chốt sang đội triển khai — và hệ thống **tự cảnh báo** khi n�
 ## Checklist bàn giao
 
 Mỗi cơ hội **Thành công** có một tab **Bàn giao** với danh sách mục phải hoàn thành. Danh sách lấy
-từ **bộ mẫu theo loại giải pháp** mà quản trị khai ở *Cài đặt → Bàn giao*.
+từ **bộ mẫu theo loại giải pháp** mà quản trị khai ở _Cài đặt → Bàn giao_.
 
 Những mục thường gặp trong bộ mẫu mặc định:
 
@@ -28,15 +28,15 @@ chưa — mục không bắt buộc là lời nhắc, không phải rào chắn.
 
 **SLA (ngày)** đếm từ **ngày chốt thương mại**.
 
-| Tình trạng | Hệ thống làm gì |
-|---|---|
-| Trong hạn | Không cảnh báo |
+| Tình trạng               | Hệ thống làm gì                          |
+| ------------------------ | ---------------------------------------- |
+| Trong hạn                | Không cảnh báo                           |
 | Quá SLA mà hồ sơ chưa đủ | Sinh cảnh báo ở Tổng quan và màn Đôn đốc |
-| Quá **gấp đôi** SLA | Cảnh báo nâng lên mức **nghiêm trọng** |
+| Quá **gấp đôi** SLA      | Cảnh báo nâng lên mức **nghiêm trọng**   |
 
 ## Ai sửa được bộ mẫu
 
-Cần quyền cấu hình (*Cài đặt → Bàn giao*). Sửa bộ mẫu **không** làm thay đổi checklist của các cơ
+Cần quyền cấu hình (_Cài đặt → Bàn giao_). Sửa bộ mẫu **không** làm thay đổi checklist của các cơ
 hội đã bàn giao xong trước đó.
 
 ## Liên quan

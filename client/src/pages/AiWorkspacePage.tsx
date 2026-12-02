@@ -4,7 +4,7 @@ import { Activity, Bell, Bot, DatabaseZap, Play, ShieldCheck, Sparkles } from 'l
 import { api } from '../api/client';
 import { type AiActionProposal } from '../ai/types';
 import { Button, EmptyState, FormError, Panel, Segmented } from '../components/common/ui';
-import { PageShell } from '../components/common/PageShell';
+import { PAGE_TITLE_CLASS, PageHeader, PageShell } from '../components/common/PageShell';
 import { AssistantChat } from '../components/ai/AssistantChat';
 import { ProposalCard } from '../components/ai/ProposalCard';
 import { formatDateTime } from '../lib/format';
@@ -104,8 +104,8 @@ export default function AiWorkspacePage() {
     return (
       <div className="flex h-full min-h-0 flex-col max-md:max-h-[calc(var(--tr-vvh)-3.5rem-var(--tr-tabbar-h))] [html[data-keyboard-open]_&]:max-h-[calc(var(--tr-vvh)-3.5rem)]">
         <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-tr-border px-4 py-2.5">
-          <h1 className="tr-display inline-flex items-center gap-2 text-base font-bold tracking-tight text-tr-text">
-            <Sparkles size={16} className="text-tr-primary" aria-hidden="true" />
+          <h1 className={`${PAGE_TITLE_CLASS} inline-flex items-center gap-2`}>
+            <Sparkles size={20} className="text-tr-primary" aria-hidden="true" />
             Trợ lý công việc &amp; CRM
           </h1>
           {tabs}
@@ -119,20 +119,12 @@ export default function AiWorkspacePage() {
 
   return (
     <PageShell width="content">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-tr-primary/10 px-2.5 py-1 text-xs font-semibold text-tr-primary">
-            <Sparkles size={14} /> AI Copilot
-          </span>
-          <h1 className="tr-display mt-2 text-2xl font-bold tracking-tight text-tr-text">
-            Trợ lý công việc &amp; CRM
-          </h1>
-          <p className="mt-1 text-sm text-tr-muted">
-            Hỏi dữ liệu, duyệt hành động và theo dõi automation trong một không gian an toàn.
-          </p>
-        </div>
-        {tabs}
-      </header>
+      <PageHeader
+        title="Trợ lý công việc & CRM"
+        description="Hỏi dữ liệu, duyệt hành động và theo dõi automation trong một không gian an toàn."
+        actions={tabs}
+        align="center"
+      />
 
       {tab === 'operations' && <OperationsTab />}
       {tab === 'usage' && <UsageTab />}

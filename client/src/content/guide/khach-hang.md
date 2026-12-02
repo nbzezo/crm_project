@@ -6,20 +6,21 @@ nằm trong một sổ danh bạ dùng chung với phần công việc.
 ## Danh sách khách hàng
 
 Dải chỉ số đầu trang: **Tổng khách hàng · Tiềm năng · Có cơ hội mở · Cần theo dõi · Không tương tác
+
 > 30 ngày**. Bấm một ô là lọc theo ô đó.
 
 Các cột trong bảng:
 
-| Cột | Nghĩa là |
-|---|---|
-| **Khách hàng** | Tên, ngành nghề và điện thoại |
-| **Trạng thái** | Tiềm năng · Khách hàng · Ngừng hợp tác |
-| **Sức khỏe** | Dấu hiệu cần chú ý: có việc quá hạn, cơ hội đang chững, rủi ro |
-| **Cơ hội** | Số cơ hội đang mở và tổng giá trị |
-| **Công việc** | Số việc đang mở, kèm số quá hạn |
-| **Tương tác cuối** | Lần gần nhất có ai đó ghi tương tác |
-| **Việc tiếp theo** | Việc hoặc nhắc hẹn sắp tới |
-| **Đã chốt** | Giá trị đã chốt được với khách này |
+| Cột                | Nghĩa là                                                       |
+| ------------------ | -------------------------------------------------------------- |
+| **Khách hàng**     | Tên, ngành nghề và điện thoại                                  |
+| **Trạng thái**     | Tiềm năng · Khách hàng · Ngừng hợp tác                         |
+| **Sức khỏe**       | Dấu hiệu cần chú ý: có việc quá hạn, cơ hội đang chững, rủi ro |
+| **Cơ hội**         | Số cơ hội đang mở và tổng giá trị                              |
+| **Công việc**      | Số việc đang mở, kèm số quá hạn                                |
+| **Tương tác cuối** | Lần gần nhất có ai đó ghi tương tác                            |
+| **Việc tiếp theo** | Việc hoặc nhắc hẹn sắp tới                                     |
+| **Đã chốt**        | Giá trị đã chốt được với khách này                             |
 
 > **Mẹo** Bấm **tên khách hàng** để xem nhanh ngay trong danh sách mà không rời trang; bấm vào dòng
 > để mở hẳn hồ sơ.
@@ -47,7 +48,7 @@ Mỗi người liên hệ có: chức vụ, phòng ban, Zalo, LinkedIn, **vai tr
 
 ## Nội bộ & đối tác
 
-Màn hình *Nội bộ & đối tác* là cùng một sổ danh bạ, nhìn ở góc khác: ngoài khách hàng, nó chứa cả
+Màn hình _Nội bộ & đối tác_ là cùng một sổ danh bạ, nhìn ở góc khác: ngoài khách hàng, nó chứa cả
 **công ty tôi**, **đối tác** và **nhà cung cấp**, phân biệt bằng loại tổ chức.
 
 - Chỉ tổ chức loại **Khách hàng** mới vào pipeline, doanh thu và báo cáo CRM.

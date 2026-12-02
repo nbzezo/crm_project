@@ -15,7 +15,7 @@ import { Button, EmptyState, ErrorState, Skeleton, focusRing } from '../componen
 import { t } from '../i18n/vi';
 import { STAR_COLOR } from '../theme/palettes';
 import type { Board, Customer } from '../types';
-import { PageHeader } from '../components/common/PageShell';
+import { PageHeader, PageShell } from '../components/common/PageShell';
 
 export default function BoardsPage() {
   const queryClient = useQueryClient();
@@ -87,7 +87,7 @@ export default function BoardsPage() {
   }, [others]);
 
   return (
-    <div className="p-6">
+    <PageShell spacing="none">
       <PageHeader
         className="mb-5"
         description="Mỗi luồng việc là một mảng công việc có quy trình (các cột) riêng. Luồng việc có mốc bàn giao là một giai đoạn của dự án."
@@ -274,7 +274,7 @@ export default function BoardsPage() {
           </button>
         </div>
       </Popover>
-    </div>
+    </PageShell>
   );
 }
 

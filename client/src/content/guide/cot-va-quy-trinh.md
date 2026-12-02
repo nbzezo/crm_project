@@ -1,4 +1,4 @@
-Bảng Kanban cho bạn tự do xếp cột thế nào cũng được, còn báo cáo lại cần biết một việc *thật sự*
+Bảng Kanban cho bạn tự do xếp cột thế nào cũng được, còn báo cáo lại cần biết một việc _thật sự_
 đang ở trạng thái nào. Hai thứ đó khớp nhau nhờ một thiết lập: **cột này nghĩa là…**
 
 ## Cho cột một ý nghĩa
@@ -21,12 +21,12 @@ Nhờ vậy vòng đời công việc chỉ có **một nguồn sự thật**, d
 Cột để trống mục này vẫn dùng bình thường: "Kho ý tưởng", "Theo khách", "Chờ báo giá"… Kéo thẻ vào
 đó **không** đụng đến trạng thái của việc.
 
-> **Mẹo** Dùng cột không ánh xạ cho những chỗ xếp việc theo *chủ đề* chứ không theo *tiến độ*. Đó
+> **Mẹo** Dùng cột không ánh xạ cho những chỗ xếp việc theo _chủ đề_ chứ không theo _tiến độ_. Đó
 > chính là cách giữ được tự do bố cục kiểu Trello mà không làm báo cáo sai.
 
 ## Trạng thái và ý nghĩa của trạng thái
 
-Danh sách trạng thái là **phẳng** và do quản trị cấu hình ở *Cài đặt → Trạng thái công việc*. Mỗi
+Danh sách trạng thái là **phẳng** và do quản trị cấu hình ở _Cài đặt → Trạng thái công việc_. Mỗi
 trạng thái mang một **ý nghĩa** trong nhóm cố định sau:
 
 Chưa bắt đầu · Đang thực hiện · Chờ bên ngoài · Bị chặn · Chờ duyệt · Hoàn thành
@@ -42,14 +42,14 @@ Báo cáo và nhắc việc đọc **ý nghĩa**, không đọc tên. Nên công
 Một **quy trình** là danh sách bước làm lần lượt của **một công việc**, trong **một trạng thái**. Nó
 nằm bên trong thẻ và **không** thay cho cột.
 
-| Khái niệm | Chia theo | Nằm ở |
-|---|---|---|
-| **Luồng việc** (bảng) | Mảng công việc | Cả một mảng việc |
-| **Cột** | Trạng thái | Trong một luồng |
-| **Quy trình** (bước) | Phần việc của một trạng thái | Trong một công việc |
-| **Giai đoạn** | Luồng việc có mốc bàn giao | Trong một dự án |
+| Khái niệm             | Chia theo                    | Nằm ở               |
+| --------------------- | ---------------------------- | ------------------- |
+| **Luồng việc** (bảng) | Mảng công việc               | Cả một mảng việc    |
+| **Cột**               | Trạng thái                   | Trong một luồng     |
+| **Quy trình** (bước)  | Phần việc của một trạng thái | Trong một công việc |
+| **Giai đoạn**         | Luồng việc có mốc bàn giao   | Trong một dự án     |
 
-Mẫu quy trình theo từng trạng thái khai ở *Cài đặt → Quy trình công việc*. Khi một việc bước vào
+Mẫu quy trình theo từng trạng thái khai ở _Cài đặt → Quy trình công việc_. Khi một việc bước vào
 trạng thái đó, các bước của mẫu xuất hiện trong thẻ.
 
 > **Cảnh báo** "Giai đoạn" của **cơ hội** (stage trong pipeline bán hàng) là khái niệm hoàn toàn

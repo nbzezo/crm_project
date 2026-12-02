@@ -6,7 +6,7 @@ import { api } from '../api/client';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
 import { Tabs } from '../components/common/Tabs';
 import { Popover, PopoverItem, usePopover } from '../components/common/Popover';
-import { PageShell } from '../components/common/PageShell';
+import { PAGE_TITLE_CLASS, PageShell } from '../components/common/PageShell';
 import { Breadcrumbs } from '../components/common/Breadcrumbs';
 import {
   Button,
@@ -109,9 +109,7 @@ export default function ProjectDetailPage() {
       <div className="flex flex-wrap items-start gap-3">
         <div className="min-w-56 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="tr-display tr-display-page text-2xl font-semibold tracking-tight text-tr-text">
-              {project.name}
-            </h1>
+            <h1 className={PAGE_TITLE_CLASS}>{project.name}</h1>
             <HealthBadge health={project.health} />
             {!!project.is_archived && (
               <span className="rounded-full bg-tr-hover px-2 py-0.5 text-xs text-tr-muted">

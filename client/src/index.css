@@ -1031,6 +1031,23 @@ select.tr-field-control {
   }
 }
 
+/* Tieu de trang trung ten voi thanh tren cung (PageHeader): duoi md chi con cho
+   trinh doc man hinh — thanh tren da hien dung ten do, lap lai la mat mot hang.
+   Theme Don sac giu tieu de lon tren mobile theo mockup 1a/1e. */
+@media (max-width: 767px) {
+  :root:not([data-theme='mono']) .tr-title-dup {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
+}
+
 /* Huy hieu dem tren icon (chuong thong bao, thanh tab mobile, menu Them): ngoai le
    duy nhat cua thang chu >= 12px — o 12px so "99+" tran khoi vong tron 16px. Dat
    ten o day thay vi `text-[10px]` tuy y (check-ui-system chan text-[Npx] < 12). */

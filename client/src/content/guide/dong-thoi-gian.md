@@ -38,7 +38,7 @@ Phân bố số lần dời hạn xem ở [Bàn làm việc và Hiệu suất](/
 Mỗi việc có **ước lượng** (giờ) và **giờ đã dùng**. Hai con số này nuôi cột khối lượng tuần ở trang
 Hiệu suất.
 
-> **Mẹo** Nếu không có thói quen ước lượng mọi việc, hãy ước lượng *một phần* — hệ thống hiện dấu
+> **Mẹo** Nếu không có thói quen ước lượng mọi việc, hãy ước lượng _một phần_ — hệ thống hiện dấu
 > `≥` ở các tổng để nói rõ con số là sàn dưới, nên dữ liệu thiếu vẫn dùng được mà không gây hiểu lầm.
 
 ## Dòng thời gian của một bảng

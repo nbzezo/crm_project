@@ -1,7 +1,7 @@
 Màn hình **Đôn đốc** trả lời câu hỏi **"hôm nay tôi phải đôn đốc ai"**. Nó gom những việc đang nằm
 ở người khác, nhóm theo người phụ trách, và ghi lại bạn đã đôn đốc ai bao nhiêu lần.
 
-> **Lưu ý** Trước bản 1.42.0 màn này tên là *Nhắc người khác*. Đổi tên để chữ "nhắc" chỉ dùng cho
+> **Lưu ý** Trước bản 1.42.0 màn này tên là _Nhắc người khác_. Đổi tên để chữ "nhắc" chỉ dùng cho
 > **nhắc hẹn** — lời nhắc gửi cho chính bạn. Xem [Lịch và nhắc hẹn](/huong-dan?bai=lich-nhac-hen).
 
 ![Màn hình Đôn đốc, nhóm theo người phụ trách](/guide/img/nhac-nguoi-khac.jpg)

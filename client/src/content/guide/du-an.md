@@ -7,14 +7,14 @@ chủ dự án, và có một chỉ báo sức khỏe tính từ chính công vi
 
 Bấm **Dự án mới** ở góc trên bên phải, rồi điền:
 
-| Ô | Dùng để |
-|---|---|
-| **Tên** và **mã** | Nhận ra dự án trong danh sách và trong báo cáo |
-| **Khách hàng** | Nối dự án với hồ sơ CRM |
-| **Chủ dự án** | Người chịu trách nhiệm, cũng là người phụ trách bản ghi |
-| **Ngày kế hoạch** | Cam kết ban đầu |
-| **Ngày thực tế** | Thực tế diễn ra, đặt **cạnh** ngày kế hoạch chứ không ghi đè lên |
-| **Ngân sách** | Để đối chiếu với chi phí |
+| Ô                 | Dùng để                                                          |
+| ----------------- | ---------------------------------------------------------------- |
+| **Tên** và **mã** | Nhận ra dự án trong danh sách và trong báo cáo                   |
+| **Khách hàng**    | Nối dự án với hồ sơ CRM                                          |
+| **Chủ dự án**     | Người chịu trách nhiệm, cũng là người phụ trách bản ghi          |
+| **Ngày kế hoạch** | Cam kết ban đầu                                                  |
+| **Ngày thực tế**  | Thực tế diễn ra, đặt **cạnh** ngày kế hoạch chứ không ghi đè lên |
+| **Ngân sách**     | Để đối chiếu với chi phí                                         |
 
 Khi tạo, hệ thống **gợi ý** đi theo Model A (dự án lớn) hay Model B (dự án nhỏ) — xem
 [Giai đoạn và Model A/B](/huong-dan?bai=giai-doan-model).
@@ -33,11 +33,11 @@ Mỗi thẻ trong danh sách hiện:
 
 Sức khỏe **tính khi đọc**, không phải một ô ai đó tự đặt:
 
-| Màu | Khi nào |
-|---|---|
-| **Đỏ** | Quá hạn kế hoạch, **hoặc** có việc đang bị chặn |
+| Màu      | Khi nào                                                                       |
+| -------- | ----------------------------------------------------------------------------- |
+| **Đỏ**   | Quá hạn kế hoạch, **hoặc** có việc đang bị chặn                               |
 | **Vàng** | Có việc quá hạn, **hoặc** đã tiêu quá 80% quỹ thời gian mà chưa xong 60% việc |
-| **Xanh** | Còn lại |
+| **Xanh** | Còn lại                                                                       |
 
 > **Lưu ý** Vì sức khỏe tính từ dữ liệu, cách duy nhất để một dự án chuyển sang xanh là xử lý việc
 > quá hạn và gỡ việc bị chặn — không có nút nào đổi màu trực tiếp.

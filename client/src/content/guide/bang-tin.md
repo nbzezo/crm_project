@@ -17,7 +17,7 @@ tối đa 6 ảnh rồi hiện huy hiệu `+N`). Bấm vào một ảnh để m�
 
 Bình luận **hiện sẵn** dưới mỗi bài, không phải bấm mới thấy — một cuộc trao đổi mà phải bấm mới
 đọc được thì coi như không có ai đọc. Khi bài có nhiều bình luận, phần cũ được gom lại sau một nút
-*xem thêm*.
+_xem thêm_.
 
 ## Xem trước liên kết
 

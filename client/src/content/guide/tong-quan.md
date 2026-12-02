@@ -5,22 +5,22 @@ trên trang đều bấm được để đi tới đúng danh sách đằng sau 
 
 ## Ba tab của trang
 
-| Tab | Nhìn vào |
-|---|---|
-| **Toàn cảnh** | Hôm nay: việc cần xử lý, nhắc hẹn, pipeline |
-| **Trọng tâm** | Một kỳ bạn chọn (tuần, tháng, quý) đã làm được gì |
-| **Báo cáo tổng** | Số liệu gộp của cả hệ thống |
+| Tab              | Nhìn vào                                          |
+| ---------------- | ------------------------------------------------- |
+| **Toàn cảnh**    | Hôm nay: việc cần xử lý, nhắc hẹn, pipeline       |
+| **Trọng tâm**    | Một kỳ bạn chọn (tuần, tháng, quý) đã làm được gì |
+| **Báo cáo tổng** | Số liệu gộp của cả hệ thống                       |
 
 Góc trên bên phải có ngày hiện tại, nút **Tóm tắt AI** (nhờ AI tóm tắt tình hình) và nút làm mới.
 
 ## Dải chỉ số
 
-| Ô | Nghĩa là |
-|---|---|
-| **Việc hôm nay** | Số việc đến hạn hôm nay, kèm số đã xong |
-| **Quá hạn** | Việc đã qua hạn, kèm "cũ nhất N ngày" |
-| **Đôn đốc** | Số việc đang nằm ở người khác cần bạn đôn đốc |
-| **Pipeline** | Tổng giá trị cơ hội đang mở, kèm **giá trị có trọng số** |
+| Ô                | Nghĩa là                                                 |
+| ---------------- | -------------------------------------------------------- |
+| **Việc hôm nay** | Số việc đến hạn hôm nay, kèm số đã xong                  |
+| **Quá hạn**      | Việc đã qua hạn, kèm "cũ nhất N ngày"                    |
+| **Đôn đốc**      | Số việc đang nằm ở người khác cần bạn đôn đốc            |
+| **Pipeline**     | Tổng giá trị cơ hội đang mở, kèm **giá trị có trọng số** |
 
 > **Lưu ý** Tổng pipeline và pipeline **có trọng số** (cộng giá trị × xác suất) được phép chênh nhau
 > nhiều. Khoảng chênh đó chính là phép đo: nó cho biết phần lớn giá trị đang ở giai đoạn sớm hay

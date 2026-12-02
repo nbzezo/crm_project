@@ -1,16 +1,16 @@
-Màn hình Doanh thu là bảng **12 tháng**, mỗi dòng là một cặp *khách hàng × dịch vụ*. Mỗi tháng
+Màn hình Doanh thu là bảng **12 tháng**, mỗi dòng là một cặp _khách hàng × dịch vụ_. Mỗi tháng
 không phải một con số, mà là **một khoản tiền có trạng thái**.
 
 ![Trang Doanh thu với bộ lọc và phễu theo trạng thái](/guide/img/doanh-thu-bang.jpg)
 
 ## Bốn tab
 
-| Tab | Nhìn vào |
-|---|---|
-| **Doanh thu tổng** | Gộp tất cả |
-| **Mới + Mở rộng** | Phần tăng thêm trong năm |
-| **Doanh thu nền** | Phần định kỳ đã có từ trước |
-| **KPI** | So với kế hoạch |
+| Tab                | Nhìn vào                    |
+| ------------------ | --------------------------- |
+| **Doanh thu tổng** | Gộp tất cả                  |
+| **Mới + Mở rộng**  | Phần tăng thêm trong năm    |
+| **Doanh thu nền**  | Phần định kỳ đã có từ trước |
+| **KPI**            | So với kế hoạch             |
 
 ## Vòng đời của một khoản tiền
 
@@ -45,7 +45,7 @@ Ba cách, từ nhanh đến chi tiết:
 ## Các con số tổng
 
 Tổng theo dòng, theo tháng và cả năm; **phễu lũy kế** theo trạng thái; **tỷ lệ thu tiền**; và biểu
-đồ cột chồng theo trạng thái. Phần *Cơ cấu doanh thu theo nhóm* tách Mới / Mở rộng / Nền.
+đồ cột chồng theo trạng thái. Phần _Cơ cấu doanh thu theo nhóm_ tách Mới / Mở rộng / Nền.
 
 ## Nhập và xuất
 

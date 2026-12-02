@@ -35,7 +35,7 @@ import { formatDate, formatVND, formatVNDShort } from '../lib/format';
 import { useUiStore } from '../stores/uiStore';
 import { ShareDialog, useCanShare } from '../components/share/ShareButton';
 import type { Contract } from '../types';
-import { PageHeader } from '../components/common/PageShell';
+import { PageHeader, PageShell } from '../components/common/PageShell';
 
 /* Lazy: modal chi tai khi nguoi dung mo. Nhap tinh thi chunk cua no nam
    trong bundle cua trang du phan lon luot xem khong bao gio mo toi. */
@@ -157,7 +157,7 @@ export default function ContractsPage() {
   const menuTarget = menuFor ? (contracts.find((c) => c.id === menuFor.id) ?? null) : null;
 
   return (
-    <div className="space-y-4 p-6">
+    <PageShell>
       <PageHeader description="Hợp đồng đã ký, giá trị và lịch gia hạn." />
       {/* FR-REN-01: danh sách hợp đồng sắp hết hạn theo 3 mốc — panel gọn, ưu tiên mật độ thông tin.
           Khi KHONG co hop dong nao sap het han, khoi nay thu thanh mot dong chu
@@ -206,8 +206,8 @@ export default function ContractsPage() {
         </Panel>
       )}
 
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className="text-base font-bold text-tr-text">Hợp đồng</p>
+      {/* Bo tieu de muc "Hợp đồng" trung ten trang; chi giu dong tong hop. */}
+      <div className="flex flex-wrap items-baseline justify-end gap-2">
         {!isLoading && !error && (
           <p className="text-xs text-tr-muted">
             {filteredContracts.length} hợp đồng · Tổng giá trị {formatVNDShort(totalValue)} ·{' '}
@@ -556,7 +556,7 @@ export default function ContractsPage() {
           </PopoverItem>
         </Popover>
       )}
-    </div>
+    </PageShell>
   );
 }
 

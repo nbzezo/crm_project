@@ -3,15 +3,15 @@ Báo giá là con số bạn **gửi**; hợp đồng là cam kết đã **ký**
 
 ## Báo giá
 
-Mở từ tab *Báo giá* trong hồ sơ khách hàng, hoặc từ trang chi tiết cơ hội.
+Mở từ tab _Báo giá_ trong hồ sơ khách hàng, hoặc từ trang chi tiết cơ hội.
 
-| Ô | Ghi chú |
-|---|---|
-| **Mã báo giá** | Tự sinh theo quy ước của hệ thống |
-| **Phiên bản** | **Tự tăng** mỗi lần bạn tạo bản mới cho cùng một cơ hội |
-| **Hiệu lực đến** | Ngày báo giá hết giá trị |
-| **Trạng thái** | 6 trạng thái, từ nháp đến được chấp nhận hoặc bị từ chối |
-| **Tệp đính kèm** | Bản PDF đã gửi cho khách |
+| Ô                | Ghi chú                                                  |
+| ---------------- | -------------------------------------------------------- |
+| **Mã báo giá**   | Tự sinh theo quy ước của hệ thống                        |
+| **Phiên bản**    | **Tự tăng** mỗi lần bạn tạo bản mới cho cùng một cơ hội  |
+| **Hiệu lực đến** | Ngày báo giá hết giá trị                                 |
+| **Trạng thái**   | 6 trạng thái, từ nháp đến được chấp nhận hoặc bị từ chối |
+| **Tệp đính kèm** | Bản PDF đã gửi cho khách                                 |
 
 > **Mẹo** Đừng sửa đè lên báo giá cũ khi khách yêu cầu đổi giá — tạo **phiên bản mới**. Sáu tháng
 > sau, khi có tranh cãi về con số đã gửi, lịch sử phiên bản là thứ duy nhất trả lời được.

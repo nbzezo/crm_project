@@ -1,4 +1,5 @@
 import { LazyCalendarView } from '../components/calendar/LazyCalendarView';
+import { PageHeader } from '../components/common/PageShell';
 
 /**
  * Lịch toàn cục: công việc + nhắc hẹn + ngày chốt cơ hội + hạn hợp đồng.
@@ -12,6 +13,7 @@ export default function CalendarPage() {
   return (
     /* Route `fullHeight`: le duoi tren desktop chua cho nut "Tạo nhanh". */
     <div className="flex h-full min-h-[520px] flex-col p-4 sm:p-6 md:pb-[var(--tr-fab-clearance)]">
+      <PageHeader className="mb-3" />
       <LazyCalendarView />
     </div>
   );

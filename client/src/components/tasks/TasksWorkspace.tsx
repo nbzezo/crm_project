@@ -41,7 +41,7 @@ import { Combobox } from '../common/Combobox';
 import { LoadMoreSentinel } from '../common/LoadMoreSentinel';
 import { useTaskCounts, type TaskCounts } from '../../hooks/useTaskCounts';
 import { Popover, usePopover } from '../common/Popover';
-import { PageShell } from '../common/PageShell';
+import { PAGE_TITLE_CLASS, PageShell } from '../common/PageShell';
 import { Button, ErrorState, Select, SkeletonRows, focusRing } from '../common/ui';
 import { parseAssigneeFilter } from '../kanban/BoardFilter';
 import { useAssignees } from './AssigneePicker';
@@ -761,7 +761,7 @@ export function TasksWorkspace() {
                   {/* sr-only (khong phai `hidden`) duoi lg: header mobile da du cho, nhung
                       trang van can mot <h1> cho trinh doc man hinh va dieu huong theo
                       tieu de — App chi chen h1 du phong khi route khong khai visibleHeading. */}
-                  <h1 className="tr-display truncate text-lg font-semibold text-tr-text max-lg:sr-only">
+                  <h1 className={`${PAGE_TITLE_CLASS} truncate max-lg:sr-only`}>
                     {scope === 'activity'
                       ? 'Hoạt động công việc'
                       : scope === 'completed'

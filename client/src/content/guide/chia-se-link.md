@@ -17,15 +17,15 @@ Người nhận mở link thấy đúng một trang xem, không vào được ph
 
 ## Link này cho phép gì
 
-| Được | Không được |
-|---|---|
-| Xem nội dung | Sửa bất cứ thứ gì |
-| Tải tệp đính kèm của chính hồ sơ đó | Xem hồ sơ khác |
+| Được                                 | Không được                   |
+| ------------------------------------ | ---------------------------- |
+| Xem nội dung                         | Sửa bất cứ thứ gì            |
+| Tải tệp đính kèm của chính hồ sơ đó  | Xem hồ sơ khác               |
 | Xem trước ảnh và PDF ngay trên trang | Thấy dữ liệu khách hàng khác |
 
 ## Quản lý và thu hồi
 
-Mọi link đã tạo nằm ở *Cài đặt → Liên kết chia sẻ*. Ở đó **thu hồi** được từng link; thu hồi xong,
+Mọi link đã tạo nằm ở _Cài đặt → Liên kết chia sẻ_. Ở đó **thu hồi** được từng link; thu hồi xong,
 ai giữ đường dẫn cũ cũng không mở được nữa. Mỗi dòng còn cho biết link đã được mở bao nhiêu lượt và
 **gia hạn** thêm được.
 
@@ -40,7 +40,7 @@ ai giữ đường dẫn cũ cũng không mở được nữa. Mỗi dòng còn 
   dùng để mở link được.
 - Trang công khai chạy trong chế độ hạn chế của trình duyệt (không chạy mã từ tệp đính kèm), trừ
   PDF được xem bằng trình đọc sẵn có.
-- Ai tạo được link thì cũng phải vào được *Cài đặt → Liên kết chia sẻ* để thu hồi — đó là lý do mục
+- Ai tạo được link thì cũng phải vào được _Cài đặt → Liên kết chia sẻ_ để thu hồi — đó là lý do mục
   này hiện với cả người không phải quản trị.
 
 ## Liên quan
