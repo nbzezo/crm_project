@@ -140,6 +140,18 @@ for (const file of await walk(sourceRoot)) {
         );
       }
     }
+    /* Mot dai tab duy nhat (1.47.0): tablist tu viet thuong thieu dieu huong mui ten,
+       Home/End hoac lien ket aria-controls. Noi dung khac nhau -> Tabs; cung du lieu
+       khac cach xem -> Segmented. */
+    if (
+      /\.tsx$/.test(relative) &&
+      relative !== path.join('components', 'common', 'Tabs.tsx') &&
+      /role=["'{`]+tablist/.test(codeLines[index] ?? '')
+    ) {
+      findings.push(
+        `${relative}:${index + 1} tự dựng role="tablist"; dùng Tabs (nội dung khác nhau) hoặc Segmented (cách xem).`
+      );
+    }
     if (/\.tsx$/.test(relative) && TAILWIND_DEFAULT_COLOR.test(codeLines[index] ?? '')) {
       findings.push(
         `${relative}:${index + 1} dùng màu Tailwind mặc định; hãy dùng token tr-* (đổi theo theme, có kiểm tương phản).`
