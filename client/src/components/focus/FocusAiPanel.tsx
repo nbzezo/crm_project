@@ -24,6 +24,7 @@ import type { FocusData, FocusMode, FocusPlan } from './focusTypes';
 import { useOpenItem } from './FocusItemRow';
 import { dayMonth, weekdayShort } from './focusPeriod';
 import { focusPlanKey, focusPlanUrl, planStatus } from './focusPlanStatus';
+import { Spinner } from '../common/Spinner';
 
 function Section({
   icon: Icon,
@@ -188,11 +189,7 @@ export function FocusAiPanel({ data, mode }: { data: FocusData; mode: FocusMode 
             disabled={generate.isPending}
             onClick={() => generate.mutate()}
           >
-            <RefreshCw
-              size={14}
-              className={generate.isPending ? 'animate-spin' : ''}
-              aria-hidden="true"
-            />
+            <Spinner icon={RefreshCw} size={14} spinning={generate.isPending} />
             {generate.isPending ? 'Đang phân tích…' : 'Phân tích lại'}
           </Button>
         </span>
@@ -222,11 +219,7 @@ export function FocusAiPanel({ data, mode }: { data: FocusData; mode: FocusMode 
             disabled={generate.isPending}
             onClick={() => generate.mutate()}
           >
-            <RefreshCw
-              size={14}
-              className={generate.isPending ? 'animate-spin' : ''}
-              aria-hidden="true"
-            />
+            <Spinner icon={RefreshCw} size={14} spinning={generate.isPending} />
             {generate.isPending ? 'Đang phân tích…' : 'Phân tích lại'}
           </Button>
         </div>

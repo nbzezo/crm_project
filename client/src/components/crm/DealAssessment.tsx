@@ -12,7 +12,6 @@ import {
   CheckCircle2,
   CircleHelp,
   ListPlus,
-  Loader2,
   Sparkles,
   Trash2,
   UserRound,
@@ -60,6 +59,7 @@ import type {
   DealDecisionKind,
   Factor,
 } from '../../types';
+import { Spinner } from '../common/Spinner';
 
 const QUESTIONS: AssessmentQuestion[] = ['need', 'compete', 'close', 'worth'];
 
@@ -285,11 +285,7 @@ function VerdictPanel({
         )}
         {canUseAi && (
           <Button size="sm" className="ml-auto" disabled={ai.isPending} onClick={() => ai.mutate()}>
-            {ai.isPending ? (
-              <Loader2 size={14} className="animate-spin" aria-hidden="true" />
-            ) : (
-              <Sparkles size={14} aria-hidden="true" />
-            )}
+            {ai.isPending ? <Spinner size={14} /> : <Sparkles size={14} aria-hidden="true" />}
             {ai.isPending ? 'AI đang đọc hồ sơ…' : 'AI đánh giá'}
           </Button>
         )}

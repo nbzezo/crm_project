@@ -5,7 +5,7 @@ import { api } from '../../api/client';
 import { usePermission } from '../../lib/permissions';
 import { useUiStore } from '../../stores/uiStore';
 import { Modal } from '../common/Modal';
-import { Button, FormError, Input } from '../common/ui';
+import { Button, FormError, Input, SkeletonList } from '../common/ui';
 
 interface DigestSettings {
   enabled: boolean;
@@ -96,7 +96,7 @@ export function FocusDigestDialog({ open, onClose }: { open: boolean; onClose: (
       }
     >
       {!form ? (
-        <p className="text-sm text-tr-muted">Đang tải…</p>
+        <SkeletonList lines={4} />
       ) : (
         <div className="space-y-3">
           {connection && !connected && (

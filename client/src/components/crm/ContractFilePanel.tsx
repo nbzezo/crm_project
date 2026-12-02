@@ -1,14 +1,7 @@
 import { useRef, useState, type DragEvent } from 'react';
-import {
-  AlertTriangle,
-  FileText,
-  Loader2,
-  RefreshCw,
-  Sparkles,
-  UploadCloud,
-  X,
-} from 'lucide-react';
+import { AlertTriangle, FileText, RefreshCw, Sparkles, UploadCloud, X } from 'lucide-react';
 import { Button } from '../common/ui';
+import { Spinner } from '../common/Spinner';
 
 /** Kết quả AI đọc hợp đồng — khớp `ContractExtraction` ở server/services/ai/contractExtract.ts. */
 export interface ContractExtraction {
@@ -162,7 +155,7 @@ export function ContractFilePanel({
 
       {status === 'reading' && (
         <p role="status" className="flex items-center gap-2 text-xs text-tr-subtle">
-          <Loader2 size={14} className="animate-spin" aria-hidden="true" />
+          <Spinner size={14} />
           AI đang đọc hợp đồng… có thể mất vài chục giây với tệp scan. Bạn vẫn có thể nhập tay bên
           dưới.
         </p>

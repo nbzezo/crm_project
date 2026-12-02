@@ -18,7 +18,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { Button, IconButton, Input, Select, focusRing } from '../common/ui';
+import { Button, focusRing, IconButton, Input, Select, SkeletonList } from '../common/ui';
 import { Modal } from '../common/Modal';
 import { ConfirmDialog } from '../common/ConfirmDialog';
 import { Popover, PopoverItem, usePopover } from '../common/Popover';
@@ -1081,7 +1081,7 @@ function AcksDialog({ postId, onClose }: { postId: number; onClose: () => void }
   return (
     <Modal open onClose={onClose} title="Xác nhận đã đọc" width="max-w-lg">
       {acks.isLoading ? (
-        <p className="text-sm text-tr-muted">Đang tải…</p>
+        <SkeletonList />
       ) : (
         <div className="space-y-4">
           <section>

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Search, Upload } from 'lucide-react';
 import { Modal } from '../common/Modal';
-import { Button, focusRing } from '../common/ui';
+import { Button, focusRing, SkeletonList } from '../common/ui';
 import { Tabs } from '../common/Tabs';
 import { feedApi, fileSize, relativeTime, type PickerDoc } from '../../lib/feed';
 import { FileTypeIcon, SourceBadge } from './FeedBits';
@@ -229,7 +229,7 @@ export function AttachPicker({
               </label>
               <div className="max-h-[22rem] overflow-y-auto rounded-panel border border-tr-border">
                 {docs.isLoading ? (
-                  <p className="p-4 text-sm text-tr-muted">Đang tải…</p>
+                  <SkeletonList className="p-4" />
                 ) : (docs.data ?? []).length === 0 ? (
                   <p className="p-4 text-sm text-tr-muted">
                     {source === 'mine'

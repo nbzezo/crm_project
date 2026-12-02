@@ -2,7 +2,16 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Download, Lock, Search, UserPlus, X } from 'lucide-react';
-import { Button, EmptyState, IconButton, Input, Select, Textarea, focusRing } from '../common/ui';
+import {
+  Button,
+  EmptyState,
+  focusRing,
+  IconButton,
+  Input,
+  Select,
+  SkeletonList,
+  Textarea,
+} from '../common/ui';
 import { Modal } from '../common/Modal';
 import { ConfirmDialog } from '../common/ConfirmDialog';
 import { useUiStore } from '../../stores/uiStore';
@@ -80,7 +89,7 @@ export function GroupFiles({ group }: { group: GroupDetail }) {
         </label>
       </div>
       {files.isLoading ? (
-        <p className="text-sm text-tr-muted">Đang tải…</p>
+        <SkeletonList />
       ) : rows.length === 0 ? (
         <EmptyState
           message="Chưa có tệp nào"
@@ -419,7 +428,7 @@ export function GroupEvents({ groupId }: { groupId?: number }) {
     queryKey: feedKeys.events(groupId),
     queryFn: () => feedApi.events(groupId),
   });
-  if (events.isLoading) return <p className="text-sm text-tr-muted">Đang tải…</p>;
+  if (events.isLoading) return <SkeletonList />;
   if ((events.data ?? []).length === 0)
     return (
       <EmptyState
@@ -489,7 +498,7 @@ export function GroupTasks({ groupId }: { groupId: number }) {
     queryKey: feedKeys.tasks(groupId),
     queryFn: () => feedApi.tasks(groupId),
   });
-  if (tasks.isLoading) return <p className="text-sm text-tr-muted">Đang tải…</p>;
+  if (tasks.isLoading) return <SkeletonList />;
   if ((tasks.data ?? []).length === 0)
     return (
       <EmptyState
@@ -708,7 +717,7 @@ export function DiscoverGroups({ onCreate }: { onCreate: () => void }) {
         </Button>
       </div>
       {discover.isLoading ? (
-        <p className="text-sm text-tr-muted">Đang tải…</p>
+        <SkeletonList />
       ) : (discover.data ?? []).length === 0 ? (
         <EmptyState
           message="Chưa có nhóm công khai nào khác"

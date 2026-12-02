@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, Copy, Eye, Link2, Lock, Mail, Send, Share2, ShieldCheck } from 'lucide-react';
 import { api, qs } from '../../api/client';
 import { Modal } from '../common/Modal';
-import { Button, Field, FormError, IconButton, Input, Select } from '../common/ui';
+import { Button, Field, FormError, IconButton, Input, Select, SkeletonList } from '../common/ui';
 import { usePermissionCheck } from '../../lib/permissions';
 import { formatDateTime } from '../../lib/format';
 import {
@@ -324,7 +324,7 @@ export function ShareDialog({
       <section aria-label="Liên kết đã tạo">
         <h3 className="mb-2 text-sm font-semibold text-tr-text">Liên kết đã tạo</h3>
         {links.isLoading ? (
-          <p className="text-sm text-tr-muted">Đang tải…</p>
+          <SkeletonList lines={2} />
         ) : (links.data ?? []).length === 0 ? (
           <p className="text-sm text-tr-muted">Chưa có liên kết nào.</p>
         ) : (
@@ -478,7 +478,7 @@ export function ShareLinkItem({
       {showViews && (
         <div className="mt-2 text-xs text-tr-subtle">
           {views.isLoading ? (
-            'Đang tải…'
+            <SkeletonList lines={2} />
           ) : (views.data ?? []).length === 0 ? (
             'Chưa ai mở liên kết này.'
           ) : (

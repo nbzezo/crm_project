@@ -12,8 +12,9 @@
  *  - Thao tac pha huy nam trong <DangerZone> va luon qua hop xac nhan.
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { AlertTriangle, ArrowDown, ArrowUp, Check, Loader2 } from 'lucide-react';
+import { AlertTriangle, ArrowDown, ArrowUp, Check } from 'lucide-react';
 import { Button, IconButton, focusRing } from '../common/ui';
+import { Spinner } from '../common/Spinner';
 
 /* ---------- Thanh luu dinh day ---------- */
 export function SaveBar({
@@ -118,7 +119,7 @@ export function SaveStatus({ state }: { state: SaveState }) {
     <span aria-live="polite" className="inline-flex min-h-5 items-center gap-1 text-xs font-medium">
       {state === 'saving' && (
         <span className="inline-flex items-center gap-1 text-tr-muted">
-          <Loader2 size={14} className="animate-spin" aria-hidden="true" /> Đang lưu…
+          <Spinner size={14} /> Đang lưu…
         </span>
       )}
       {state === 'saved' && (

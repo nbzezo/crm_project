@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Loader2 } from 'lucide-react';
 import { Button } from './ui';
+import { Spinner } from './Spinner';
 
 /**
  * Moc "tai them" o cuoi danh sach dai (1.21.0).
@@ -78,7 +78,7 @@ export function LoadMoreSentinel({
     <div ref={ref} className="flex min-h-12 items-center justify-center py-3">
       {loading ? (
         <span role="status" className="inline-flex items-center gap-2 text-sm text-tr-muted">
-          <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+          <Spinner size={16} />
           Đang tải thêm…
         </span>
       ) : hasMore ? (

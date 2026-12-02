@@ -30,6 +30,7 @@ import { usePermission } from '../lib/permissions';
 import { todayStr } from '../lib/format';
 import { computedAtOf, freshUrl, refreshFresh } from '../lib/freshFetch';
 import { stampLabel } from '../components/common/DataFreshness';
+import { Spinner } from '../components/common/Spinner';
 
 /**
  * Ket qua AI cua ky Trong tam mac dinh (loai ky + pham vi lan truoc, tinh tu hom
@@ -231,7 +232,7 @@ function DashboardHeader({
           aria-label={refreshing ? 'Đang làm mới Tổng quan' : 'Làm mới Tổng quan'}
           title="Làm mới dữ liệu"
         >
-          <RefreshCw size={16} className={refreshing ? 'animate-spin' : ''} aria-hidden="true" />
+          <Spinner icon={RefreshCw} size={16} spinning={refreshing} />
         </button>
       </div>
     </header>

@@ -620,6 +620,28 @@ export function SkeletonRows({ rows = 6, cols = 4 }: { rows?: number; cols?: num
   );
 }
 
+/**
+ * Khung xuong dang danh sach: n vach chu, vach cuoi ngan hon. Dung cho trang thai
+ * cho du lieu cua mot danh sach/khoi nho (thay cho `<p>Đang tải…</p>`).
+ */
+export function SkeletonList({
+  lines = 3,
+  label = 'Đang tải dữ liệu',
+  className = '',
+}: {
+  lines?: number;
+  label?: string;
+  className?: string;
+}) {
+  return (
+    <div className={`space-y-2 ${className}`} role="status" aria-label={label}>
+      {Array.from({ length: lines }).map((_, index) => (
+        <Skeleton key={index} className={`h-4 ${index === lines - 1 ? 'w-2/3' : 'w-full'}`} />
+      ))}
+    </div>
+  );
+}
+
 /* ---------- Phần đầu bảng ---------- */
 export function TableHead({ className = '', ...props }: HTMLAttributes<HTMLTableSectionElement>) {
   return (

@@ -3,6 +3,7 @@ import { Download, Eye, FileText, Lock } from 'lucide-react';
 import { formatDate, formatDateTime, formatVND } from '../lib/format';
 import { SHARE_ENTITY_LABEL, type ShareEntityType } from '../lib/share';
 import { t } from '../i18n/vi';
+import { SkeletonList } from '../components/common/ui';
 
 /*
  * Trang xem cong khai cua lien ket chia se — KHONG dang nhap, KHONG co khung app.
@@ -347,7 +348,9 @@ export default function PublicSharePage({ token }: { token: string }) {
   return (
     <main className="min-h-dvh bg-tr-bg px-4 py-8 text-tr-text">
       <div className="mx-auto w-full max-w-2xl">
-        {state.kind === 'loading' && <p className="text-center text-tr-muted">Đang tải…</p>}
+        {state.kind === 'loading' && (
+          <SkeletonList lines={5} label="Đang tải nội dung được chia sẻ…" />
+        )}
 
         {state.kind === 'error' && (
           <div

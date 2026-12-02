@@ -2,7 +2,14 @@ import { useEffect, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Bell, BellOff, LayoutList, Search } from 'lucide-react';
-import { Button, EmptyState, ErrorState, Select, focusRing } from '../components/common/ui';
+import {
+  Button,
+  EmptyState,
+  ErrorState,
+  focusRing,
+  Select,
+  SkeletonList,
+} from '../components/common/ui';
 import { Tabs } from '../components/common/Tabs';
 import { LoadMoreSentinel } from '../components/common/LoadMoreSentinel';
 import { useMediaQuery } from '../lib/useMediaQuery';
@@ -111,9 +118,7 @@ export default function FeedPage() {
               <SinglePost postId={postId} />
             ) : groupId !== null ? (
               group.isLoading ? (
-                <p role="status" className="text-sm text-tr-muted">
-                  Đang tải nhóm…
-                </p>
+                <SkeletonList lines={4} label="Đang tải nhóm…" />
               ) : group.error || !group.data ? (
                 <EmptyState
                   message="Không tìm thấy nhóm"
@@ -312,9 +317,7 @@ function PostList({ filter, groupId }: { filter: FeedFilter; groupId?: number })
         />
       </label>
       {posts.isLoading ? (
-        <p role="status" className="text-sm text-tr-muted">
-          Đang tải bài viết…
-        </p>
+        <SkeletonList lines={5} label="Đang tải bài viết…" />
       ) : posts.error ? (
         <ErrorState onRetry={() => void posts.refetch()} />
       ) : items.length === 0 ? (
@@ -374,7 +377,7 @@ function SinglePost({ postId }: { postId: number }) {
       })
       .catch(() => undefined);
   }, [loaded, postId, queryClient]);
-  if (post.isLoading) return <p className="text-sm text-tr-muted">Đang tải bài viết…</p>;
+  if (post.isLoading) return <SkeletonList lines={4} label="Đang tải bài viết…" />;
   if (post.error || !post.data)
     return (
       <EmptyState

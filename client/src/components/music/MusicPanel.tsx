@@ -7,7 +7,7 @@ import {
   type MusicLink,
 } from '../../lib/musicLinks';
 import { useMusicStore } from '../../stores/musicStore';
-import { focusRing } from '../common/ui';
+import { focusRing, SkeletonList } from '../common/ui';
 import { AMBIENT_INFO, AMBIENT_KINDS, ambientVolume, setAmbientVolume } from './ambient';
 import { useMusicFavorites, useRemoveFavorite, useSaveFavorite } from './musicApi';
 
@@ -210,7 +210,7 @@ export function MusicPanel({ variant }: { variant: 'lock' | 'app' }) {
 
       <p className={`mt-4 text-xs font-medium ${look.label}`}>Yêu thích</p>
       {favorites.isPending ? (
-        <p className={`mt-2 text-xs ${look.note}`}>Đang tải…</p>
+        <SkeletonList lines={2} className="mt-2" label="Đang tải danh sách yêu thích…" />
       ) : favorites.isError ? (
         <p className={`mt-2 text-xs ${look.note}`}>Không tải được danh sách yêu thích.</p>
       ) : savedLinks.length === 0 ? (
