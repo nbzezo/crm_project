@@ -25,6 +25,7 @@ import { AssigneeChip } from '../tasks/AssigneePicker';
 import type { Interaction, OrgKind, Reminder, Stage, TaskRow } from '../../types';
 import { useTaskCounts } from '../../hooks/useTaskCounts';
 import { openStageKeys, pickLabel, stageColor, stageLabel } from '../../lib/crmConfig';
+import { StatTile } from '../common/StatTile';
 
 interface AttentionDeal {
   id: number;
@@ -202,58 +203,22 @@ export function KpiSummary({
   );
 }
 
-function Metric({ icon: Icon, label, value, hint, tone, to, onClick, ariaLabel }: MetricItem) {
-  const name = ariaLabel ?? `${label}: ${value}`;
-  const toneClass =
-    tone === 'danger'
-      ? 'bg-tr-danger/10 text-tr-danger hover:bg-tr-danger/15'
-      : tone === 'warning'
-        ? 'bg-tr-warning/10 text-tr-warning hover:bg-tr-warning/15'
-        : 'bg-tr-panel text-tr-text hover:bg-tr-hover';
-  const className = `tr-kpi tr-bento-card-interactive group flex min-w-0 flex-col justify-between rounded-panel border border-tr-border p-3 text-left min-h-[88px] md:col-span-1 ${toneClass} ${focusRing}`;
-  const supportingTextClass = tone === 'business' ? 'text-tr-muted' : 'text-tr-subtle';
-  const content = (
-    <>
-      <span
-        className={`flex min-w-0 items-center gap-1.5 text-xs font-medium ${supportingTextClass}`}
-        title={label}
-      >
-        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-tr-hover">
-          <Icon size={14} aria-hidden="true" />
-        </span>
-        <span className="truncate">{label}</span>
-      </span>
-      <span className="mt-1.5 flex min-w-0 items-end justify-between gap-1.5">
-        <span className="tr-kpi-value truncate text-2xl font-bold tracking-[-0.035em] tabular-nums">
-          {value}
-        </span>
-        {hint && (
-          <span
-            className={`hidden truncate pb-0.5 text-xs font-medium sm:inline ${supportingTextClass}`}
-          >
-            {hint}
-          </span>
-        )}
-      </span>
-    </>
-  );
-
-  if (to)
-    return (
-      <Link to={to} className={className} data-tone={tone} aria-label={name}>
-        {content}
-      </Link>
-    );
+/* O KPI cua Tong quan = StatTile dung chung (1.47.0). */
+function Metric({ icon, label, value, hint, tone, to, onClick, ariaLabel }: MetricItem) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={className}
-      data-tone={tone}
-      aria-label={name}
-    >
-      {content}
-    </button>
+    <StatTile
+      icon={icon}
+      label={label}
+      value={value}
+      sub={hint}
+      tone={tone === 'business' ? 'neutral' : tone}
+      highlight
+      to={to}
+      onClick={to ? undefined : onClick}
+      ariaLabel={ariaLabel ?? `${label}: ${value}`}
+      title={label}
+      className="tr-bento-card-interactive min-h-[88px]"
+    />
   );
 }
 

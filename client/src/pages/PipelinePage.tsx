@@ -59,6 +59,7 @@ import {
   stageLabel,
   usePipeline,
 } from '../lib/crmConfig';
+import { StatTile } from '../components/common/StatTile';
 
 /* Lazy: modal chi tai khi nguoi dung mo. Nhap tinh thi chunk cua no nam
    trong bundle cua trang du phan lon luot xem khong bao gio mo toi. */
@@ -406,7 +407,7 @@ export default function PipelinePage() {
         }
       />
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 pt-4">
-        <div className="flex flex-wrap items-center gap-4 max-md:w-full">
+        <div className="flex flex-wrap items-stretch gap-2 max-md:w-full">
           <Metric label="Cơ hội đang mở" value={String(openTotal.count)} />
           {/* Dang RUT GON, khong phai day du: chan moi cot Kanban ngay ben duoi cung
             la dang rut gon, de hai kieu canh nhau trong mot khung nhin thi cung
@@ -628,23 +629,14 @@ function PipelineList({ deals, onOpen }: { deals: Deal[]; onOpen: (deal: Deal) =
   );
 }
 
+/* Chi so dau trang = StatTile dung chung (1.47.0), truoc la so tron. */
 function Metric({ label, value, title }: { label: string; value: string; title?: string }) {
-  return (
-    <div>
-      <div className="text-xs text-tr-muted">{label}</div>
-      <div className="text-lg font-semibold text-tr-text" title={title}>
-        {value}
-      </div>
-    </div>
-  );
+  return <StatTile size="sm" label={label} value={value} title={title} />;
 }
 
 /**
- * Chỉ số bấm được để lọc bảng — dùng cho "Won chờ bàn giao".
- *
- * Là `button` thật chứ không phải `div` có onClick: nó thay đổi nội dung đang
- * hiển thị nên phải tới được bằng bàn phím, và `aria-pressed` mới nói ra được
- * rằng bộ lọc đang bật.
+ * Chi so bam duoc de loc bang — dung cho "Chờ bàn giao". La nut that (StatTile co
+ * onClick) voi `aria-pressed` noi ra bo loc dang bat.
  */
 function FilterMetric({
   label,
@@ -660,22 +652,15 @@ function FilterMetric({
   onClick: () => void;
 }) {
   return (
-    <button
-      type="button"
+    <StatTile
+      size="sm"
+      label={label}
+      value={value}
+      tone={tone === 'warning' ? 'warning' : 'neutral'}
+      active={active}
       onClick={onClick}
-      aria-pressed={active}
-      title={active ? 'Bỏ lọc, hiện lại toàn bộ pipeline' : 'Chỉ hiện cơ hội đang chờ bàn giao'}
-      className={`rounded-control px-2 py-1 text-left transition ${focusRing} ${
-        active ? 'bg-tr-warning/15 ring-1 ring-tr-warning' : 'hover:bg-tr-hover'
-      }`}
-    >
-      <div className="text-xs text-tr-muted">{label}</div>
-      <div
-        className={`text-lg font-semibold ${tone === 'warning' ? 'text-tr-warning' : 'text-tr-text'}`}
-      >
-        {value}
-      </div>
-    </button>
+      title={active ? 'Xóa bộ lọc, hiện lại toàn bộ pipeline' : 'Chỉ hiện cơ hội đang chờ bàn giao'}
+    />
   );
 }
 

@@ -54,6 +54,7 @@ import {
 import { ACCOUNT_STATUS_COLORS, t } from '../i18n/vi';
 import { foldText, formatVND, formatVNDShort } from '../lib/format';
 import type { Customer } from '../types';
+import { StatTile } from '../components/common/StatTile';
 
 /* Lazy: modal chi tai khi nguoi dung mo. Nhap tinh thi chunk cua no nam
    trong bundle cua trang du phan lon luot xem khong bao gio mo toi. */
@@ -866,8 +867,10 @@ function CustomerMobileList({
   );
 }
 
+/* O chi so dau trang = StatTile dung chung (1.47.0). Tone canh bao chi bat khi co so
+   lieu that, de o "0" khong do ruc. Bam de loc nhanh (aria-pressed khi dang loc). */
 function SummaryItem({
-  icon: Icon,
+  icon,
   value,
   label,
   active,
@@ -883,31 +886,17 @@ function SummaryItem({
   onClick: () => void;
   className?: string;
 }) {
-  const iconTone =
-    tone === 'danger'
-      ? 'text-tr-danger bg-tr-danger/10'
-      : tone === 'warning'
-        ? 'text-tr-warning bg-tr-warning/10'
-        : 'text-tr-primary bg-tr-primary/10';
   return (
-    <button
-      type="button"
+    <StatTile
+      size="sm"
+      icon={icon}
+      label={label}
+      value={value}
+      tone={value > 0 ? tone : 'neutral'}
+      active={active}
       onClick={onClick}
-      aria-pressed={active}
-      className={`group flex min-h-20 items-center gap-3 rounded-panel border bg-tr-panel px-3 py-3 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-tr-primary/50 hover:shadow ${active ? 'border-tr-primary ring-1 ring-tr-primary/25' : 'border-tr-border'} ${focusRing} ${className}`}
-    >
-      <span
-        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-panel ${iconTone}`}
-      >
-        <Icon size={16} aria-hidden="true" />
-      </span>
-      <span className="min-w-0">
-        <strong className="block text-xl leading-none font-semibold tabular-nums text-tr-text">
-          {value}
-        </strong>
-        <span className="mt-1 block text-xs leading-snug text-tr-muted">{label}</span>
-      </span>
-    </button>
+      className={className}
+    />
   );
 }
 

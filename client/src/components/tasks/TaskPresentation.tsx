@@ -1,12 +1,21 @@
 import { useMemo, useState } from 'react';
 import { useQueries } from '@tanstack/react-query';
-import { Check, Circle, Ellipsis, PanelRightOpen, Pencil, Plus, Trash2 } from 'lucide-react';
+import {
+  Check,
+  ChevronDown,
+  Circle,
+  Ellipsis,
+  PanelRightOpen,
+  Pencil,
+  Plus,
+  Trash2,
+} from 'lucide-react';
 import { api } from '../../api/client';
-import { PRIORITY_COLORS, PRIORITY_ORDER, t } from '../../i18n/vi';
-import { contrastInk, formatDate, maskDateInput, parseDateInput } from '../../lib/format';
+import { PRIORITY_ORDER, t } from '../../i18n/vi';
+import { formatDate, maskDateInput, parseDateInput } from '../../lib/format';
 import type { BoardFull, Label, List, Priority, TaskRow } from '../../types';
 import { Popover, PopoverItem, usePopover } from '../common/Popover';
-import { focusRing } from '../common/ui';
+import { PriorityBadge, focusRing } from '../common/ui';
 
 const DAY_MS = 86_400_000;
 
@@ -34,6 +43,12 @@ export function daysFromToday(value?: string | null): number | null {
  * từ `card.status` và không còn gì để đoán.
  */
 
+/**
+ * O chon muc uu tien trong bang/cay cong viec (1.47.0): phan hien thi la CHINH
+ * `PriorityBadge` (mot cach hien thi uu tien o moi noi), bam vao mo Popover chon
+ * muc khac. Truoc day la <select> to mau rieng, trong khac huy hieu o Tong quan
+ * va the Kanban.
+ */
 export function PrioritySelect({
   value,
   onChange,
@@ -45,28 +60,41 @@ export function PrioritySelect({
   taskTitle: string;
   disabled?: boolean;
 }) {
+  const pop = usePopover();
+  const label = `${t.card.priority}: ${taskTitle}`;
   return (
-    <select
-      value={value}
-      disabled={disabled}
-      onChange={(event) => onChange(event.target.value as Priority)}
-      aria-label={`${t.card.priority}: ${taskTitle}`}
-      /* Nen DAC + `contrastInk`, khong phai `bg-.../15 text-...`: dung mau ngu
-         nghia lam MUC CHU tren chinh nen tint cua no chi dat 1,84-3,68:1 (axe do
-         tren /tasks). Day cung la cach ColorBadge/PriorityBadge da lam, nen huy
-         hieu uu tien gio trong nhu nhau o moi noi. */
-      style={{
-        backgroundColor: PRIORITY_COLORS[value],
-        color: contrastInk(PRIORITY_COLORS[value]),
-      }}
-      className="min-h-6 max-w-28 cursor-pointer rounded-full border border-transparent px-2 text-xs font-semibold outline-none transition hover:brightness-110 focus-visible:ring-2 focus-visible:ring-tr-primary disabled:cursor-wait disabled:opacity-60"
-    >
-      {PRIORITY_ORDER.map((priority) => (
-        <option key={priority} value={priority} className="bg-tr-panel text-tr-text">
-          {t.priority[priority]}
-        </option>
-      ))}
-    </select>
+    <>
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={pop.toggle}
+        aria-label={`${label} — ${t.priority[value]}`}
+        aria-haspopup="menu"
+        aria-expanded={pop.open}
+        className={`inline-flex min-h-6 items-center gap-0.5 rounded-full transition hover:brightness-110 disabled:cursor-wait disabled:opacity-60 ${focusRing}`}
+      >
+        <PriorityBadge priority={value} small />
+        <ChevronDown size={14} className="text-tr-muted" aria-hidden="true" />
+      </button>
+      <Popover open={pop.open} onClose={pop.close} anchor={pop.anchor} title={label} width={200}>
+        {PRIORITY_ORDER.map((priority) => (
+          <PopoverItem
+            key={priority}
+            role="menuitemradio"
+            checked={priority === value}
+            onClick={() => {
+              pop.close();
+              if (priority !== value) onChange(priority);
+            }}
+          >
+            <PriorityBadge priority={priority} small />
+            {priority === value && (
+              <Check size={14} className="ml-auto text-tr-primary" aria-hidden="true" />
+            )}
+          </PopoverItem>
+        ))}
+      </Popover>
+    </>
   );
 }
 

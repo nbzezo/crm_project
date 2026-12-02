@@ -10,12 +10,13 @@ import {
   ListTree,
   Paperclip,
 } from 'lucide-react';
-import { PRIORITY_COLORS, t } from '../../i18n/vi';
+import { t } from '../../i18n/vi';
 import { contrastInk, formatDateShort, isOverdue, todayStr } from '../../lib/format';
 import { useUiStore } from '../../stores/uiStore';
 import { AssigneeChip } from '../tasks/AssigneePicker';
 import { CardStatusChip } from '../tasks/CardStatusControl';
 import type { Card, Label } from '../../types';
+import { PriorityBadge } from '../common/ui';
 
 interface Props {
   card: Card;
@@ -137,12 +138,7 @@ export function CardBody({ card, labels, dragging }: Props) {
             blockedReason={card.blocked_reason}
           />
           {(card.priority === 'urgent' || card.priority === 'high') && (
-            <span
-              className="inline-flex items-center rounded-compact px-1 py-0.5 text-xs font-semibold"
-              style={{ color: PRIORITY_COLORS[card.priority] }}
-            >
-              {t.priority[card.priority]}
-            </span>
+            <PriorityBadge priority={card.priority} small />
           )}
           {card.due_date && (
             <span

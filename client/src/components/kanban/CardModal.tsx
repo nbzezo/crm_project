@@ -41,6 +41,7 @@ import {
   focusRing,
   selectOptionContrast,
   IconButton,
+  PriorityBadge,
 } from '../common/ui';
 import { AttachmentSection } from './AttachmentSection';
 import { ChecklistSection } from './ChecklistSection';
@@ -59,7 +60,7 @@ import { CARD_STATUS_TONE, StatusDot } from '../tasks/CardStatusControl';
 import { statusKeyOf, useTaskStatuses } from '../../lib/taskStatuses';
 import { api } from '../../api/client';
 import { COVER_COLORS } from '../../lib/backgrounds';
-import { PRIORITY_COLORS, PRIORITY_ORDER, t } from '../../i18n/vi';
+import { PRIORITY_ORDER, t } from '../../i18n/vi';
 import { contrastInk, formatDate, formatDateTime, nowLocalInput } from '../../lib/format';
 import { invalidateCardViews, invalidateCrmViews } from '../../lib/queryKeys';
 import { reminderPresets } from '../../lib/reminderTimes';
@@ -459,14 +460,12 @@ export function CardModal() {
 
                 <Field row label={t.card.priority}>
                   <button
+                    type="button"
                     onClick={priorityPop.toggle}
-                    className="inline-flex min-h-7 items-center rounded-control px-2.5 text-xs font-medium"
-                    style={{
-                      backgroundColor: PRIORITY_COLORS[card.priority],
-                      color: contrastInk(PRIORITY_COLORS[card.priority]),
-                    }}
+                    aria-label={`${t.card.priority}: ${t.priority[card.priority]}`}
+                    className={`inline-flex min-h-7 items-center rounded-full ${focusRing}`}
                   >
-                    {t.priority[card.priority]}
+                    <PriorityBadge priority={card.priority} />
                   </button>
                 </Field>
 
@@ -1275,24 +1274,22 @@ function PriorityPopover({
 }) {
   return (
     <Popover open={pop.open} anchor={pop.anchor} onClose={pop.close} title={t.card.priority}>
-      <div className="space-y-1.5">
-        {PRIORITY_ORDER.map((p) => (
-          <button
-            key={p}
-            onClick={() => {
-              onChange(p);
-              pop.close();
-            }}
-            className={`flex h-8 w-full items-center justify-between rounded-control px-3 text-sm font-medium transition hover:brightness-95 ${
-              card.priority === p ? 'ring-2 ring-tr-text ring-offset-1' : ''
-            }`}
-            style={{ backgroundColor: PRIORITY_COLORS[p], color: contrastInk(PRIORITY_COLORS[p]) }}
-          >
-            {t.priority[p]}
-            {card.priority === p && <Check size={14} />}
-          </button>
-        ))}
-      </div>
+      {PRIORITY_ORDER.map((p) => (
+        <PopoverItem
+          key={p}
+          role="menuitemradio"
+          checked={card.priority === p}
+          onClick={() => {
+            onChange(p);
+            pop.close();
+          }}
+        >
+          <PriorityBadge priority={p} />
+          {card.priority === p && (
+            <Check size={14} className="ml-auto text-tr-primary" aria-hidden="true" />
+          )}
+        </PopoverItem>
+      ))}
     </Popover>
   );
 }
