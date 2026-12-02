@@ -70,7 +70,7 @@ const SMART_VIEWS: { value: CustomerSmartView; label: string }[] = [
   { value: 'all', label: 'Tất cả' },
   { value: 'prospect', label: 'Tiềm năng' },
   { value: 'opportunity', label: 'Có cơ hội' },
-  { value: 'follow-up', label: 'Cần follow-up' },
+  { value: 'follow-up', label: 'Cần theo dõi' },
   { value: 'stale', label: 'Lâu chưa tương tác' },
 ];
 
@@ -275,7 +275,7 @@ export default function CustomersPage() {
             <SummaryItem
               icon={ListTodo}
               value={summary.followUp}
-              label="Cần follow-up"
+              label="Cần theo dõi"
               tone="warning"
               active={smartView === 'follow-up'}
               onClick={() => activateSummary('follow-up')}

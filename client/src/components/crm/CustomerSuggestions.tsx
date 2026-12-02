@@ -203,7 +203,7 @@ function DismissDialog({
       width="max-w-md"
       footer={
         <>
-          <Button onClick={onClose}>Huỷ</Button>
+          <Button onClick={onClose}>Hủy</Button>
           <Button variant="primary" disabled={dismiss.isPending} onClick={() => dismiss.mutate()}>
             Bỏ qua
           </Button>

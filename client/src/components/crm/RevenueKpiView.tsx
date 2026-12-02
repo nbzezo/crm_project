@@ -295,7 +295,7 @@ export function RevenueKpiView({
 
       <Panel title="Chỉ tiêu theo AM">
         <p className="mb-3 text-xs text-tr-muted">
-          Nhập chỉ tiêu từng tháng cho từng AM (Enter để lưu, xoá trắng để bỏ chỉ tiêu). Dưới mỗi ô
+          Nhập chỉ tiêu từng tháng cho từng AM (Enter để lưu, xóa trắng để bỏ chỉ tiêu). Dưới mỗi ô
           là số đã ghi nhận. Có thể nhập hàng loạt qua sheet “Chỉ tiêu KPI” trong file Excel mẫu.
         </p>
         {data.by_am.length === 0 ? (

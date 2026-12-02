@@ -155,8 +155,8 @@ export function TimelineBoard({ boardId, projectId }: { boardId?: number; projec
           </label>
 
           {activeFilterCount > 0 && (
-            <Button variant="ghost" size="sm" onClick={resetFilters} title="Xóa bộ lọc timeline">
-              <RotateCcw size={14} aria-hidden="true" /> Đặt lại
+            <Button variant="ghost" size="sm" onClick={resetFilters}>
+              <RotateCcw size={14} aria-hidden="true" /> Xóa bộ lọc
             </Button>
           )}
 

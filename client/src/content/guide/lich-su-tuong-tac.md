@@ -10,7 +10,7 @@ Từ hồ sơ khách hàng (tab *Tương tác*), từ trang chi tiết cơ hội
 
 Mỗi tương tác có:
 
-- **Loại** — một trong 9 loại: Gọi · Email · Gặp mặt · Demo · Proposal · Follow-up · Ghi chú ·
+- **Loại** — một trong 9 loại: Gọi · Email · Gặp mặt · Demo · Proposal · Theo dõi · Ghi chú ·
   Zalo · Khác
 - **Thời điểm**
 - **Nội dung**

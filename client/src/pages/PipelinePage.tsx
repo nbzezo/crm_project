@@ -431,14 +431,14 @@ export default function PipelinePage() {
             <button
               type="button"
               onClick={() => changeView('board')}
-              aria-label="Xem dạng pipeline"
+              aria-label="Xem dạng Kanban"
               aria-pressed={view === 'board'}
               className={`flex h-11 items-center gap-1 rounded-control px-2 text-xs fine:h-8 ${focusRing} ${
                 view === 'board' ? 'bg-tr-primary text-tr-on-primary' : 'text-tr-muted'
               }`}
             >
               <LayoutGrid size={14} aria-hidden="true" />
-              <span className="max-sm:sr-only">Pipeline</span>
+              <span className="max-sm:sr-only">Kanban</span>
             </button>
             <button
               type="button"

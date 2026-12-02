@@ -250,7 +250,7 @@ export function TaskFlowSettings() {
           dirty={dirty}
           saving={save.isPending}
           disabled={hasBlank}
-          problem={hasBlank ? 'Còn bước để trống — điền tên hoặc xoá bước đó.' : null}
+          problem={hasBlank ? 'Còn bước để trống — điền tên hoặc xóa bước đó.' : null}
           onSave={() => save.mutate({ templates: draft })}
           onReset={() => setDraft(structuredClone(loaded.templates))}
         />

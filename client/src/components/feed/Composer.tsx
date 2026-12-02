@@ -519,7 +519,7 @@ export function Composer({
       <div className="flex flex-wrap items-center gap-1 border-t border-tr-border pt-2">
         <QuickKind
           icon={<ImageIcon size={16} aria-hidden="true" />}
-          label={uploadingImages ? 'Đang tải…' : 'Ảnh / Video'}
+          label={uploadingImages ? 'Đang tải lên…' : 'Ảnh / Video'}
           onClick={() => imageInput.current?.click()}
           disabled={!groupId || uploadingImages}
         />

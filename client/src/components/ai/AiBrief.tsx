@@ -29,7 +29,7 @@ export function AiBrief({
   return (
     <>
       <Button variant="secondary" size="sm" onClick={() => setOpen(true)}>
-        <Sparkles size={14} className="text-tr-primary" /> AI Brief
+        <Sparkles size={14} className="text-tr-primary" /> Tóm tắt AI
       </Button>
       <Modal
         open={open}
@@ -37,7 +37,7 @@ export function AiBrief({
         width="max-w-lg"
         title={
           <span className="flex items-center gap-1.5">
-            <Sparkles size={16} className="text-tr-primary" /> AI Brief
+            <Sparkles size={16} className="text-tr-primary" /> Tóm tắt AI
           </span>
         }
       >

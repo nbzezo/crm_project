@@ -412,7 +412,7 @@ export interface Deal {
    * Tạm dừng là một **cờ**, không phải một giai đoạn (v27).
    *
    * Một cơ hội tạm dừng vẫn đang nằm ở một chỗ trong pipeline — dừng giữa đàm
-   * phán khác hẳn dừng ngay sau báo giá. Biến nó thành giai đoạn sẽ xoá mất
+   * phán khác hẳn dừng ngay sau báo giá. Biến nó thành giai đoạn sẽ xóa mất
    * chính thông tin đó, và khi mở lại thì không ai biết phải trả về đâu.
    */
   on_hold: number;

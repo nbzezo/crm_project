@@ -302,7 +302,7 @@ export function MeetingNoteEditor({
           size={16}
         />
         {canEdit && (
-          <IconButton label="Xoá trang" tone="danger" onClick={() => setConfirmDelete(true)}>
+          <IconButton label="Xóa trang" tone="danger" onClick={() => setConfirmDelete(true)}>
             <Trash2 size={16} />
           </IconButton>
         )}

@@ -89,7 +89,7 @@ const SCOPES: { value: Scope; label: string }[] = [
 const SUGGESTIONS = [
   'Cơ hội nào cần tôi xử lý trước hôm nay?',
   'Khách hàng nào có hợp đồng sắp hết hạn?',
-  'Deal nào trên 500 triệu chưa có tương tác gần đây?',
+  'Cơ hội nào trên 500 triệu chưa có tương tác gần đây?',
   'Tóm tắt rủi ro từ các tài liệu liên quan đến báo giá.',
 ];
 
@@ -550,8 +550,8 @@ export function AssistantChat({
       {/* Xoa phien la mat han lich su trao doi — khong de mot cu bam la xong. */}
       <ConfirmDialog
         open={pendingDelete !== null}
-        title="Xoá cuộc trò chuyện"
-        message={`Xoá "${pendingDelete?.title || 'Cuộc trò chuyện mới'}"? Toàn bộ nội dung trao đổi sẽ mất.`}
+        title="Xóa cuộc trò chuyện"
+        message={`Xóa "${pendingDelete?.title || 'Cuộc trò chuyện mới'}"? Toàn bộ nội dung trao đổi sẽ mất.`}
         onCancel={() => setPendingDelete(null)}
         onConfirm={() => {
           if (pendingDelete) removeChat.mutate(pendingDelete.id);
@@ -658,7 +658,7 @@ function ChatRail({
                     </span>
                   </button>
                   <IconButton
-                    label={`Xoá: ${session.title || 'Cuộc trò chuyện mới'}`}
+                    label={`Xóa: ${session.title || 'Cuộc trò chuyện mới'}`}
                     tone="danger"
                     onClick={() => onDelete(session)}
                     className="opacity-100 fine:opacity-0 fine:group-hover:opacity-100 focus-visible:opacity-100"

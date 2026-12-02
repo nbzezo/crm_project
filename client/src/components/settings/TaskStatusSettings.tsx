@@ -248,7 +248,7 @@ export function TaskStatusSettings() {
         width="max-w-md"
         footer={
           <>
-            <Button onClick={() => setHiding(null)}>Huỷ</Button>
+            <Button onClick={() => setHiding(null)}>Hủy</Button>
             <Button
               variant="primary"
               disabled={!moveTo || update.isPending}

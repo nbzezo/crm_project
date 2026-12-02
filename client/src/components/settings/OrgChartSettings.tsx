@@ -431,7 +431,7 @@ export function OrgChartSettings() {
       </Modal>
       <ConfirmDialog
         open={confirmKind !== null}
-        title={`Xoá loại đơn vị “${confirmKind?.name ?? ''}”?`}
+        title={`Xóa loại đơn vị “${confirmKind?.name ?? ''}”?`}
         message="Các đơn vị đang mang loại này sẽ không còn nhãn loại. Cây đơn vị và người trong đó giữ nguyên."
         pending={removeKind.isPending}
         onConfirm={() => confirmKind && removeKind.mutate(confirmKind.id)}

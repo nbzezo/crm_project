@@ -137,7 +137,7 @@ export function CareAssistant({
             </Select>
           </Field>
         </div>
-        <Field label="Mục đích (tuỳ chọn)" hint="Để trống: AI tự chọn theo tình hình khách hàng.">
+        <Field label="Mục đích (tùy chọn)" hint="Để trống: AI tự chọn theo tình hình khách hàng.">
           <Input
             placeholder="vd: chúc mừng sinh nhật, nhắc gia hạn, hỏi thăm sau triển khai…"
             value={purpose}

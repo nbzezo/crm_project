@@ -28,7 +28,7 @@ export function formatBirthday(value: string | null | undefined): string {
   return match[1] ? `${match[3]}/${match[2]}/${match[1]}` : `${match[3]}/${match[2]}`;
 }
 
-/** Nhập 'dd/mm' hoặc 'dd/mm/yyyy' (cách người Việt gõ) → dạng máy chủ lưu. '' = xoá. */
+/** Nhập 'dd/mm' hoặc 'dd/mm/yyyy' (cách người Việt gõ) → dạng máy chủ lưu. '' = xóa. */
 export function parseBirthdayInput(value: string): string | null | undefined {
   const text = value.trim();
   if (!text) return '';

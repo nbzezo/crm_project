@@ -47,7 +47,7 @@ export const EMAIL_PROVIDERS: EmailProvider[] = [
     steps: [
       'Quản trị viên Microsoft 365 bật "Authenticated SMTP" cho hộp thư gửi thư (Admin center → Users → Mail → Manage email apps).',
       'Nếu tài khoản có MFA: tạo App Password, hoặc dùng một hộp thư dịch vụ không bật MFA.',
-      'Nếu tenant đã tắt SMTP AUTH cho toàn tổ chức thì cách này không dùng được — chuyển sang Tuỳ chỉnh và dùng một dịch vụ SMTP khác (SendGrid, Amazon SES…).',
+      'Nếu tenant đã tắt SMTP AUTH cho toàn tổ chức thì cách này không dùng được — chuyển sang Tùy chỉnh và dùng một dịch vụ SMTP khác (SendGrid, Amazon SES…).',
     ],
     helpUrl:
       'https://learn.microsoft.com/exchange/clients-and-mobile-in-exchange-online/authenticated-client-smtp-submission',

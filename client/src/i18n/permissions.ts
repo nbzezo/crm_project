@@ -53,7 +53,7 @@ export const ACTION_LABELS: Record<PermissionAction, string> = {
   read: 'Xem',
   create: 'Thêm',
   update: 'Sửa',
-  delete: 'Xoá',
+  delete: 'Xóa',
   export: 'Xuất',
 };
 

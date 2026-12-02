@@ -8,7 +8,7 @@ tạo một **link công khai chỉ xem**.
 3. Chọn **Hết hạn sau**, đặt mật khẩu nếu cần, rồi bấm **Tạo liên kết**.
 4. Sao chép đường dẫn, hoặc gửi thẳng qua **email** / **Telegram**.
 
-![Hộp thoại Chia sẻ của một báo giá: đường dẫn vừa tạo kèm nút sao chép, bên dưới là hạn dùng, mật khẩu và ba tuỳ chọn của liên kết](/guide/img/chia-se-link-hop-thoai.jpg)
+![Hộp thoại Chia sẻ của một báo giá: đường dẫn vừa tạo kèm nút sao chép, bên dưới là hạn dùng, mật khẩu và ba tùy chọn của liên kết](/guide/img/chia-se-link-hop-thoai.jpg)
 
 Người nhận mở link thấy đúng một trang xem, không vào được phần còn lại của hệ thống.
 

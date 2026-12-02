@@ -51,7 +51,7 @@ export function DocumentsToolbar({
               onTermChange('');
               inputRef.current?.focus();
             }}
-            aria-label="Xoá từ khoá"
+            aria-label="Xóa từ khoá"
             className={`absolute top-1/2 right-1 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-control text-tr-muted hover:bg-tr-hover hover:text-tr-text ${focusRing}`}
           >
             <X size={14} aria-hidden="true" />
