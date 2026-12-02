@@ -41,6 +41,9 @@
   --color-tr-success: var(--tr-success);
   --color-tr-on-success: var(--tr-on-success);
   --color-tr-warning: var(--tr-warning);
+  /* Tim "dang review" / doi tac ben cung cap: cap nen + chu dac, khong pha loang. */
+  --color-tr-review-bg: var(--tr-review-bg);
+  --color-tr-review-fg: var(--tr-review-fg);
   --color-tr-hover: var(--tr-hover);
   --color-tr-hover-strong: var(--tr-hover-strong);
   --color-tr-overlay: var(--tr-overlay);
@@ -191,6 +194,8 @@
   --tr-badge-overdue-fg: #a72f25;
   --tr-badge-soon-bg: #f4e9b5;
   --tr-badge-soon-fg: #70540a;
+  --tr-review-bg: #ece4f8;
+  --tr-review-fg: #5b3596;
   --service-status-using-bg: #e6f4ea;
   --service-status-using-fg: #17643b;
   --service-status-pending-bg: #e9f2ff;
@@ -307,6 +312,8 @@
   --tr-badge-overdue-fg: #fd9891;
   --tr-badge-soon-bg: #533f04;
   --tr-badge-soon-fg: #f5cd47;
+  --tr-review-bg: #352a4d;
+  --tr-review-fg: #cdb8ff;
 
   --interaction-call-bg: #0c2d55;
   --interaction-call-fg: #85b8ff;
@@ -411,6 +418,8 @@
   --tr-badge-overdue-fg: #f87168;
   --tr-badge-soon-bg: #4a3a12;
   --tr-badge-soon-fg: #f5c211;
+  --tr-review-bg: #3d2547;
+  --tr-review-fg: #dcc2ff;
 
   --interaction-call-bg: #17304f;
   --interaction-call-fg: #85b8ff;
@@ -554,6 +563,8 @@
   --tr-badge-overdue-fg: #ffffff;
   --tr-badge-soon-bg: #ffffff;
   --tr-badge-soon-fg: #111111;
+  --tr-review-bg: #e9e9e6;
+  --tr-review-fg: #3d3d3b;
 
   --tr-navfg: #111111;
   --tr-navfg-muted: #5c5c59;

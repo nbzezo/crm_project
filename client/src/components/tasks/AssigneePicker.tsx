@@ -5,12 +5,13 @@ import { Field, focusRing } from '../common/ui';
 import { t } from '../../i18n/vi';
 import type { Assignee, Contact, OrgKind } from '../../types';
 
-/** Màu chip theo tổ chức: nhìn thẻ là biết việc đang nằm ở bên mình hay bên khách. */
+/** Màu chip theo tổ chức: nhìn thẻ là biết việc đang nằm ở bên mình hay bên khách.
+ *  Chỉ dùng token theme — cặp nào cũng được check-contrast.mjs khoá ≥ 4,5:1. */
 const ORG_TONE: Record<OrgKind, string> = {
   own: 'bg-tr-primary/15 text-tr-primary',
-  customer: 'bg-amber-500/15 text-amber-500',
-  partner: 'bg-emerald-500/15 text-emerald-500',
-  vendor: 'bg-violet-500/15 text-violet-400',
+  customer: 'bg-tr-warning/15 text-tr-warning',
+  partner: 'bg-tr-success/15 text-tr-success',
+  vendor: 'bg-tr-review-bg text-tr-review-fg',
 };
 
 /*
