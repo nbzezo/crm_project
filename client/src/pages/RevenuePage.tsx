@@ -37,6 +37,8 @@ import { RevenueFunnelCards } from '../components/crm/RevenueFunnelCards';
 import { RevenueGroupOverview } from '../components/crm/RevenueGroupOverview';
 import { RevenueBaseComparison } from '../components/crm/RevenueBaseComparison';
 import { RevenueKpiView } from '../components/crm/RevenueKpiView';
+import { RevenueForecastView } from '../components/crm/RevenueForecastView';
+import { usePermissionCheck } from '../lib/permissions';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
 import { PageHeader, PageShell } from '../components/common/PageShell';
 import { Popover, PopoverItem, usePopover } from '../components/common/Popover';
@@ -138,7 +140,7 @@ const AXIS_PROPS = {
   tickLine: false,
 };
 
-type RevenueView = 'total' | 'new' | 'base' | 'kpi';
+type RevenueView = 'total' | 'new' | 'base' | 'kpi' | 'forecast';
 type KindFilter = 'new_expansion' | 'new' | 'expansion';
 
 const VIEW_OPTIONS: { value: RevenueView; label: string }[] = [
@@ -146,6 +148,7 @@ const VIEW_OPTIONS: { value: RevenueView; label: string }[] = [
   { value: 'new', label: t.revenueView.new },
   { value: 'base', label: t.revenueView.base },
   { value: 'kpi', label: 'KPI' },
+  { value: 'forecast', label: 'Dự báo' },
 ];
 
 const VIEW_DESCRIPTION: Record<RevenueView, string> = {
@@ -153,6 +156,8 @@ const VIEW_DESCRIPTION: Record<RevenueView, string> = {
   new: 'Doanh thu trong 12 tháng đầu kể từ tháng phát sinh doanh thu đầu tiên của hợp đồng mới hoặc mở rộng.',
   base: 'Doanh thu của hợp đồng từ tháng thứ 13 trở đi, so với năm trước.',
   kpi: 'Chỉ tiêu theo AM; ghi nhận doanh thu mới, mở rộng và mở rộng từ Nền (đã đối soát).',
+  forecast:
+    'Dự báo doanh thu cuối năm: thực tế + dự kiến theo hợp đồng + kế hoạch doanh thu của cơ hội.',
 };
 
 const KIND_OPTIONS: { value: KindFilter; label: string }[] = [
@@ -163,7 +168,7 @@ const KIND_OPTIONS: { value: KindFilter; label: string }[] = [
 
 function groupSetOf(view: RevenueView, kind: KindFilter): Set<RevenueGroup> | null {
   if (view === 'base') return new Set(['base']);
-  if (view === 'total' || view === 'kpi') return null;
+  if (view === 'total' || view === 'kpi' || view === 'forecast') return null;
   return kind === 'new_expansion' ? new Set(['new', 'expansion']) : new Set([kind]);
 }
 
@@ -179,13 +184,20 @@ export default function RevenuePage() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const params = useParams();
+  const allowed = usePermissionCheck();
+  const canForecast = allowed('report.forecast:read');
   const view: RevenueView =
-    params.view === 'new' || params.view === 'base' || params.view === 'kpi'
+    params.view === 'new' ||
+    params.view === 'base' ||
+    params.view === 'kpi' ||
+    (params.view === 'forecast' && canForecast)
       ? params.view
       : 'total';
+  /* Hai màn tổng hợp riêng (KPI, Dự báo) không dùng bảng dòng doanh thu. */
+  const summaryView = view === 'kpi' || view === 'forecast';
   const [kind, setKind] = useState<KindFilter>('new_expansion');
   const groupSet = groupSetOf(view, kind);
-  const group = view === 'total' || view === 'kpi' ? undefined : view === 'base' ? 'base' : kind;
+  const group = view === 'total' || summaryView ? undefined : view === 'base' ? 'base' : kind;
   const [year, setYear] = useState(() => new Date().getFullYear());
   const [term, setTerm] = useState('');
   const [status, setStatus] = useState('');
@@ -304,7 +316,7 @@ export default function RevenuePage() {
 
   const { data, isLoading } = useQuery({
     queryKey: listKey,
-    enabled: view !== 'kpi',
+    enabled: !summaryView,
     /* Tai theo khuc (1.41.0): 10.000 dong cua ca cong ty la 21 MB trong mot request. Khuc
        dau hien ngay, cac khuc sau noi vao; luc chua du thi `progress` bao cho bang biet. */
     queryFn: ({ signal }) =>
@@ -364,7 +376,7 @@ export default function RevenuePage() {
 
   const { data: summary, isFetching: summaryFetching } = useQuery({
     queryKey: ['revenues', 'summary', year, filters],
-    enabled: view !== 'kpi',
+    enabled: !summaryView,
     queryFn: ({ queryKey }) =>
       api.get<RevenueSummary>(
         freshUrl(`/api/revenues/summary${qs({ year, ...filters })}`, queryKey)
@@ -760,7 +772,7 @@ export default function RevenuePage() {
           </div>
         }
       />
-      {view !== 'kpi' && (
+      {!summaryView && (
         <DataFreshness
           computedAt={computedAtOf(summary)}
           refreshing={summaryFetching}
@@ -775,7 +787,9 @@ export default function RevenuePage() {
             label="Màn hình doanh thu"
             value={view}
             onChange={(next) => navigate(next === 'total' ? '/revenue' : `/revenue/${next}`)}
-            options={VIEW_OPTIONS}
+            options={
+              canForecast ? VIEW_OPTIONS : VIEW_OPTIONS.filter((o) => o.value !== 'forecast')
+            }
           />
         </div>
         {view === 'new' && (
@@ -798,42 +812,48 @@ export default function RevenuePage() {
             ))}
           </Select>
         </div>
-        <div className="order-1 col-span-2 min-w-0 sm:order-none sm:col-span-1 sm:min-w-[200px] sm:flex-1 sm:max-w-xs">
-          <Input
-            value={term}
-            onChange={(e) => setTerm(e.target.value)}
-            placeholder={t.revenue.searchPlaceholder}
-            aria-label={t.card.customer}
-          />
-        </div>
-        <div className="order-3 w-full sm:order-none sm:w-44">
-          <Select
-            value={serviceId}
-            onChange={(e) => setServiceId(e.target.value)}
-            aria-label={t.revenue.service}
-          >
-            <option value="">Mọi dịch vụ</option>
-            {services.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-          </Select>
-        </div>
-        <div className="order-4 w-full sm:order-none sm:w-40">
-          <Select
-            value={status}
-            onChange={(e) => setStatus(e.target.value)}
-            aria-label={t.revenue.status}
-          >
-            <option value="">{t.common.all}</option>
-            {SERVICE_STATUS_ORDER.map((s) => (
-              <option key={s} value={s}>
-                {t.serviceStatus[s]}
-              </option>
-            ))}
-          </Select>
-        </div>
+        {view !== 'forecast' && (
+          <div className="order-1 col-span-2 min-w-0 sm:order-none sm:col-span-1 sm:min-w-[200px] sm:flex-1 sm:max-w-xs">
+            <Input
+              value={term}
+              onChange={(e) => setTerm(e.target.value)}
+              placeholder={t.revenue.searchPlaceholder}
+              aria-label={t.card.customer}
+            />
+          </div>
+        )}
+        {view !== 'forecast' && (
+          <div className="order-3 w-full sm:order-none sm:w-44">
+            <Select
+              value={serviceId}
+              onChange={(e) => setServiceId(e.target.value)}
+              aria-label={t.revenue.service}
+            >
+              <option value="">Mọi dịch vụ</option>
+              {services.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
+            </Select>
+          </div>
+        )}
+        {view !== 'forecast' && (
+          <div className="order-4 w-full sm:order-none sm:w-40">
+            <Select
+              value={status}
+              onChange={(e) => setStatus(e.target.value)}
+              aria-label={t.revenue.status}
+            >
+              <option value="">{t.common.all}</option>
+              {SERVICE_STATUS_ORDER.map((s) => (
+                <option key={s} value={s}>
+                  {t.serviceStatus[s]}
+                </option>
+              ))}
+            </Select>
+          </div>
+        )}
         <div className="order-5 w-full sm:order-none sm:w-36">
           <Select value={am} onChange={(e) => setAm(e.target.value)} aria-label={t.revenue.am}>
             <option value="">Mọi AM</option>
@@ -846,36 +866,40 @@ export default function RevenuePage() {
             <option value="none">Chưa gán AM</option>
           </Select>
         </div>
-        <div className="order-5 w-full sm:order-none sm:w-36">
-          <Select
-            value={contractKind}
-            onChange={(e) => setContractKind(e.target.value)}
-            aria-label={t.revenue.contractKind}
-          >
-            <option value="">Mọi loại HĐ</option>
-            {Object.entries(t.contractKind).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </Select>
-        </div>
-        <div className="order-5 w-full sm:order-none sm:w-36">
-          <Select
-            value={contractTerm}
-            onChange={(e) => setContractTerm(e.target.value)}
-            aria-label={t.revenue.contractTerm}
-          >
-            <option value="">Mọi thời hạn</option>
-            {Object.entries(t.contractTerm).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </Select>
-        </div>
+        {view !== 'forecast' && (
+          <div className="order-5 w-full sm:order-none sm:w-36">
+            <Select
+              value={contractKind}
+              onChange={(e) => setContractKind(e.target.value)}
+              aria-label={t.revenue.contractKind}
+            >
+              <option value="">Mọi loại HĐ</option>
+              {Object.entries(t.contractKind).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </Select>
+          </div>
+        )}
+        {view !== 'forecast' && (
+          <div className="order-5 w-full sm:order-none sm:w-36">
+            <Select
+              value={contractTerm}
+              onChange={(e) => setContractTerm(e.target.value)}
+              aria-label={t.revenue.contractTerm}
+            >
+              <option value="">Mọi thời hạn</option>
+              {Object.entries(t.contractTerm).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </Select>
+          </div>
+        )}
         {/* KPI không lọc theo công nợ nên ẩn ô này ở màn KPI. */}
-        {view !== 'kpi' && (
+        {!summaryView && (
           <label
             className="order-5 col-span-2 flex items-center gap-2 text-sm text-tr-text sm:order-none sm:col-span-1"
             title={t.revenue.receivableHint}
@@ -916,7 +940,9 @@ export default function RevenuePage() {
         )}
       </div>
 
-      {view === 'kpi' ? (
+      {view === 'forecast' ? (
+        <RevenueForecastView year={year} amUserId={am} />
+      ) : view === 'kpi' ? (
         <RevenueKpiView year={year} filters={baseFilters} />
       ) : (
         <>

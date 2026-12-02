@@ -420,6 +420,10 @@ export interface Deal {
   on_hold_review_date: string | null;
   /** Mốc đổi giai đoạn gần nhất; nguồn để tính `days_in_stage`. */
   stage_entered_at: string | null;
+  /** Hạng mục dự báo do người bán chọn (v77) — độc lập với giai đoạn. */
+  forecast_category?: ForecastCategory;
+  /** Đã "Đóng kế hoạch" doanh thu — rút khỏi dự báo (v77). */
+  revenue_plan_closed_at?: string | null;
   /** Thời gian lưu tại giai đoạn hiện tại — tính khi đọc (đặc tả 5.5). */
   days_in_stage?: number;
   days_idle?: number;
@@ -1630,6 +1634,81 @@ export interface RevenueKpiEntry {
   customer_id: number;
   customer_name: string;
   service_name: string | null;
+}
+
+/* ---------- Kế hoạch doanh thu của cơ hội & dự báo (v77) — đối chiếu
+   server/src/services/dealRevenuePlan.ts và revenueForecast.ts ---------- */
+
+export type ForecastCategory = 'commit' | 'best_case' | 'pipeline' | 'omitted';
+export type RevenuePlanStatus = 'open' | 'omitted' | 'won_pending' | 'lost' | 'closed';
+
+export interface DealRevenuePlanLine {
+  id: number;
+  service_id: number | null;
+  service_name: string | null;
+  contract_kind: ContractKind;
+  note: string;
+  months: Record<string, number>;
+  total_vnd: number;
+  /** Tháng đã có doanh thu thật của cơ hội (qua hợp đồng) — không còn tính vào dự báo. */
+  replaced_periods: string[];
+}
+
+export interface DealRevenuePlan {
+  deal_id: number;
+  status: RevenuePlanStatus;
+  forecast_category: ForecastCategory;
+  revenue_plan_closed_at: string | null;
+  probability: number;
+  value_vnd: number;
+  expected_close_date: string | null;
+  lines: DealRevenuePlanLine[];
+  plan_total_vnd: number;
+  replaced_total_vnd: number;
+  contracted_months: Record<string, number>;
+  contracted_total_vnd: number;
+}
+
+export interface ForecastFigures {
+  actual_vnd: number;
+  contract_forecast_vnd: number;
+  won_pending_vnd: number;
+  commit_pipeline_vnd: number;
+  weighted_pipeline_vnd: number;
+  best_pipeline_vnd: number;
+  new_expansion_vnd: number;
+  kpi_target_vnd: number;
+  commit_vnd: number;
+  forecast_vnd: number;
+  best_vnd: number;
+  kpi_forecast_vnd: number;
+}
+
+export interface ForecastDeal {
+  id: number;
+  title: string;
+  customer_id: number;
+  customer_name: string;
+  stage: string;
+  probability: number;
+  forecast_category: ForecastCategory;
+  status: RevenuePlanStatus;
+  expected_close_date: string | null;
+  am_user_id: number;
+  am_name: string;
+  year_plan_vnd: number;
+  weighted_vnd: number;
+  replaced_vnd: number;
+  months: Record<string, number>;
+}
+
+export interface ForecastResponse {
+  year: number;
+  current_period: string;
+  months: (ForecastFigures & { period: string })[];
+  totals: ForecastFigures;
+  by_am: { am_user_id: number; am_name: string; totals: ForecastFigures }[];
+  deals: ForecastDeal[];
 }
 
 export interface RevenueKpiResponse {

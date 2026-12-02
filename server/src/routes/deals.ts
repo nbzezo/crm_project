@@ -36,6 +36,12 @@ import {
 } from '../services/dealDeleteService.ts';
 import { decorateProject, PROJECT_SELECT } from '../services/projectService.ts';
 import { isRealDate } from '../lib/dates.ts';
+import {
+  FORECAST_CATEGORIES,
+  loadRevenuePlan,
+  revenuePlanSchema,
+  saveRevenuePlan,
+} from '../services/dealRevenuePlan.ts';
 
 const router = Router();
 
@@ -90,6 +96,10 @@ const dealPatchSchema = dealSchema.partial().extend({
   on_hold: z.boolean().optional(),
   on_hold_reason: z.string().max(1000).nullable().optional(),
   on_hold_review_date: dateOnly.optional(),
+  /** Hang muc du bao (v77) — doc lap voi giai doan. */
+  forecast_category: z.enum(FORECAST_CATEGORIES).optional(),
+  /** "Dong ke hoach" doanh thu: true = rut ke hoach khoi du bao, false = mo lai. */
+  revenue_plan_closed: z.boolean().optional(),
 });
 
 /**
@@ -525,9 +535,16 @@ router.patch('/:id', (req, res) => {
     ['poc_end_date', 'poc_end_date'],
     ['poc_criteria', 'poc_criteria'],
     ['poc_result', 'poc_result'],
+    ['forecast_category', 'forecast_category'],
   ];
   for (const [key, column] of simple) if (body[key] !== undefined) set(`${column} = ?`, body[key]);
   if (body.is_renewal !== undefined) set('is_renewal = ?', body.is_renewal ? 1 : 0);
+  if (body.revenue_plan_closed !== undefined)
+    fields.push(
+      body.revenue_plan_closed
+        ? `revenue_plan_closed_at = COALESCE(revenue_plan_closed_at, datetime('now','localtime'))`
+        : 'revenue_plan_closed_at = NULL'
+    );
   if (body.handover_ready !== undefined) {
     const checklist = db
       .prepare(`SELECT COUNT(*) AS n FROM deal_handover_items WHERE deal_id = ?`)
@@ -701,6 +718,23 @@ function commitHandover(dealId: number, apply: () => void, audit: RecordOptions)
     templates: Object.keys(settings.templates),
   };
 }
+
+/* ---------- Ke hoach doanh thu theo thang (v77) — chi la du kien ---------- */
+
+router.get('/:id/revenue-plan', (req, res) => {
+  res.json(loadRevenuePlan(intParam(req.params.id)));
+});
+
+router.put('/:id/revenue-plan', (req, res) => {
+  const id = intParam(req.params.id);
+  const body = parseBody(revenuePlanSchema, req);
+  const row = db.prepare(`SELECT owner_contact_id FROM deals WHERE id = ?`).get(id) as {
+    owner_contact_id: number | null;
+  };
+  assertInScope(req, 'deals', 'update', row.owner_contact_id, 'Không tìm thấy cơ hội');
+  saveRevenuePlan(id, body);
+  res.json(loadRevenuePlan(id));
+});
 
 router.get('/:id/handover', (req, res) => {
   const id = intParam(req.params.id);

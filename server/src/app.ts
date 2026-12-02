@@ -35,6 +35,7 @@ import quotations from './routes/quotations.ts';
 import documents from './routes/documents.ts';
 import services from './routes/services.ts';
 import revenues from './routes/revenues.ts';
+import forecast from './routes/forecast.ts';
 import interactions from './routes/interactions.ts';
 import meetingNotes from './routes/meetingNotes.ts';
 import quickNotes from './routes/quickNotes.ts';
@@ -222,6 +223,8 @@ export function createApp(options: AppOptions = {}): Express {
   app.use('/api/documents', requireResource('documents'), documents);
   app.use('/api/services', requireResource('services'), services);
   app.use('/api/revenues', requireResource('revenues'), revenues);
+  /* Du bao doanh thu (1.46.0): quyen report.forecast kiem ben trong router. */
+  app.use('/api/forecast', forecast);
   app.use('/api/interactions', requireResource('interactions'), interactions);
   app.use('/api/meeting-notes', requireResource('notes'), meetingNotes);
   app.use('/api/quick-notes', requireResource('notes'), quickNotes);

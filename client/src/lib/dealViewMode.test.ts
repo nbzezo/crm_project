@@ -8,6 +8,7 @@ describe('deal view mode', () => {
       'assessment',
       'committee',
       'info',
+      'revenue',
       'notes',
       'handover',
     ]);

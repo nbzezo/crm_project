@@ -18,6 +18,19 @@ export const APP_UPDATED_AT = '2026-12-02';
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    version: '1.46.0',
+    date: '2026-12-02',
+    title: 'Dự kiến doanh thu của cơ hội và dự báo doanh thu cuối năm',
+    changes: [
+      'Cơ hội bán hàng có tab mới "Dự kiến doanh thu": lập kế hoạch doanh thu theo tháng cho từng dịch vụ (Mới hoặc Mở rộng), có nút điền nhanh (rải đều N tháng, phí một lần) và cảnh báo khi tổng kế hoạch lệch giá trị cơ hội.',
+      'Kế hoạch chỉ là dự kiến: cơ hội chuyển sang Thành công không tự tạo doanh thu. Doanh thu thật vẫn nhập theo hợp đồng ký thực tế ở màn Doanh thu.',
+      'Khi hợp đồng gắn với cơ hội đã có doanh thu ở tháng nào, tháng đó của kế hoạch tự rút khỏi dự báo (gạch ngang trên bảng) để không cộng hai lần. Có thêm nút "Đóng kế hoạch" cho trường hợp hợp đồng không gắn với cơ hội.',
+      'Mỗi cơ hội có thêm hạng mục dự báo: Cam kết, Khả năng cao, Pipeline hoặc Loại trừ.',
+      'Màn Doanh thu có thêm view "Dự báo": ba con số cuối năm Cam kết / Dự báo / Tốt nhất, chồng theo tháng doanh thu thực tế, dự kiến theo hợp đồng, cơ hội Thành công chờ hợp đồng (tính 100%) và pipeline nhân xác suất; so với chỉ tiêu KPI, chia theo AM, kèm danh sách "Thành công nhưng chưa có hợp đồng" và xuất Excel.',
+      'Quyền mới "Dự báo doanh thu" (Cài đặt → Vị trí & phân quyền). Mặc định chỉ Quản trị hệ thống và Tổng giám đốc có quyền; các vị trí khác do quản trị tự gán.',
+    ],
+  },
+  {
     version: '1.45.1',
     date: '2026-12-02',
     title: 'Sắp xếp lại các nút trên thanh trên',

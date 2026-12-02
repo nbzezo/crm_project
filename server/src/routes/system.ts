@@ -108,6 +108,9 @@ export const EXPORT_TABLES = [
   'deal_decisions',
   // v71 — danh gia nhanh 10 cau
   'deal_quick_answers',
+  // v77 — ke hoach doanh thu theo thang cua co hoi
+  'deal_revenue_lines',
+  'deal_revenue_forecasts',
   'app_settings',
   // v6 — truong thong tin tuy chinh theo bang
   'card_fields',

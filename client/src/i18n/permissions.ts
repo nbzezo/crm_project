@@ -24,6 +24,7 @@ export const RESOURCE_LABELS: Record<PermissionResource, string> = {
   interactions: 'Lịch sử tương tác',
   'report.sales': 'Báo cáo bán hàng',
   'report.revenue': 'Báo cáo doanh thu',
+  'report.forecast': 'Dự báo doanh thu',
   'report.tasks': 'Báo cáo công việc',
   'report.projects': 'Báo cáo dự án',
   'admin.users': 'Quản trị người dùng',
@@ -42,6 +43,8 @@ export const RESOURCE_LABELS: Record<PermissionResource, string> = {
 export const RESOURCE_HINTS: Partial<Record<PermissionResource, string>> = {
   'report.sales':
     'Xem số liệu tổng hợp. Khác với quyền mở từng cơ hội — một người có thể xem được con số của cả khối mà không mở được từng hồ sơ.',
+  'report.forecast':
+    'Màn Doanh thu → Dự báo: gộp doanh thu thực tế, dự kiến theo hợp đồng và kế hoạch doanh thu của cơ hội. Phạm vi lọc cả dòng doanh thu lẫn cơ hội theo người phụ trách. Cần thêm quyền Xem doanh thu để mở được màn Doanh thu.',
   'data.export': 'Tải toàn bộ cơ sở dữ liệu về máy. Chỉ nên giao cho người thật sự cần sao lưu.',
   ar: 'Chưa có màn hình — để sẵn cho module công nợ đầy đủ (hoá đơn, phiếu thu, tuổi nợ).',
 };

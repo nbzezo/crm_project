@@ -605,6 +605,19 @@ const PROBES: Probe[] = [
     url: `/api/deals/${dealId}/move`,
     body: { stage: 'lead' },
   },
+  {
+    file: 'deals',
+    method: 'get',
+    route: '/:id/revenue-plan',
+    url: `/api/deals/${dealId}/revenue-plan`,
+  },
+  {
+    file: 'deals',
+    method: 'put',
+    route: '/:id/revenue-plan',
+    url: `/api/deals/${dealId}/revenue-plan`,
+    body: { lines: [] },
+  },
   { file: 'deals', method: 'get', route: '/:id/handover', url: `/api/deals/${dealId}/handover` },
   {
     file: 'deals',

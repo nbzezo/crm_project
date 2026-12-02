@@ -38,6 +38,11 @@ export const PERMISSION_RESOURCES = [
   // so cua ca khoi ma khong nhat thiet can mo tung co hoi cua tung nhan vien.
   'report.sales',
   'report.revenue',
+  /* Du bao doanh thu cuoi nam (1.46.0): gop doanh thu thuc te, du kien theo hop dong
+     va ke hoach doanh thu cua co hoi. Tach khoi `revenues` va `deals` vi nguoi xem
+     du bao (vi du Admin doanh thu) khong nhat thiet duoc mo tung co hoi. Pham vi cua
+     quyen nay loc ca dong doanh thu lan co hoi theo chu so huu. */
+  'report.forecast',
   'report.tasks',
   'report.projects',
   // Quan tri
@@ -114,6 +119,7 @@ export const RESOURCE_ACTIONS: Record<PermissionResource, readonly PermissionAct
   interactions: CRUD,
   'report.sales': READ_EXPORT,
   'report.revenue': READ_EXPORT,
+  'report.forecast': READ_EXPORT,
   'report.tasks': READ_EXPORT,
   'report.projects': READ_EXPORT,
   'admin.users': READ_UPDATE,
@@ -138,7 +144,13 @@ export const RESOURCE_GROUPS: { id: string; resources: readonly PermissionResour
   { id: 'work', resources: ['projects', 'boards', 'tasks', 'documents', 'notes'] },
   {
     id: 'reports',
-    resources: ['report.sales', 'report.revenue', 'report.tasks', 'report.projects'],
+    resources: [
+      'report.sales',
+      'report.revenue',
+      'report.forecast',
+      'report.tasks',
+      'report.projects',
+    ],
   },
   { id: 'admin', resources: ['admin.users', 'admin.org', 'admin.positions'] },
   {

@@ -4,13 +4,14 @@ import { useAuthStore, type DealViewMode } from '../stores/authStore';
 import { useUiStore } from '../stores/uiStore';
 
 export type DealTab =
-  'overview' | 'assessment' | 'score' | 'committee' | 'info' | 'notes' | 'handover';
+  'overview' | 'assessment' | 'score' | 'committee' | 'info' | 'revenue' | 'notes' | 'handover';
 
 const BASIC_TABS: { key: DealTab; label: string }[] = [
   { key: 'overview', label: 'Tổng quan' },
   { key: 'assessment', label: 'Đánh giá' },
   { key: 'committee', label: 'Người liên quan' },
   { key: 'info', label: 'Thông tin' },
+  { key: 'revenue', label: 'Dự kiến doanh thu' },
   { key: 'notes', label: 'Trang tài liệu' },
   { key: 'handover', label: 'Bàn giao' },
 ];
@@ -19,6 +20,7 @@ const ADVANCED_TABS: { key: DealTab; label: string }[] = [
   { key: 'score', label: 'Chấm điểm' },
   { key: 'committee', label: 'Nhóm quyết định' },
   { key: 'info', label: 'Thông tin' },
+  { key: 'revenue', label: 'Dự kiến doanh thu' },
   { key: 'notes', label: 'Trang tài liệu' },
   { key: 'handover', label: 'Bàn giao' },
 ];

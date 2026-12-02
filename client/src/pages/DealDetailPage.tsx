@@ -17,6 +17,7 @@ import { DetailHeader } from '../components/crm/DetailHeader';
 import { DealSmartButtons } from '../components/crm/DealSmartButtons';
 import { DealActivitySidebar } from '../components/crm/DealActivitySidebar';
 import { HandoverPanel } from '../components/crm/HandoverPanel';
+import { DealRevenuePlanPanel } from '../components/crm/DealRevenuePlanPanel';
 import { ChangeLogPanel } from '../components/crm/ChangeLogPanel';
 import { HealthBadge } from '../components/crm/ProjectHealthBadge';
 import { Scorecard } from '../components/crm/Scorecard';
@@ -349,6 +350,8 @@ export default function DealDetailPage() {
                 <DocumentPanel links={{ deal_id: id }} title="Tài liệu của cơ hội" />
               </div>
             )}
+
+            {tab === 'revenue' && <DealRevenuePlanPanel deal={deal} />}
 
             {tab === 'notes' && (
               <MeetingNotesPanel links={{ deal_id: id }} customerId={deal.customer_id} />
