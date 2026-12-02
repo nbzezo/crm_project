@@ -108,12 +108,12 @@ export function OpportunityMatrix({ deals }: { deals: MatrixDeal[] }) {
               dataKey="x"
               domain={[-0.5, 12.5]}
               ticks={[0, 3, 6, 9, 12]}
-              tick={{ fontSize: 11, fill: 'var(--color-tr-muted)' }}
+              tick={{ fontSize: 12, fill: 'var(--color-tr-muted)' }}
               label={{
                 value: 'Lợi thế (4P) — ta có lợi thế hơn đối thủ không',
                 position: 'bottom',
                 offset: 8,
-                style: { fontSize: 11, fill: 'var(--color-tr-muted)' },
+                style: { fontSize: 12, fill: 'var(--color-tr-muted)' },
               }}
             />
             <YAxis
@@ -121,12 +121,12 @@ export function OpportunityMatrix({ deals }: { deals: MatrixDeal[] }) {
               dataKey="y"
               domain={[-0.5, 12.5]}
               ticks={[0, 3, 6, 9, 12]}
-              tick={{ fontSize: 11, fill: 'var(--color-tr-muted)' }}
+              tick={{ fontSize: 12, fill: 'var(--color-tr-muted)' }}
               label={{
                 value: 'Có thật không (BANT) — đây có phải cơ hội thật không',
                 angle: -90,
                 position: 'insideLeft',
-                style: { fontSize: 11, fill: 'var(--color-tr-muted)' },
+                style: { fontSize: 12, fill: 'var(--color-tr-muted)' },
               }}
             />
             <ZAxis type="number" dataKey="z" range={[60, 900]} />

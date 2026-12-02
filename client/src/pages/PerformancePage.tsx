@@ -492,7 +492,7 @@ function Tile({
 /* ---------- Bieu do ---------- */
 
 const TOOLTIP_STYLE = {
-  borderRadius: 8,
+  borderRadius: 'var(--radius-control)',
   border: '1px solid var(--tr-border)',
   backgroundColor: 'var(--tr-panel)',
   color: 'var(--tr-text)',
@@ -500,7 +500,7 @@ const TOOLTIP_STYLE = {
   boxShadow: 'var(--tr-popover-shadow)',
 };
 
-const AXIS_PROPS = { tick: { fontSize: 11 }, tickLine: false };
+const AXIS_PROPS = { tick: { fontSize: 12 }, tickLine: false };
 
 /* Thu tu co dinh: o 1 = dung han, o 2 = tre han; "khong co han" la xam phu de
    khong tranh su chu y voi hai nhom co y nghia. Mau dat trong index.css. */

@@ -1293,6 +1293,13 @@ select.tr-field-control {
   font-size: 0.875rem;
   color: var(--tr-text);
 }
+/* Bo goc theo thang token (1.47.0): FullCalendar mac dinh 3px cho su kien va
+   link "+N" — ngoai thang 2/6/8/12/16. */
+.fc .fc-event,
+.fc .fc-more-link {
+  border-radius: var(--radius-compact);
+}
+
 .fc .fc-toolbar-title {
   font-size: 1.125rem;
   font-weight: 600;

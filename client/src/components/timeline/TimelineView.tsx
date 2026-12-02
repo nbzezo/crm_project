@@ -170,13 +170,12 @@ const TimelineTaskBar = memo(function TimelineTaskBar({
           onBlur={hideTooltip}
           aria-describedby={tooltipPosition ? tooltipId : undefined}
           aria-label={`${item.title}, mốc ngày ${formatDate(item.start_date)}, ưu tiên ${t.priority[item.priority]}${accessibleState}`}
-          className={`absolute top-2 h-5 w-5 rotate-45 cursor-pointer transition hover:scale-110 hover:brightness-110 ${focusRing} ${
+          className={`absolute top-2 h-5 w-5 rotate-45 cursor-pointer rounded-compact transition hover:scale-110 hover:brightness-110 ${focusRing} ${
             overdueDays > 0 ? 'ring-2 ring-tr-danger ring-offset-1 ring-offset-tr-panel' : ''
           }`}
           style={{
             left: left + Math.max(width / 2 - 10, 0),
             backgroundColor: color,
-            borderRadius: 3,
           }}
         />
         {tooltipPosition && (
@@ -213,7 +212,7 @@ const TimelineTaskBar = memo(function TimelineTaskBar({
         onBlur={hideTooltip}
         aria-describedby={tooltipPosition ? tooltipId : undefined}
         aria-label={`${item.title}, ${formatDate(item.start_date)} đến ${formatDate(item.due_date)}, ưu tiên ${t.priority[item.priority]}${progress !== null ? `, tiến độ ${progress}%` : ''}${accessibleState}`}
-        className={`absolute top-1.5 flex min-h-6 cursor-pointer items-center overflow-hidden rounded-[5px] px-2 text-xs font-semibold transition hover:z-30 hover:brightness-110 ${focusRing} ${
+        className={`absolute top-1.5 flex min-h-6 cursor-pointer items-center overflow-hidden rounded-compact px-2 text-xs font-semibold transition hover:z-30 hover:brightness-110 ${focusRing} ${
           overdueDays > 0 ? 'ring-2 ring-inset ring-tr-danger' : ''
         }`}
         style={{

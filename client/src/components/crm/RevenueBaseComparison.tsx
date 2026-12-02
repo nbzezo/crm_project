@@ -30,7 +30,7 @@ const MODE_OPTIONS: { value: Mode; label: string }[] = [
 ];
 
 const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1);
-const AXIS_PROPS = { tick: { fontSize: 11 }, tickLine: false };
+const AXIS_PROPS = { tick: { fontSize: 12 }, tickLine: false };
 
 function periodOf(year: number, month: number): string {
   return `${year}-${String(month).padStart(2, '0')}`;

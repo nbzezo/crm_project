@@ -140,7 +140,7 @@ function periodOf(year: number, month: number): string {
 
 /* Mau truc/nhan lay tu token trong index.css (khoi `.recharts-*`), khong dat o day. */
 const AXIS_PROPS = {
-  tick: { fontSize: 11 },
+  tick: { fontSize: 12 },
   tickLine: false,
 };
 

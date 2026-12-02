@@ -42,6 +42,10 @@ const HEX_ALLOWED_FILES = new Set(
  * full`). Ngoai le phai ghi ten file o day kem ly do, giong HEX_ALLOWED_FILES.
  */
 const SMALL_TEXT = /\btext-\[(?:[0-9]|1[01])(?:\.\d+)?px\]/;
+/* Cung luat ay cho gia tri viet trong JS (nhan truc recharts `tick: { fontSize: 11 }`)
+   va bo goc gia tri tuy y (`rounded-[5px]`, `rounded-t-[4px]`) — lot luat o tren o 1.47.0. */
+const SMALL_TEXT_JS = /\bfontSize\s*[:=]\s*\{?\s*['"]?(?:[0-9]|1[01])(?:\.\d+)?(?:px)?['"]?\s*[,}]/;
+const ARBITRARY_ROUNDED = /\brounded(?:-[trbl]{1,2})?-\[(?!inherit\])[^\]]+\]/;
 const RAW_ROUNDED = /(?<![\w-])(?:[a-z0-9]+:)*rounded(?:-(?:sm|md|lg|xl|2xl))?(?![\w-])/;
 const SCALE_ALLOWED_FILES = new Set(
   [/* (trong) — huy hieu dem dung tien ich .tr-count-badge trong index.css. */].map((segments) =>
@@ -129,12 +133,12 @@ for (const file of await walk(sourceRoot)) {
     }
     if (/\.tsx$/.test(relative) && !SCALE_ALLOWED_FILES.has(relative)) {
       const code = codeLines[index] ?? '';
-      if (SMALL_TEXT.test(code)) {
+      if (SMALL_TEXT.test(code) || SMALL_TEXT_JS.test(code)) {
         findings.push(
           `${relative}:${index + 1} chữ nhỏ hơn 12px; dùng text-xs (hoặc .tr-count-badge cho huy hiệu đếm).`
         );
       }
-      if (RAW_ROUNDED.test(code)) {
+      if (RAW_ROUNDED.test(code) || ARBITRARY_ROUNDED.test(code)) {
         findings.push(
           `${relative}:${index + 1} bo góc không qua token; dùng rounded-compact/control/control-inner/panel/modal/full.`
         );

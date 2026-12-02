@@ -90,7 +90,7 @@ interface ReportsData {
 
 /* Mau truc/nhan lay tu token trong index.css (khoi `.recharts-*`), khong dat o day. */
 const AXIS_PROPS = {
-  tick: { fontSize: 11 },
+  tick: { fontSize: 12 },
   tickLine: false,
 };
 
@@ -720,7 +720,7 @@ function ScoreWinLoss({ data }: { data: ReportsData['score_winloss'] }) {
  */
 
 const TOOLTIP_STYLE = {
-  borderRadius: 8,
+  borderRadius: 'var(--radius-control)',
   border: '1px solid var(--tr-border)',
   backgroundColor: 'var(--tr-panel)',
   color: 'var(--tr-text)',

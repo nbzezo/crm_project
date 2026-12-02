@@ -16,7 +16,7 @@ import { formatShare, formatVND, formatVNDInput, formatVNDShort } from '../../li
 import type { RevenueComparisonResponse, RevenueGroup, RevenueSummary } from '../../types';
 
 const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1);
-const AXIS_PROPS = { tick: { fontSize: 11 }, tickLine: false };
+const AXIS_PROPS = { tick: { fontSize: 12 }, tickLine: false };
 
 /** Màn hình nhóm nào mở khi bấm vào một nhóm. */
 const GROUP_LINK: Record<RevenueGroup, string> = {

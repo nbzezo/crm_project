@@ -115,7 +115,7 @@ function ActivityChart({ series }: { series: GroupStats['series'] }) {
                   onTouchStart={() => setHover(index)}
                 >
                   <div
-                    className={`w-full rounded-t-[4px] ${hover === index ? 'bg-tr-primary-hover' : 'bg-tr-primary'}`}
+                    className={`w-full rounded-t-compact ${hover === index ? 'bg-tr-primary-hover' : 'bg-tr-primary'}`}
                     style={{ height: total ? `${Math.max(3, (total / max) * 100)}%` : 0 }}
                   />
                 </div>

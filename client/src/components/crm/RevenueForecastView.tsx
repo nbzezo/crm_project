@@ -30,7 +30,7 @@ import { usePermissionCheck } from '../../lib/permissions';
 import { stageLabel } from '../../lib/crmConfig';
 import type { ForecastDeal, ForecastFigures, ForecastResponse } from '../../types';
 
-const AXIS_PROPS = { tick: { fontSize: 11 }, tickLine: false };
+const AXIS_PROPS = { tick: { fontSize: 12 }, tickLine: false };
 const NO_AM_LABEL = 'Chưa gán AM';
 
 const LAYERS: { key: keyof ForecastFigures; label: string; color: string }[] = [
