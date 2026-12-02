@@ -44,6 +44,7 @@ import {
 } from '../services/feedNotify.ts';
 import { getLinkPreview } from '../services/linkPreview.ts';
 import { storedFilePath } from '../lib/storedFile.ts';
+import { requestDriveFileSync } from '../services/backup/driveBackup.ts';
 import { isRealDate } from '../lib/dates.ts';
 
 /*
@@ -745,6 +746,7 @@ function copyDocumentToGroup(documentId: number, groupId: number, ownerContactId
       ownerContactId,
       groupId
     );
+  requestDriveFileSync(db);
   return Number(info.lastInsertRowid);
 }
 

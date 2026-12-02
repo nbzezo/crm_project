@@ -26,6 +26,9 @@ import { assertCardAccess, assertLinkTargetsInScope } from '../lib/recordAccess.
 import { linkedBranch } from '../lib/linkedScope.ts';
 import { assertMeetingNoteInScope } from '../lib/meetingNoteScope.ts';
 import { isRealDate } from '../lib/dates.ts';
+import { accessOf, actorContactId } from '../middleware/currentUser.ts';
+import { requestDriveFileSync } from '../services/backup/driveBackup.ts';
+import { listDeletedDocuments, requestRestore } from '../services/documentRestoreService.ts';
 
 /**
  * Gan tep vao ban ghi nao thi phai XEM duoc ban ghi do. Tep hien theo ban ghi gan vao
@@ -226,6 +229,20 @@ router.get('/page', (req, res) => {
   );
 });
 
+/*
+ * Tai lieu da xoa vinh vien con trong han khoi phuc (v78). Nguoi dung chi gui YEU CAU;
+ * quan tri duyet o Cai dat -> Sao luu (routes/driveBackup.ts).
+ */
+router.get('/deleted', (req, res) => {
+  res.json(listDeletedDocuments(db, req));
+});
+
+router.post('/deleted/:id/restore-request', (req, res) => {
+  const id = intParam(req.params.id);
+  const { reason } = parseBody(z.object({ reason: z.string().trim().max(1000).default('') }), req);
+  res.status(201).json({ id: requestRestore(db, req, id, reason) });
+});
+
 /** Chi so dem — cho nhan so tren tab va goi y cheo tab cua trang Tai lieu. */
 router.get('/count', (req, res) => {
   const { where, params } = documentWhere(req);
@@ -334,6 +351,8 @@ router.patch('/bulk', (req, res) => {
       );
     }
   })();
+  /* Doi khach hang thi tep tren Drive cua quan tri doi thu muc theo. */
+  requestDriveFileSync(db);
   res.json({ updated: rows.length });
 });
 
@@ -437,6 +456,7 @@ router.patch('/:id', (req, res) => {
     ),
     id
   );
+  requestDriveFileSync(db);
   // Lap chi muc chay nen: doc PDF/DOCX ton thoi gian va khong duoc lam cham phan hoi.
   void indexDocument(db, id).catch((error: unknown) =>
     console.warn('[ai-index] Khong cap nhat duoc chi muc tai lieu:', error)
@@ -466,7 +486,10 @@ router.delete('/:id/permanent', (req, res) => {
     db.prepare(`SELECT id FROM documents WHERE id = ? AND deleted_at IS NOT NULL`).get(id),
     'Chỉ tài liệu trong thùng rác mới được xóa vĩnh viễn'
   );
-  permanentlyDeleteDocument(id);
+  permanentlyDeleteDocument(id, {
+    userId: accessOf(req).userId || null,
+    contactId: actorContactId(req),
+  });
   res.json({ ok: true });
 });
 

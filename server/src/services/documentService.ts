@@ -7,6 +7,8 @@ import { buildSearchText } from '../lib/viSearch.ts';
 import { required } from '../lib/validate.ts';
 import { indexDocument } from './ai/documentIndex.ts';
 import { storedFilePath } from '../lib/storedFile.ts';
+import { requestDriveFileSync } from './backup/driveBackup.ts';
+import { rememberDeletedDocument } from './documentRestoreService.ts';
 
 export const DOCUMENT_TEMP_DIR = path.join(FILES_DIR, '.tmp');
 fs.mkdirSync(DOCUMENT_TEMP_DIR, { recursive: true });
@@ -99,6 +101,8 @@ export function createDocument(file: Express.Multer.File, body: DocumentInput): 
       return Number(info.lastInsertRowid);
     })();
     committed = true;
+    /* Chep ngay len Drive cua quan tri (neu da bat sao luu) — khong doi toi ky sao luu. */
+    requestDriveFileSync(db);
     // Upload van thanh cong du chi muc hong; co the lap lai tu trang Tro ly AI.
     // Chay nen vi doc PDF/DOCX ton thoi gian, khong duoc giu chan phan hoi upload.
     void indexDocument(db, id).catch((error: unknown) =>
@@ -166,11 +170,29 @@ export function permanentlyDeleteDocumentsForQuickNote(quickNoteId: number): voi
   for (const row of rows) permanentlyDeleteDocument(row.id);
 }
 
-/** Xoa theo kieu hai pha: dua file vao kho tam, commit DB, sau do huy file. */
-export function permanentlyDeleteDocument(id: number): void {
+/**
+ * Xoa theo kieu hai pha: dua file vao kho tam, commit DB, sau do huy file.
+ *
+ * v78: tep co ban sao tren Drive thi giu ban chup 30 ngay de nguoi dung gui yeu cau khoi
+ * phuc (documentRestoreService.ts). `actor` la nguoi bam xoa — de ho van thay muc da xoa
+ * du tai lieu nam ngoai pham vi xem cua ho.
+ */
+export function permanentlyDeleteDocument(
+  id: number,
+  actor?: { userId: number | null; contactId: number | null }
+): void {
   const document = required(
-    db.prepare(`SELECT stored_name FROM documents WHERE id = ?`).get(id) as
-      { stored_name: string } | undefined,
+    db.prepare(`SELECT * FROM documents WHERE id = ?`).get(id) as
+      | (Record<string, unknown> & {
+          id: number;
+          name: string;
+          file_name: string;
+          stored_name: string;
+          size: number;
+          owner_contact_id: number | null;
+          customer_id: number | null;
+        })
+      | undefined,
     'Không tìm thấy tài liệu'
   );
   const filePath = storedFilePath(document.stored_name);
@@ -180,6 +202,7 @@ export function permanentlyDeleteDocument(id: number): void {
   try {
     db.transaction(() => {
       unverifyBySource(db, 'document', id);
+      rememberDeletedDocument(db, document, actor);
       db.prepare(`DELETE FROM documents WHERE id = ?`).run(id);
     })();
   } catch (error) {

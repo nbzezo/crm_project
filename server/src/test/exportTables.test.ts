@@ -44,6 +44,12 @@ test('EXPORT_TABLES phu het moi bang du lieu that o schema moi nhat', () => {
     // khong phai du lieu nghiep vu, va khong the khoi phuc tu ban xuat JSON.
     'drive_backup_settings',
     'drive_backup_files',
+    // v78: thu muc CRM da tao tren Drive, ban chup tai lieu da xoa vinh vien va yeu cau
+    // khoi phuc. Ca ba chi co nghia cung ban sao tren Drive (khong nam trong ban xuat):
+    // khoi phuc tu JSON ma khong co tep tren Drive thi khong dung lai duoc tai lieu nao.
+    'drive_backup_folders',
+    'deleted_documents',
+    'document_restore_requests',
     // Danh ba dien thoai/Gmail RIENG cua tung nhan vien (v50) va refresh token Google
     // cua ho. Dua vao ban xuat se mo no cho nguoi co quyen `data.export` — pha vo
     // dung ranh gioi rieng tu. Phan da dua vao CRM nam o `contacts`, van duoc xuat.

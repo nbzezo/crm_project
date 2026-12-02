@@ -1175,6 +1175,8 @@ const EXEMPT: Record<string, string> = {
   'ai:patch /chats/:id': 'phien chat ca nhan — da co test rieng',
   'ai:delete /chats/:id': 'phien chat ca nhan — da co test rieng',
   'auth:get /reset-token/:token': 'token mot lan, khong dang nhap',
+  'documents:post /deleted/:id/restore-request':
+    'tai lieu da xoa vinh vien (v78) — pham vi kiem rieng o driveBackup.test.ts',
   'crmConfig:post /pipelines/:pid/stages': 'danh muc cau hinh chung (settings.app)',
   'crmConfig:put /pipelines/:pid/stages/order': 'danh muc cau hinh chung',
   'crmConfig:patch /pipelines/:pid/stages/:sid': 'danh muc cau hinh chung',

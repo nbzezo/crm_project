@@ -17,8 +17,9 @@ import { Button, Field, FormError, Panel, Select } from '../common/ui';
 import { formatBytes } from '../crm/DocumentUpload';
 import { formatDateTime } from '../../lib/format';
 import { useUiStore } from '../../stores/uiStore';
-import { usePermission, usePermissionCheck } from '../../lib/permissions';
+import { usePermission, usePermissionCheck, useScope } from '../../lib/permissions';
 import { DriveBackupSettings } from './DriveBackupSettings';
+import { DocumentRestoreRequests } from './DocumentRestoreRequests';
 import { SaveBar, StatusBadge, TechDetails, Toggle, type StatusTone } from './SettingsKit';
 import { useSettingsDirty } from './settingsDirty';
 import { t } from '../../i18n/vi';
@@ -65,6 +66,8 @@ function when(value: string | null | undefined): string {
 export function BackupSettings() {
   const allowed = usePermissionCheck();
   const canTelegram = allowed('settings.telegram:read');
+  /* Duyet khoi phuc tai lieu: cung quyen cau hinh sao luu Drive (pham vi toan cong ty). */
+  const canRestoreRequests = useScope('data.export', 'export') === 'all';
 
   const backups = useQuery({
     queryKey: ['backups'],
@@ -134,6 +137,7 @@ export function BackupSettings() {
       <ServerBackupPanel backups={backups.data ?? []} />
       {canTelegram && tg && <TelegramBackupPanel config={tg} />}
       <DriveBackupSettings />
+      {canRestoreRequests && <DocumentRestoreRequests />}
 
       <TechDetails>
         <p className="flex items-center gap-1.5">

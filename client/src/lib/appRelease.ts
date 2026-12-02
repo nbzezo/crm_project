@@ -18,6 +18,19 @@ export const APP_UPDATED_AT = '2026-12-02';
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    version: '1.48.0',
+    date: '2026-12-02',
+    title: 'Sao lưu tài liệu lên Google Drive ngay khi tải lên, yêu cầu khôi phục tài liệu đã xóa',
+    changes: [
+      'Khi đã bật Sao lưu Google Drive, mỗi tệp tải lên được chép lên Drive của quản trị viên ngay sau vài giây, không phải chờ tới kỳ sao lưu. Bản gốc vẫn ở máy chủ.',
+      'Tệp trên Drive được xếp theo thư mục Tài liệu / Người tải lên / Khách hàng (kèm mã số thuế). Tài liệu chưa gắn khách hàng nằm ở "_Chưa gắn khách hàng". Đổi khách hàng của tài liệu hoặc đổi tên khách hàng thì thư mục trên Drive tự đổi theo. Tệp đã sao lưu trước đây được tự sắp xếp lại.',
+      'Thùng rác có thêm mục "Đã xóa vĩnh viễn": trong 30 ngày sau khi xóa vĩnh viễn, người dùng gửi được yêu cầu khôi phục kèm lý do.',
+      'Quản trị viên duyệt hoặc từ chối yêu cầu ở Cài đặt → Sao lưu. Duyệt thì tài liệu trở lại thư viện với đầy đủ thông tin cũ; người yêu cầu nhận thông báo kết quả trong chuông thông báo.',
+      'Bản sao của tài liệu đã xóa vĩnh viễn được dọn khỏi Drive sau 30 ngày. Xóa vào thùng rác hay tệp mất trên máy chủ không làm mất bản sao.',
+      'Quản trị viên có thêm lệnh "Mở bản sao lưu trên Drive" trong menu "…" của từng tài liệu.',
+    ],
+  },
+  {
     version: '1.47.0',
     date: '2026-12-02',
     title: 'Giao diện đồng nhất: tiêu đề, tab, ô số liệu và nhãn trạng thái',

@@ -8,6 +8,7 @@ import { HttpError, parseBody, required } from '../lib/validate.ts';
 import { setCardStatus } from '../services/cardService.ts';
 import { guardLeaveStatus } from '../services/taskFlowService.ts';
 import { feedNotificationsFor } from '../services/feedNotify.ts';
+import { isBackupAdmin } from '../services/documentRestoreService.ts';
 
 const router = Router();
 const localDateTime = z
@@ -55,10 +56,12 @@ const prefixTable = {
   ai: 'ai_notifications',
   /* v69: thong bao Bang tin — moi dong thuoc MOT nguoi nhan, xem services/feedNotify.ts. */
   feed: 'feed_notifications',
+  /* v78: yeu cau khoi phuc tai lieu — dang cho (quan tri) hoac da xu ly (nguoi yeu cau). */
+  docreq: 'document_restore_requests',
 } as const;
 
 function parseKey(key: string): { prefix: keyof typeof prefixTable; id: number } {
-  const match = /^(reminder|event|task|ai|feed)-(\d+)$/.exec(key);
+  const match = /^(reminder|event|task|ai|feed|docreq)-(\d+)$/.exec(key);
   if (!match) throw new HttpError(400, 'Khóa thông báo không hợp lệ');
   return { prefix: match[1] as keyof typeof prefixTable, id: Number(match[2]) };
 }
@@ -117,6 +120,10 @@ function ensureSource(req: Request, key: string, action: 'read' | 'update' = 're
     assertCardAccess(req, parsed.id, action, gone);
     return parsed;
   }
+  if (parsed.prefix === 'docreq') {
+    if (action !== 'read' || !restoreRequestVisible(req, parsed.id)) throw new HttpError(404, gone);
+    return parsed;
+  }
   if (parsed.prefix === 'ai') {
     const row = required(
       db.prepare(`SELECT link FROM ai_notifications WHERE id = ?`).get(parsed.id) as
@@ -134,6 +141,41 @@ function ensureSource(req: Request, key: string, action: 'read' | 'update' = 're
   );
   if (!ownerInScope(req, 'tasks', action, row.owner_contact_id)) throw new HttpError(404, gone);
   return parsed;
+}
+
+/** Thong bao yeu cau khoi phuc: quan tri thay yeu cau dang cho, nguoi gui thay ket qua. */
+function restoreRequestRows(req: Request, me: number | null, onlyId?: number): SourceRow[] {
+  const admin = isBackupAdmin(req);
+  return db
+    .prepare(
+      `SELECT r.id,
+              CASE r.status WHEN 'pending' THEN 'Yêu cầu khôi phục tài liệu'
+                            WHEN 'approved' THEN 'Tài liệu đã được khôi phục'
+                            ELSE 'Yêu cầu khôi phục bị từ chối' END AS title,
+              CASE r.status WHEN 'pending'
+                     THEN r.requested_by_name || ' muốn khôi phục “' || r.document_name || '”'
+                   ELSE '“' || r.document_name || '”'
+                        || CASE WHEN r.decision_note <> '' THEN ' — ' || r.decision_note ELSE '' END
+              END AS body,
+              NULL AS due_at, COALESCE(r.decided_at, r.created_at) AS created_at,
+              CASE r.status WHEN 'pending' THEN '/settings?tab=backup'
+                            WHEN 'approved' THEN '/documents?tab=files&focus=' || r.restored_document_id
+                            ELSE '/documents?tab=files&view=deleted' END AS link,
+              NULL AS card_id, NULL AS customer_id, NULL AS deal_id,
+              CASE r.status WHEN 'rejected' THEN 'warning' ELSE 'info' END AS severity,
+              0 AS source_can_undo
+         FROM document_restore_requests r
+        WHERE (? IS NULL OR r.id = ?)
+          AND ((? = 1 AND r.status = 'pending')
+            OR (r.status <> 'pending' AND r.requested_by_contact_id = ?
+                AND r.decided_at >= datetime('now','localtime','-30 days')))
+        ORDER BY created_at DESC LIMIT 100`
+    )
+    .all(onlyId ?? null, onlyId ?? null, admin ? 1 : 0, me ?? -1) as SourceRow[];
+}
+
+function restoreRequestVisible(req: Request, id: number): boolean {
+  return restoreRequestRows(req, actorContactId(req), id).length > 0;
 }
 
 /** Trang thai doc / hoan la cua tung nguoi (v72). */
@@ -170,7 +212,10 @@ function upsertState(
   );
 }
 
-function notificationLink(row: SourceRow, source: 'reminder' | 'event' | 'task' | 'ai' | 'feed') {
+function notificationLink(
+  row: SourceRow,
+  source: 'reminder' | 'event' | 'task' | 'ai' | 'feed' | 'docreq'
+) {
   if (row.card_id) return null;
   if (row.deal_id) return `/deals/${row.deal_id}`;
   if (row.customer_id) return `/customers/${row.customer_id}`;
@@ -281,6 +326,8 @@ router.get('/', (req, res) => {
           source_can_undo: 0,
         }));
 
+  const restoreRequests = restoreRequestRows(req, me);
+
   const states = new Map(
     (
       db
@@ -296,7 +343,10 @@ router.get('/', (req, res) => {
   };
   const items: NotificationItem[] = [];
 
-  const append = (rows: SourceRow[], source: 'reminder' | 'event' | 'task' | 'ai' | 'feed') => {
+  const append = (
+    rows: SourceRow[],
+    source: 'reminder' | 'event' | 'task' | 'ai' | 'feed' | 'docreq'
+  ) => {
     for (const row of rows) {
       const key = `${source}-${row.id}`;
       const state = states.get(key);
@@ -306,7 +356,15 @@ router.get('/', (req, res) => {
         row.link?.startsWith('/customers/') ||
         row.link?.startsWith('/contracts');
       const kind: NotificationKind =
-        source === 'ai' ? (crmLink ? 'crm' : 'system') : source === 'feed' ? 'feed' : source;
+        source === 'ai'
+          ? crmLink
+            ? 'crm'
+            : 'system'
+          : source === 'docreq'
+            ? 'system'
+            : source === 'feed'
+              ? 'feed'
+              : source;
       const { previous_is_read: previousIsRead, source_can_undo: sourceCanUndo, ...itemRow } = row;
       items.push({
         ...itemRow,
@@ -316,8 +374,9 @@ router.get('/', (req, res) => {
         link: notificationLink(row, source),
         is_read: state ? state.is_read === 1 : previousIsRead === 1,
         snoozed_until: state?.snoozed_until ?? null,
-        can_complete: source !== 'ai' && source !== 'feed',
-        can_undo: source !== 'ai' && source !== 'feed' && sourceCanUndo === 1,
+        can_complete: source !== 'ai' && source !== 'feed' && source !== 'docreq',
+        can_undo:
+          source !== 'ai' && source !== 'feed' && source !== 'docreq' && sourceCanUndo === 1,
       });
     }
   };
@@ -327,6 +386,7 @@ router.get('/', (req, res) => {
   append(tasks, 'task');
   append(ai, 'ai');
   append(feed, 'feed');
+  append(restoreRequests, 'docreq');
   items.sort((a, b) => {
     if (a.due_at && b.due_at) return a.due_at.localeCompare(b.due_at);
     if (a.due_at) return -1;

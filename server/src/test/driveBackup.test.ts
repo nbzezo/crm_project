@@ -27,7 +27,8 @@ const { createApp } = await import('../app.ts');
 const { db, closeDatabase, FILES_DIR, BACKUP_DIR } = await import('../db/connection.ts');
 const { ensureAdminUser } = await import('../services/auth/bootstrapAdmin.ts');
 const { setPassword } = await import('../services/auth/users.ts');
-const { runDueDriveBackupCheck } = await import('../services/backup/driveBackup.ts');
+const { runDueDriveBackupCheck, runDriveFileSync, fileSyncDelay, cancelDriveFileSync } =
+  await import('../services/backup/driveBackup.ts');
 const { driveRetry, driveTimeout, DRIVE_FILE_SCOPE } =
   await import('../services/backup/driveApi.ts');
 
@@ -217,10 +218,21 @@ globalThis.fetch = async (input: string | URL | Request, init?: RequestInit) => 
       return new Response(null, { status: 204 });
     }
     if (!file) return json({ error: { message: 'File not found' } }, 404);
+    if (method === 'PATCH') {
+      const meta = JSON.parse(String(init?.body ?? '{}')) as { name?: string };
+      if (meta.name) file.name = meta.name;
+      const add = parsed.searchParams.get('addParents');
+      const remove = (parsed.searchParams.get('removeParents') ?? '').split(',').filter(Boolean);
+      if (add) {
+        if (!drive.files.get(add)) return json({ error: { message: 'File not found' } }, 404);
+        file.parents = [...file.parents.filter((p) => !remove.includes(p)), add];
+      }
+      return json({ id: file.id });
+    }
     if (parsed.searchParams.get('alt') === 'media') {
       return new Response(new Uint8Array(file.content), { status: 200 });
     }
-    return json({ id: file.id, trashed: file.trashed });
+    return json({ id: file.id, trashed: file.trashed, parents: file.parents });
   }
   return json({ error: { message: `unexpected ${method} ${url}` } }, 404);
 };
@@ -234,6 +246,7 @@ before(async () => {
 });
 
 after(async () => {
+  cancelDriveFileSync();
   globalThis.fetch = realFetch;
   await new Promise<void>((resolve, reject) =>
     server.close((error) => (error ? reject(error) : resolve()))
@@ -313,10 +326,27 @@ const dbBackups = () => {
   const folder = root && childrenOf(root.id).find((f) => f.name === 'database');
   return folder ? childrenOf(folder.id) : [];
 };
-const driveFiles = () => {
+/** Moi tep tai len da sao luu, o bat ky thu muc nao ngoai `database/`. */
+const driveFiles = (): FakeFile[] => {
   const root = named('WorkFlow CRM — Sao lưu');
-  const folder = root && childrenOf(root.id).find((f) => f.name === 'files');
-  return folder ? childrenOf(folder.id) : [];
+  if (!root) return [];
+  const walk = (id: string): FakeFile[] =>
+    childrenOf(id).flatMap((f) => (f.folder ? walk(f.id) : [f]));
+  return childrenOf(root.id)
+    .filter((f) => f.folder && f.name !== 'database')
+    .flatMap((f) => walk(f.id));
+};
+/** Duong dan thu muc cua mot tep tren Drive gia, tinh tu thu muc goc sao luu. */
+const folderPath = (file: FakeFile | undefined): string => {
+  const names: string[] = [];
+  let parent = file?.parents[0];
+  while (parent) {
+    const folder = drive.files.get(parent);
+    if (!folder || folder.name === 'WorkFlow CRM — Sao lưu') break;
+    names.unshift(folder.name);
+    parent = folder.parents[0];
+  }
+  return names.join('/');
 };
 
 /* ---------- Test ---------- */
@@ -470,7 +500,7 @@ test('lan dau: tao thu muc, day ban sao CSDL da nen va moi tep, kem ten goc', as
     childrenOf(root.id)
       .map((f) => f.name)
       .sort(),
-    ['database', 'files']
+    ['Tài liệu', 'database', 'files']
   );
 
   const backups = dbBackups();
@@ -666,6 +696,312 @@ test('lich: chua den han thi khong chay, den han thi chay', async () => {
   await runDueDriveBackupCheck(db);
   assert.equal(drive.calls.length, 0, 'tat thi khong tu chay');
   db.prepare(`UPDATE drive_backup_settings SET enabled = 1`).run();
+});
+
+/* ---------- v78: thu muc theo nguoi / khach hang, yeu cau khoi phuc ---------- */
+
+let staffCount = 0;
+async function staffUser(fullName: string): Promise<{ login: string; contactId: number }> {
+  staffCount += 1;
+  const login = `nv${staffCount}@congty.vn`;
+  const own = Number(
+    db.prepare(`INSERT INTO customers (name, org_kind) VALUES ('Nội bộ', 'own')`).run()
+      .lastInsertRowid
+  );
+  const contactId = Number(
+    db
+      .prepare(`INSERT INTO contacts (customer_id, full_name, is_active) VALUES (?, ?, 1)`)
+      .run(own, fullName).lastInsertRowid
+  );
+  const userId = Number(
+    db
+      .prepare(
+        `INSERT INTO users (username, password_hash, password_salt, email, full_name, contact_id)
+         VALUES (?, '', '', ?, ?, ?)`
+      )
+      .run(login, login, fullName, contactId).lastInsertRowid
+  );
+  db.prepare(
+    `INSERT INTO user_positions (user_id, position_id, is_primary)
+     VALUES (?, (SELECT id FROM positions WHERE code = 'staff'), 1)`
+  ).run(userId);
+  await setPassword(userId, 'mat-khau-test-1');
+  return { login, contactId };
+}
+
+const fileByName = (name: string) => driveFiles().find((f) => f.name === name);
+
+test('v78: tep tai lieu xep theo nguoi tai len / khach hang; doi khach hang thi doi thu muc', async () => {
+  await signInAdmin();
+  const { contactId } = await staffUser('Nguyễn Văn An');
+  const customer = Number(
+    db.prepare(`INSERT INTO customers (name, tax_code) VALUES ('Công ty ABC', '0101234567')`).run()
+      .lastInsertRowid
+  );
+  fs.writeFileSync(path.join(FILES_DIR, '1700000000020-020.pdf'), 'hop dong ABC');
+  db.prepare(
+    `INSERT INTO documents (name, file_name, stored_name, mime, size, owner_contact_id, customer_id)
+     VALUES ('HĐ ABC', 'HĐ ABC.pdf', '1700000000020-020.pdf', 'application/pdf', 12, ?, ?)`
+  ).run(contactId, customer);
+  fs.writeFileSync(path.join(FILES_DIR, '1700000000021-021.bin'), 'khong thuoc tai lieu nao');
+
+  await runDriveFileSync(db);
+  const file = fileByName('1700000000020-020.pdf');
+  assert.equal(folderPath(file), 'Tài liệu/Nguyễn Văn An/Công ty ABC (0101234567)');
+  /* Tep cu (cau truc `files/`) cua tai lieu khong ro nguoi tai len duoc xep lai; tep khong
+     thuoc tai lieu nao o yen trong `files/`. */
+  assert.equal(
+    folderPath(fileByName('1700000000000-111.pdf')),
+    'Tài liệu/_Không rõ người tải lên/_Chưa gắn khách hàng'
+  );
+  assert.equal(folderPath(fileByName('1700000000021-021.bin')), 'files');
+
+  db.prepare(`UPDATE documents SET customer_id = NULL WHERE stored_name = ?`).run(
+    '1700000000020-020.pdf'
+  );
+  await runDriveFileSync(db);
+  const moved = fileByName('1700000000020-020.pdf');
+  assert.equal(moved?.id, file?.id, 'chuyen thu muc, khong tai len lai');
+  assert.equal(folderPath(moved), 'Tài liệu/Nguyễn Văn An/_Chưa gắn khách hàng');
+
+  db.prepare(`UPDATE documents SET customer_id = ? WHERE stored_name = ?`).run(
+    customer,
+    '1700000000020-020.pdf'
+  );
+  await runDriveFileSync(db);
+  db.prepare(`UPDATE customers SET name = 'Công ty ABC Mới' WHERE id = ?`).run(customer);
+  drive.calls = [];
+  await runDriveFileSync(db);
+  assert.equal(
+    folderPath(fileByName('1700000000020-020.pdf')),
+    'Tài liệu/Nguyễn Văn An/Công ty ABC Mới (0101234567)'
+  );
+  assert.equal(drive.calls.filter((c) => c.includes('/upload/')).length, 0, 'chi doi ten');
+
+  drive.calls = [];
+  assert.equal(await runDriveFileSync(db), null, 'khong co viec thi khong goi Drive');
+  assert.equal(drive.calls.length, 0);
+});
+
+async function uploadDocument(name: string, content: string): Promise<number> {
+  const form = new FormData();
+  form.append('file', new Blob([content], { type: 'text/plain' }), name);
+  const res = await realFetch(`${baseUrl}/api/documents`, {
+    method: 'POST',
+    headers: { cookie },
+    body: form,
+  });
+  assert.equal(res.status, 201);
+  return Number(((await res.json()) as { id: number }).id);
+}
+
+async function waitFor(check: () => boolean, message: string): Promise<void> {
+  for (let i = 0; i < 200; i++) {
+    if (check()) return;
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+  throw new Error(message);
+}
+
+const storedNameOf = (id: number) =>
+  (db.prepare(`SELECT stored_name FROM documents WHERE id = ?`).get(id) as { stored_name: string })
+    .stored_name;
+
+const notifications = async () =>
+  (await call('GET', '/api/notifications')).data.items as {
+    key: string;
+    title: string;
+    body: string;
+    kind: string;
+    link: string | null;
+  }[];
+
+test('v78: xoa vinh vien -> nguoi dung gui yeu cau -> quan tri duyet -> tai lieu tro lai', async () => {
+  const delay = fileSyncDelay.ms;
+  fileSyncDelay.ms = 0;
+  try {
+    const staff = await staffUser('Trần Thị Bình');
+    await signIn(staff.login, 'mat-khau-test-1');
+    const id = await uploadDocument('bien-ban.txt', 'noi dung bien ban');
+    const stored = storedNameOf(id);
+    await waitFor(() => Boolean(fileByName(stored)), 'tai len xong phai len Drive ngay');
+    assert.equal(folderPath(fileByName(stored)), 'Tài liệu/Trần Thị Bình/_Chưa gắn khách hàng');
+    await waitIdle().catch(() => undefined);
+
+    assert.equal((await call('DELETE', `/api/documents/${id}`)).status, 200);
+    assert.equal((await call('DELETE', `/api/documents/${id}/permanent`)).status, 200);
+    assert.equal(fs.existsSync(path.join(FILES_DIR, stored)), false);
+
+    const listed = await call('GET', '/api/documents/deleted');
+    const items = listed.data as unknown as { id: number; name: string; request: unknown }[];
+    assert.equal(items.length, 1);
+    assert.equal(items[0]?.name, 'bien-ban.txt');
+    assert.equal(items[0]?.request, null);
+    assert.doesNotMatch(JSON.stringify(items), /drive/i, 'nguoi dung khong biet co ban sao Drive');
+    const deletedId = Number(items[0]?.id);
+
+    const requested = await call('POST', `/api/documents/deleted/${deletedId}/restore-request`, {
+      reason: 'Xóa nhầm',
+    });
+    assert.equal(requested.status, 201);
+    assert.equal(
+      (await call('POST', `/api/documents/deleted/${deletedId}/restore-request`, {})).status,
+      409,
+      'mot yeu cau dang cho la du'
+    );
+    assert.equal((await call('GET', '/api/drive-backup/restore-requests')).status, 403);
+
+    await signInAdmin();
+    const pending = (await notifications()).find((n) => n.key.startsWith('docreq-'));
+    assert.equal(pending?.title, 'Yêu cầu khôi phục tài liệu');
+    assert.match(String(pending?.body), /Trần Thị Bình muốn khôi phục “bien-ban\.txt”/);
+    assert.equal(pending?.link, '/settings?tab=backup');
+    assert.equal((await config()).pending_restore_requests, 1);
+
+    const queue = (await call('GET', '/api/drive-backup/restore-requests')).data as unknown as {
+      id: number;
+      status: string;
+      reason: string;
+      owner_name: string;
+    }[];
+    assert.equal(queue[0]?.status, 'pending');
+    assert.equal(queue[0]?.reason, 'Xóa nhầm');
+    assert.equal(queue[0]?.owner_name, 'Trần Thị Bình');
+
+    const approved = await call(
+      'POST',
+      `/api/drive-backup/restore-requests/${queue[0]?.id}/approve`
+    );
+    assert.equal(approved.status, 200);
+    const restoredId = Number(approved.data.document_id);
+    assert.equal(
+      fs.readFileSync(path.join(FILES_DIR, stored), 'utf8'),
+      'noi dung bien ban',
+      'tep lay tu Drive ve'
+    );
+    const row = db.prepare(`SELECT * FROM documents WHERE id = ?`).get(restoredId) as {
+      stored_name: string;
+      owner_contact_id: number;
+      deleted_at: string | null;
+    };
+    assert.equal(row.stored_name, stored);
+    assert.equal(row.owner_contact_id, staff.contactId);
+    assert.equal(row.deleted_at, null);
+    assert.equal(
+      (
+        db
+          .prepare(`SELECT purge_after FROM drive_backup_files WHERE stored_name = ?`)
+          .get(stored) as {
+          purge_after: string | null;
+        }
+      ).purge_after,
+      null,
+      'ban sao khong con bi hen xoa'
+    );
+    assert.equal(
+      (await call('POST', `/api/drive-backup/restore-requests/${queue[0]?.id}/approve`)).status,
+      409
+    );
+
+    await signIn(staff.login, 'mat-khau-test-1');
+    assert.equal(((await call('GET', '/api/documents/deleted')).data as unknown as []).length, 0);
+    const done = (await notifications()).find((n) => n.key.startsWith('docreq-'));
+    assert.equal(done?.title, 'Tài liệu đã được khôi phục');
+    assert.equal(done?.link, `/documents?tab=files&focus=${restoredId}`);
+  } finally {
+    fileSyncDelay.ms = delay;
+  }
+});
+
+test('v78: tu choi yeu cau; qua 30 ngay thi xoa ban sao tren Drive', async () => {
+  const staff = await staffUser('Lê Văn Cường');
+  await signIn(staff.login, 'mat-khau-test-1');
+  const id = await uploadDocument('bao-cao.txt', 'bao cao');
+  const stored = storedNameOf(id);
+  await signInAdmin();
+  await waitIdle();
+  await runDriveFileSync(db);
+  assert.ok(fileByName(stored));
+
+  await signIn(staff.login, 'mat-khau-test-1');
+  await call('DELETE', `/api/documents/${id}/permanent`).catch(() => undefined);
+  await call('DELETE', `/api/documents/${id}`);
+  assert.equal((await call('DELETE', `/api/documents/${id}/permanent`)).status, 200);
+  const deletedId = Number(
+    ((await call('GET', '/api/documents/deleted')).data as unknown as { id: number }[])[0]?.id
+  );
+  await call('POST', `/api/documents/deleted/${deletedId}/restore-request`, {});
+
+  /* Nhan vien khac khong thay, khong gui yeu cau duoc cho tai lieu cua nguoi khac. */
+  const other = await staffUser('Đỗ Văn Em');
+  await signIn(other.login, 'mat-khau-test-1');
+  assert.equal(((await call('GET', '/api/documents/deleted')).data as unknown as []).length, 0);
+  assert.equal(
+    (await call('POST', `/api/documents/deleted/${deletedId}/restore-request`, {})).status,
+    404
+  );
+
+  await signInAdmin();
+  const requestId = (
+    (await call('GET', '/api/drive-backup/restore-requests')).data as unknown as {
+      id: number;
+      status: string;
+    }[]
+  ).find((r) => r.status === 'pending')?.id;
+  const rejected = await call('POST', `/api/drive-backup/restore-requests/${requestId}/reject`, {
+    note: 'Tài liệu đã lỗi thời',
+  });
+  assert.equal(rejected.status, 200);
+
+  await signIn(staff.login, 'mat-khau-test-1');
+  const listed = (await call('GET', '/api/documents/deleted')).data as unknown as {
+    request: { status: string; decision_note: string };
+  }[];
+  assert.equal(listed[0]?.request.status, 'rejected');
+  assert.equal(listed[0]?.request.decision_note, 'Tài liệu đã lỗi thời');
+  const note = (await notifications()).find((n) => n.key.startsWith('docreq-'));
+  assert.equal(note?.title, 'Yêu cầu khôi phục bị từ chối');
+  /* Gui lai sau khi bi tu choi van duoc. */
+  assert.equal(
+    (await call('POST', `/api/documents/deleted/${deletedId}/restore-request`, {})).status,
+    201
+  );
+
+  await signInAdmin();
+  db.prepare(
+    `UPDATE deleted_documents SET purge_after = datetime('now','localtime','-1 minutes') WHERE id = ?`
+  ).run(deletedId);
+  db.prepare(
+    `UPDATE drive_backup_files SET purge_after = datetime('now','localtime','-1 minutes')
+      WHERE stored_name = ?`
+  ).run(stored);
+  await runDueDriveBackupCheck(db);
+  await runDriveFileSync(db);
+  assert.equal(fileByName(stored), undefined, 'ban sao tren Drive da bi xoa');
+  assert.equal(
+    db.prepare(`SELECT 1 FROM deleted_documents WHERE id = ?`).get(deletedId),
+    undefined
+  );
+  const last = db
+    .prepare(`SELECT status, decision_note FROM document_restore_requests ORDER BY id DESC LIMIT 1`)
+    .get() as { status: string; decision_note: string };
+  assert.equal(last.status, 'rejected');
+  assert.match(last.decision_note, /quá thời hạn/);
+});
+
+test('v78: quan tri mo duoc ban sao tren Drive, nguoi dung thi khong', async () => {
+  await signInAdmin();
+  const doc = db
+    .prepare(`SELECT id FROM documents WHERE stored_name = '1700000000020-020.pdf'`)
+    .get() as { id: number };
+  const opened = await call('GET', `/api/drive-backup/documents/${doc.id}/open`);
+  assert.equal(opened.status, 302);
+  assert.match(opened.location, /^https:\/\/drive\.google\.com\/file\/d\/fid-\d+\/view$/);
+
+  const staff = await staffUser('Phạm Thị Dung');
+  await signIn(staff.login, 'mat-khau-test-1');
+  assert.equal((await call('GET', `/api/drive-backup/documents/${doc.id}/open`)).status, 403);
+  await signInAdmin();
 });
 
 test('ngat ket noi: xoa token, thu hoi phia Google, giu thu muc de noi lai', async () => {

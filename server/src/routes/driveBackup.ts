@@ -17,7 +17,14 @@ import {
   saveDriveConnection,
   setDriveLastError,
   updateDriveBackupConfig,
+  backupFileId,
 } from '../services/backup/driveBackup.ts';
+import {
+  approveRestore,
+  listRestoreRequests,
+  rejectRestore,
+} from '../services/documentRestoreService.ts';
+import { intParam, required } from '../lib/validate.ts';
 
 const router = Router();
 
@@ -44,6 +51,11 @@ function configResponse(req: Request) {
     google_redirect_uri: redirectUri(req),
     /* Khai bao o muc Email (dung chung cho moi lien ket / redirect URI cua CRM). */
     app_base_url_set: Boolean(getEmailConfig(db).app_base_url),
+    pending_restore_requests: (
+      db
+        .prepare(`SELECT COUNT(*) AS n FROM document_restore_requests WHERE status = 'pending'`)
+        .get() as { n: number }
+    ).n,
   };
 }
 
@@ -191,6 +203,39 @@ router.post('/restore-missing', (req, res) => {
     setDriveLastError(db, error instanceof Error ? error.message : 'Lỗi không xác định');
   });
   res.status(202).json(configResponse(req));
+});
+
+/* ---------- Yeu cau khoi phuc tai lieu da xoa vinh vien (v78) ---------- */
+
+router.get('/restore-requests', (_req, res) => {
+  res.json(listRestoreRequests(db));
+});
+
+router.post('/restore-requests/:id/approve', async (req, res, next) => {
+  try {
+    const documentId = await approveRestore(db, req, intParam(req.params.id));
+    res.json({ document_id: documentId });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.post('/restore-requests/:id/reject', (req, res) => {
+  const { note } = parseBody(z.object({ note: z.string().trim().max(1000).default('') }), req);
+  rejectRestore(db, req, intParam(req.params.id), note);
+  res.json({ ok: true });
+});
+
+/* Mo ban sao luu cua mot tai lieu tren Drive — chi quan tri (router da chan quyen). */
+router.get('/documents/:id/open', (req, res) => {
+  const doc = required(
+    db.prepare(`SELECT stored_name FROM documents WHERE id = ?`).get(intParam(req.params.id)) as
+      { stored_name: string } | undefined,
+    'Không tìm thấy tài liệu'
+  );
+  const fileId = backupFileId(db, doc.stored_name);
+  if (!fileId) throw new HttpError(404, 'Tài liệu này chưa có bản sao lưu trên Google Drive');
+  res.redirect(`https://drive.google.com/file/d/${encodeURIComponent(fileId)}/view`);
 });
 
 export default router;

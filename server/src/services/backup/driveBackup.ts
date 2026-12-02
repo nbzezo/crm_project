@@ -6,6 +6,7 @@ import { FILES_DIR } from '../../db/connection.ts';
 import { createBackupFile, gzipFile } from '../../lib/backup.ts';
 import { HttpError } from '../../lib/validate.ts';
 import { decryptSecret, encryptSecret } from '../ai/secretStore.ts';
+import { purgeExpiredDeletedDocuments } from '../documentRestoreService.ts';
 import {
   forgetGoogleAccessToken,
   googleAccessToken,
@@ -20,18 +21,29 @@ import {
   listFolder,
   uploadFile,
 } from './driveApi.ts';
+import {
+  diskFiles,
+  FILES_FOLDER_KEY,
+  planFileSync,
+  planIsEmpty,
+  syncDocumentFiles,
+  type FileSyncResult,
+} from './driveDocuments.ts';
 
 /*
  * Sao luu CSDL va tep tai len ra Google Drive.
  *
  * Moi lan chay: (1) chup CSDL bang db.backup(), nen gzip, day len thu muc
- * `database/` va xoa ban cu vuot so luong giu lai; (2) day cac tep MOI trong
- * `files/` len thu muc `files/`. Tep tai len dat ten khong bao gio ghi de nen
- * chi can biet "ten nay da len chua" (bang drive_backup_files) — khong can so
- * sanh noi dung.
+ * `database/` va xoa ban cu vuot so luong giu lai; (2) dong bo tep tai len
+ * (driveDocuments.ts): tep MOI len Drive, xep theo nguoi tai len / khach hang. Tep
+ * tai len dat ten khong bao gio ghi de nen chi can biet "ten nay da len chua" (bang
+ * drive_backup_files) — khong can so sanh noi dung.
  *
- * KHONG BAO GIO xoa tep tren Drive vi tep da bi xoa khoi CRM: day la ban sao luu,
- * xoa nham o CRM khong duoc lan sang ban sao. Chi ban sao CSDL cu moi bi don.
+ * Tu v78, phan (2) con chay rieng NGAY sau khi tai len (`requestDriveFileSync`) va o
+ * moi lan quet lich 5 phut, khong doi toi ky sao luu CSDL.
+ *
+ * Xoa tep o CRM (thung rac, mat tren dia) KHONG lan sang Drive. Ngoai le duy nhat: tai
+ * lieu da bi xoa VINH VIEN qua 30 ngay thi ban sao cua no bi don (v78).
  */
 
 interface DriveSettingsRow {
@@ -130,17 +142,6 @@ export function driveClientOf(db: Database): GoogleClient | null {
 }
 
 /* ---------- Trang thai tren dia ---------- */
-
-function diskFiles(): string[] {
-  if (!fs.existsSync(FILES_DIR)) return [];
-  return fs
-    .readdirSync(FILES_DIR, { withFileTypes: true })
-    .filter(
-      (entry) => entry.isFile() && !entry.name.startsWith('.') && !entry.name.endsWith('.part')
-    )
-    .map((entry) => entry.name)
-    .sort();
-}
 
 /** Ten tep ma CSDL tham chieu nhung khong con tren dia. */
 function missingStoredNames(db: Database): string[] {
@@ -298,6 +299,7 @@ function forgetFolders(db: Database): void {
       WHERE id = 1`
   ).run();
   db.prepare('DELETE FROM drive_backup_files').run();
+  db.prepare('DELETE FROM drive_backup_folders').run();
 }
 
 /** Ngat ket noi: xoa token o day va thu hoi no phia Google. Tep tren Drive van nguyen. */
@@ -331,7 +333,7 @@ async function accessToken(config: DriveSettingsRow): Promise<string> {
 async function ensureFolders(
   db: Database,
   token: string
-): Promise<{ dbFolder: string; filesFolder: string }> {
+): Promise<{ root: string; dbFolder: string; filesFolder: string }> {
   const config = row(db);
   let { root_folder_id: root, db_folder_id: dbFolder, files_folder_id: filesFolder } = config;
 
@@ -339,13 +341,17 @@ async function ensureFolders(
     /* Thu muc goc bi xoa: moi thu ben trong cung mat — theo doi cu khong con dung. */
     root = dbFolder = filesFolder = '';
     db.prepare('DELETE FROM drive_backup_files').run();
+    db.prepare('DELETE FROM drive_backup_folders').run();
   }
   if (!root) root = await createFolder(token, ROOT_FOLDER_NAME);
   if (dbFolder && !(await folderUsable(token, dbFolder))) dbFolder = '';
   if (!dbFolder) dbFolder = await createFolder(token, 'database', root);
   if (filesFolder && !(await folderUsable(token, filesFolder))) {
     filesFolder = '';
-    db.prepare('DELETE FROM drive_backup_files').run();
+    /* Chi tep nam trong `files/` (cau truc cu, hoac tep khong thuoc tai lieu nao). */
+    db.prepare(`DELETE FROM drive_backup_files WHERE folder_key IS NULL OR folder_key = ?`).run(
+      FILES_FOLDER_KEY
+    );
   }
   if (!filesFolder) filesFolder = await createFolder(token, 'files', root);
 
@@ -353,7 +359,7 @@ async function ensureFolders(
     `UPDATE drive_backup_settings
         SET root_folder_id = ?, db_folder_id = ?, files_folder_id = ? WHERE id = 1`
   ).run(root, dbFolder, filesFolder);
-  return { dbFolder, filesFolder };
+  return { root, dbFolder, filesFolder };
 }
 
 export interface DriveBackupResult {
@@ -363,9 +369,6 @@ export interface DriveBackupResult {
   filesFailed: number;
   errors: string[];
 }
-
-/** Sau ngan nay lien tiep loi thi dung: gan nhu chac chan la loi he thong (het dung luong, mat quyen). */
-const MAX_CONSECUTIVE_FILE_FAILURES = 3;
 
 async function backupDatabase(
   db: Database,
@@ -401,61 +404,6 @@ async function pruneDatabaseBackups(token: string, dbFolder: string, keep: numbe
   for (const old of backups.slice(keep)) await deleteFile(token, old.id);
 }
 
-async function backupNewFiles(
-  db: Database,
-  token: string,
-  filesFolder: string
-): Promise<{ uploaded: number; failed: number; errors: string[] }> {
-  const tracked = new Set(
-    (
-      db.prepare('SELECT stored_name FROM drive_backup_files').all() as { stored_name: string }[]
-    ).map((r) => r.stored_name)
-  );
-  const original = db.prepare('SELECT file_name FROM documents WHERE stored_name = ? LIMIT 1');
-  const record = db.prepare(
-    `INSERT OR REPLACE INTO drive_backup_files (stored_name, drive_file_id, size) VALUES (?, ?, ?)`
-  );
-
-  let uploaded = 0;
-  let failed = 0;
-  let consecutive = 0;
-  const errors: string[] = [];
-
-  for (const name of diskFiles()) {
-    if (tracked.has(name)) continue;
-    if (consecutive >= MAX_CONSECUTIVE_FILE_FAILURES) {
-      failed += 1;
-      continue;
-    }
-    const filePath = path.join(FILES_DIR, name);
-    try {
-      const originalName = (original.get(name) as { file_name: string } | undefined)?.file_name;
-      const created = await uploadFile(token, {
-        filePath,
-        name,
-        parentId: filesFolder,
-        /* Ten tren dia la ten ky thuat (`<thoi gian>-<ngau nhien>.<duoi>`); ten goc
-           nam trong mo ta de khoi phuc tay tu Drive van doc duoc. */
-        description: originalName ? `Tên gốc: ${originalName}` : undefined,
-      });
-      record.run(name, created.id, fs.statSync(filePath).size);
-      uploaded += 1;
-      consecutive = 0;
-    } catch (error) {
-      /* Tep bi xoa giua chung: khong phai loi sao luu. */
-      if ((error as NodeJS.ErrnoException).code === 'ENOENT') continue;
-      failed += 1;
-      consecutive += 1;
-      const message = error instanceof Error ? error.message : String(error);
-      if (errors.length < 3) errors.push(`${name}: ${message}`);
-    }
-  }
-  if (consecutive >= MAX_CONSECUTIVE_FILE_FAILURES) {
-    errors.push('Dừng sớm vì nhiều tệp liên tiếp bị lỗi — các tệp còn lại sẽ thử lại ở lần sau.');
-  }
-  return { uploaded, failed, errors };
-}
-
 /**
  * Chay mot lan sao luu. Ban sao CSDL la phan quan trong nhat: loi o do la that bai
  * ca lan chay. Loi tung tep thi gom lai va bao, vi mot tep hong khong duoc chan
@@ -467,7 +415,7 @@ export async function runDriveBackup(db: Database): Promise<DriveBackupResult> {
   try {
     const config = row(db);
     const token = await accessToken(config);
-    const { dbFolder, filesFolder } = await ensureFolders(db, token);
+    const { root, dbFolder, filesFolder } = await ensureFolders(db, token);
 
     const database = await backupDatabase(db, token, dbFolder);
     try {
@@ -476,7 +424,7 @@ export async function runDriveBackup(db: Database): Promise<DriveBackupResult> {
       /* Don dep that bai khong lam mat ban sao vua tao. */
       console.warn('[drive-backup] Khong don duoc ban sao CSDL cu:', error);
     }
-    const files = await backupNewFiles(db, token, filesFolder);
+    const files = await syncDocumentFiles(db, token, { root, files: filesFolder });
 
     db.prepare(
       `UPDATE drive_backup_settings
@@ -494,7 +442,73 @@ export async function runDriveBackup(db: Database): Promise<DriveBackupResult> {
     };
   } finally {
     running = false;
+    if (syncAgain) requestDriveFileSync(db);
   }
+}
+
+/* ---------- Dong bo tep giua cac ky sao luu ---------- */
+
+let syncAgain = false;
+let syncTimer: NodeJS.Timeout | null = null;
+/** Cho bao lau sau lan tai len cuoi moi day len — gom ca loat tai len vao mot lan chay. */
+export const fileSyncDelay = { ms: 5_000 };
+
+function readyToSync(config: DriveSettingsRow): boolean {
+  return Boolean(config.enabled && config.google_account && refreshTokenOf(config));
+}
+
+/**
+ * Chi dong bo tep (khong chup CSDL). Khong co viec gi thi khong goi Drive lan nao — chay
+ * moi 5 phut van re. Tra ve null khi khong chay (dang ban / chua san sang / khong co viec).
+ */
+export async function runDriveFileSync(db: Database): Promise<FileSyncResult | null> {
+  const config = row(db);
+  if (!readyToSync(config)) return null;
+  if (running) {
+    syncAgain = true;
+    return null;
+  }
+  const plan = planFileSync(db);
+  if (planIsEmpty(plan)) return null;
+  running = true;
+  syncAgain = false;
+  try {
+    const token = await accessToken(config);
+    const { root, filesFolder } = await ensureFolders(db, token);
+    const result = await syncDocumentFiles(db, token, { root, files: filesFolder });
+    if (result.failed > 0) {
+      setDriveLastError(db, `${result.failed} tệp chưa sao lưu được: ${result.errors.join('; ')}`);
+    }
+    return result;
+  } catch (error) {
+    setDriveLastError(db, error instanceof Error ? error.message : 'Lỗi không xác định');
+    throw error;
+  } finally {
+    running = false;
+    if (syncAgain) requestDriveFileSync(db);
+  }
+}
+
+/**
+ * Hen mot lan dong bo tep sau `fileSyncDelay` — goi sau moi thao tac lam tep doi cho
+ * (tai len, gan khach hang khac, xoa vinh vien). Goi nhieu lan lien tiep chi chay mot lan.
+ */
+export function requestDriveFileSync(db: Database): void {
+  if (!readyToSync(row(db))) return;
+  if (syncTimer) clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => {
+    syncTimer = null;
+    runDriveFileSync(db).catch((error: unknown) =>
+      console.warn('[drive-backup] Dong bo tep len Drive that bai:', error)
+    );
+  }, fileSyncDelay.ms);
+  syncTimer.unref();
+}
+
+/** Huy lan dong bo dang hen (dong may chu / ket thuc test). */
+export function cancelDriveFileSync(): void {
+  if (syncTimer) clearTimeout(syncTimer);
+  syncTimer = null;
 }
 
 /**
@@ -582,6 +596,8 @@ export async function restoreMissingFiles(db: Database): Promise<RestoreResult> 
 /* ---------- Lich chay ---------- */
 
 export async function runDueDriveBackupCheck(db: Database): Promise<void> {
+  /* Chi CSDL — chay ca khi chua ket noi Drive, de tai lieu da xoa khong nam lai mai. */
+  purgeExpiredDeletedDocuments(db);
   if (running) return;
   const config = row(db);
   if (!config.enabled) return;
@@ -591,8 +607,15 @@ export async function runDueDriveBackupCheck(db: Database): Promise<void> {
         WHERE id = 1 AND (next_run_at IS NULL OR next_run_at <= datetime('now','localtime'))`
     )
     .get();
-  if (!due) return;
   if (!config.google_account || !refreshTokenOf(config)) return;
+  if (!due) {
+    /* Chua den ky sao luu CSDL: van quet bu tep (tai len truoc khi ket noi, lan dong
+       bo ngay sau tai len bi loi...). */
+    await runDriveFileSync(db).catch((error: unknown) =>
+      console.error('[drive-backup] Quet bu tep len Drive that bai:', error)
+    );
+    return;
+  }
 
   try {
     await runAndRecordDriveBackup(db);
@@ -612,4 +635,26 @@ export function startDriveBackupScheduler(db: Database) {
     onError: (error) => console.error('[drive-backup] Quet lich loi:', error),
   });
   return scheduler;
+}
+
+/* ---------- Ban sao cua mot tep ---------- */
+
+/** Id tep tren Drive cua mot ten luu tru — null khi chua (hoac khong con) sao luu. */
+export function backupFileId(db: Database, storedName: string): string | null {
+  const found = db
+    .prepare(`SELECT drive_file_id FROM drive_backup_files WHERE stored_name = ?`)
+    .get(storedName) as { drive_file_id: string } | undefined;
+  return found?.drive_file_id ?? null;
+}
+
+/** Tai ban sao cua MOT tep ve dia (khoi phuc tai lieu da xoa vinh vien). */
+export async function downloadBackupCopy(
+  db: Database,
+  storedName: string,
+  destination: string
+): Promise<void> {
+  const fileId = backupFileId(db, storedName);
+  if (!fileId) throw new HttpError(409, 'Tệp này không có bản sao lưu trên Google Drive');
+  const token = await accessToken(row(db));
+  await downloadFile(token, fileId, destination);
 }

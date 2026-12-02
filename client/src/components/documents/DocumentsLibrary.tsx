@@ -3,6 +3,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { Link, useSearchParams } from 'react-router';
 import {
   ArchiveRestore,
+  CloudCog,
   Download,
   FilePenLine,
   FileText,
@@ -38,6 +39,8 @@ import { Popover, usePopover } from '../common/Popover';
 import { DocumentsToolbar } from './DocumentsToolbar';
 import type { Contract, CrmDocument, Customer, Deal, Quotation } from '../../types';
 import { pickLabel, pickOptions } from '../../lib/crmConfig';
+import { useScope } from '../../lib/permissions';
+import { DeletedDocumentsSection } from './DeletedDocumentsSection';
 
 type PendingAction = { type: 'trash' | 'permanent'; ids: number[] } | null;
 
@@ -68,6 +71,8 @@ function DocumentRowMenu({
 }) {
   const menu = usePopover();
   const openTaskComposer = useUiStore((state) => state.openTaskComposer);
+  /* Ban sao tren Drive chi quan tri sao luu thay (nguoi dung khong biet no ton tai). */
+  const backupAdmin = useScope('data.export', 'export') === 'all';
   const item = (icon: ReactNode, label: string, onClick: () => void, danger = false) => (
     <button
       type="button"
@@ -118,6 +123,14 @@ function DocumentRowMenu({
               draftTitle: `Xử lý tài liệu: ${document.name}`,
             })
           )}
+          {backupAdmin &&
+            item(<CloudCog size={16} aria-hidden="true" />, 'Mở bản sao lưu trên Drive', () =>
+              window.open(
+                `/api/drive-backup/documents/${document.id}/open`,
+                '_blank',
+                'noopener,noreferrer'
+              )
+            )}
           {item(<Trash2 size={16} aria-hidden="true" />, 'Chuyển vào thùng rác', onTrash, true)}
         </div>
       </Popover>
@@ -156,7 +169,19 @@ export function DocumentsLibrary({
   const focusId = Number(searchParams.get('focus')) || null;
   const [docType, setDocType] = useState('');
   const [customerId, setCustomerId] = useState('');
-  const [view, setView] = useState<'active' | 'trash'>('active');
+  /* `?view=deleted` (tu thong bao "yeu cau bi tu choi"): mo Thung rac, cuon toi muc
+     Da xoa vinh vien. */
+  const openDeleted = searchParams.get('view') === 'deleted';
+  const [view, setView] = useState<'active' | 'trash'>(openDeleted ? 'trash' : 'active');
+  useEffect(() => {
+    if (!openDeleted) return;
+    setView('trash');
+    const timer = window.setTimeout(
+      () => document.getElementById('deleted-documents')?.scrollIntoView({ block: 'start' }),
+      300
+    );
+    return () => window.clearTimeout(timer);
+  }, [openDeleted]);
   const [selected, setSelected] = useState<number[]>([]);
   const [bulkType, setBulkType] = useState('');
   const [bulkCustomer, setBulkCustomer] = useState('');
@@ -757,6 +782,7 @@ export function DocumentsLibrary({
           />
         )}
       </section>
+      {view === 'trash' && <DeletedDocumentsSection />}
       <DocumentMetadataDrawer
         document={editing}
         options={options}
@@ -766,7 +792,7 @@ export function DocumentsLibrary({
         open={pendingAction !== null}
         message={
           pendingAction?.type === 'permanent'
-            ? 'Xóa vĩnh viễn tài liệu này? Tệp sẽ bị xóa khỏi ổ đĩa và không thể khôi phục.'
+            ? 'Xóa vĩnh viễn tài liệu này? Tệp sẽ bị xóa khỏi thư viện và bạn không tự khôi phục được nữa.'
             : `Chuyển ${pendingAction?.ids.length ?? 0} tài liệu vào thùng rác?`
         }
         onCancel={() => setPendingAction(null)}

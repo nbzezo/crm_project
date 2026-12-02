@@ -276,3 +276,57 @@ export async function downloadFile(
     throw error;
   }
 }
+
+/** Doi ten mot tep / thu muc CRM da tao. */
+export async function renameFile(token: string, fileId: string, name: string): Promise<void> {
+  const response = await fetchWithRetry(
+    () =>
+      fetch(`${FILES_URL}/${encodeURIComponent(fileId)}?fields=id`, {
+        method: 'PATCH',
+        headers: json(token),
+        body: JSON.stringify({ name }),
+        signal: metadataSignal(),
+      }),
+    'đổi tên'
+  );
+  if (!response.ok) throw await driveError(response, 'đổi tên');
+}
+
+/**
+ * Chuyen tep sang thu muc khac: bo MOI thu muc cha hien co, them thu muc moi. Doc cha
+ * that tu Drive thay vi tin CSDL — nguoi dung co the da keo tep di tren Drive.
+ * Tra ve false khi tep khong con tren Drive (xoa tay / vao thung rac).
+ */
+export async function moveFile(token: string, fileId: string, parentId: string): Promise<boolean> {
+  const current = await fetchWithRetry(
+    () =>
+      fetch(`${FILES_URL}/${encodeURIComponent(fileId)}?fields=parents,trashed`, {
+        headers: { authorization: `Bearer ${token}` },
+        signal: metadataSignal(),
+      }),
+    'đọc thư mục của tệp'
+  );
+  if (current.status === 404) return false;
+  if (!current.ok) throw await driveError(current, 'đọc thư mục của tệp');
+  const meta = (await current.json()) as { parents?: string[]; trashed?: boolean };
+  if (meta.trashed) return false;
+  const parents = meta.parents ?? [];
+  if (parents.length === 1 && parents[0] === parentId) return true;
+
+  const params = new URLSearchParams({ fields: 'id', addParents: parentId });
+  const remove = parents.filter((id) => id !== parentId);
+  if (remove.length > 0) params.set('removeParents', remove.join(','));
+  const response = await fetchWithRetry(
+    () =>
+      fetch(`${FILES_URL}/${encodeURIComponent(fileId)}?${params}`, {
+        method: 'PATCH',
+        headers: json(token),
+        body: '{}',
+        signal: metadataSignal(),
+      }),
+    'chuyển thư mục'
+  );
+  if (response.status === 404) return false;
+  if (!response.ok) throw await driveError(response, 'chuyển thư mục');
+  return true;
+}
