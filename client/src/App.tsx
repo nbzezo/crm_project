@@ -106,7 +106,7 @@ export default function App() {
                ben trong — vd mot bang Kanban con rong — nguoi dung ban phim khong
                cach nao cuon noi dung. Skip-link van hoat dong y nguyen. */
             tabIndex={0}
-            className="relative min-w-0 flex-1 overflow-auto bg-transparent pb-[var(--tr-tabbar-h)] outline-none"
+            className="relative min-w-0 flex-1 overflow-auto bg-transparent pb-[var(--tr-tabbar-h)] outline-none md:pb-0"
           >
             {!pageHandle?.visibleHeading && <h1 className="sr-only">{pageTitle}</h1>}
             {blocked ? (

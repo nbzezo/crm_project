@@ -246,7 +246,7 @@ export default function DashboardPage() {
 
   if (view === 'report')
     return (
-      <div className="mx-auto max-w-[1600px] space-y-3 p-3 sm:space-y-4 sm:p-5">
+      <div className="mx-auto max-w-[1600px] space-y-3 p-3 sm:space-y-4 sm:p-5 md:pb-[var(--tr-fab-clearance)]">
         <DashboardHeader
           refreshing={reportsFetching}
           onRefresh={() => void refreshFresh(queryClient, 'reports')}
@@ -263,7 +263,7 @@ export default function DashboardPage() {
 
   if (view === 'focus')
     return (
-      <div className="mx-auto max-w-[1600px] space-y-3 p-3 sm:space-y-4 sm:p-5">
+      <div className="mx-auto max-w-[1600px] space-y-3 p-3 sm:space-y-4 sm:p-5 md:pb-[var(--tr-fab-clearance)]">
         <DashboardHeader
           refreshing={focusFetching}
           onRefresh={() => void queryClient.invalidateQueries({ queryKey: ['focus'] })}
@@ -304,7 +304,7 @@ function OverviewDashboard({ tabs }: { tabs: ReactNode }) {
 
   if (error)
     return (
-      <div className="mx-auto max-w-[1600px] space-y-4 p-4 sm:p-5">
+      <div className="mx-auto max-w-[1600px] space-y-4 p-4 sm:p-5 md:pb-[var(--tr-fab-clearance)]">
         <DashboardHeader refreshing={isFetching} onRefresh={() => void refetch()} />
         {tabs}
         {/* Bang cua tab phai co mat ca luc loi/dang tai — tab tro aria-controls toi no. */}
@@ -323,7 +323,7 @@ function OverviewDashboard({ tabs }: { tabs: ReactNode }) {
       <div
         role="status"
         aria-label={t.common.loading}
-        className="mx-auto max-w-[1600px] space-y-4 p-4 sm:p-5"
+        className="mx-auto max-w-[1600px] space-y-4 p-4 sm:p-5 md:pb-[var(--tr-fab-clearance)]"
       >
         <DashboardHeader refreshing onRefresh={() => void refetch()} />
         {tabs}
@@ -366,7 +366,7 @@ function OverviewDashboard({ tabs }: { tabs: ReactNode }) {
   );
 
   return (
-    <div className="mx-auto max-w-[1600px] space-y-3 p-3 sm:space-y-4 sm:p-5">
+    <div className="mx-auto max-w-[1600px] space-y-3 p-3 sm:space-y-4 sm:p-5 md:pb-[var(--tr-fab-clearance)]">
       <DashboardHeader
         refreshing={isFetching}
         onRefresh={refreshDashboard}

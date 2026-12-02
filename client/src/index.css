@@ -134,6 +134,12 @@
 :root {
   --tr-safe-bottom: env(safe-area-inset-bottom, 0px);
   --tr-tabbar-h: calc(56px + var(--tr-safe-bottom));
+  /* Khoang trong cuoi vung cuon desktop de noi dung cuoi cung cuon len KHOI nut "+"
+     noi (QuickCreateFab: cao 56px, cach day 32px) + 16px dem. Truoc 1.46.1 nut nay
+     che cot phai o Tong quan khi cuon het. Dung o PageShell, DashboardPage va vung
+     cuon cua TasksWorkspace — KHONG dat tren <main>: trang co vung cuon rieng se
+     bi them mot thanh cuon thua. */
+  --tr-fab-clearance: calc(56px + 2rem + 1rem);
   --tr-vvh: 100dvh;
   --tr-keyboard-inset: 0px;
   color-scheme: light;
