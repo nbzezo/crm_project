@@ -477,7 +477,7 @@ export function TaskFormDialog() {
             onClick={() => assist.mutate()}
             title="AI tách đoạn nháp thành các gợi ý để bạn chọn áp dụng"
           >
-            <Sparkles size={15} />
+            <Sparkles size={16} />
             {assist.isPending ? 'Đang phân tích…' : 'Tách nội dung bằng AI'}
           </Button>
           <span className="flex-1" />
@@ -558,7 +558,7 @@ export function TaskFormDialog() {
       {aiFilled.length > 0 && (
         <div className="mb-3 rounded-control border border-tr-border bg-tr-hover px-3 py-2 text-xs text-tr-subtle">
           <span className="inline-flex items-center gap-1 font-semibold text-tr-text">
-            <Sparkles size={12} aria-hidden="true" /> AI đã điền: {aiFilled.join(', ')}
+            <Sparkles size={14} aria-hidden="true" /> AI đã điền: {aiFilled.join(', ')}
           </span>
           <span className="ml-1">— hãy kiểm tra trước khi lưu.</span>
           {aiMeta?.warnings.map((warning) => (
@@ -577,7 +577,7 @@ export function TaskFormDialog() {
               key={key}
               className="inline-flex items-center gap-1 rounded-full bg-tr-list px-2 py-0.5 text-xs text-tr-text"
             >
-              <Lock size={11} aria-hidden="true" className="text-tr-muted" />
+              <Lock size={14} aria-hidden="true" className="text-tr-muted" />
               {LINK_LABELS[key]}: {context?.display[DISPLAY_KEY[key]] ?? '…'}
               <button
                 type="button"
@@ -894,7 +894,7 @@ export function TaskFormDialog() {
                   type="checkbox"
                   checked={flowOn}
                   onChange={(e) => setFlowOn(e.target.checked)}
-                  className="h-4 w-4 rounded border-tr-border"
+                  className="h-4 w-4 rounded-compact border-tr-border"
                 />
                 Thêm quy trình cho trạng thái “{statuses.label(flowStatus)}”
               </label>

@@ -311,7 +311,7 @@ function WorkspaceSidebar({
           aria-label={collapsed ? 'Mở rộng điều hướng công việc' : 'Thu gọn điều hướng công việc'}
           className={`rounded-control p-2 text-tr-muted hover:bg-tr-hover hover:text-tr-text ${focusRing}`}
         >
-          {collapsed ? <ChevronRight size={17} /> : <ChevronLeft size={17} />}
+          {collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
         </button>
       </div>
       <div
@@ -358,7 +358,7 @@ function WorkspaceSidebar({
                     onClick={() => onApplySavedView(view)}
                     className={`flex min-h-9 min-w-0 flex-1 items-center gap-2 px-2 text-left text-xs text-tr-subtle ${focusRing}`}
                   >
-                    {view.is_shared ? <Share2 size={13} /> : <Save size={13} />}
+                    {view.is_shared ? <Share2 size={14} /> : <Save size={14} />}
                     <span className="truncate">{view.name}</span>
                   </button>
                   {view.owner_user_id === userId && (
@@ -366,9 +366,9 @@ function WorkspaceSidebar({
                       type="button"
                       onClick={() => onDeleteSavedView(view)}
                       aria-label={`Xóa chế độ xem ${view.name}`}
-                      className={`invisible mr-1 rounded p-1 text-tr-muted hover:text-tr-danger group-hover:visible focus:visible ${focusRing}`}
+                      className={`invisible mr-1 rounded-control p-1 text-tr-muted hover:text-tr-danger group-hover:visible focus:visible ${focusRing}`}
                     >
-                      <Trash2 size={13} />
+                      <Trash2 size={14} />
                     </button>
                   )}
                 </div>
@@ -448,7 +448,7 @@ function ActivityFeed() {
             className={`flex w-full gap-3 border-b border-tr-border px-4 py-3 text-left last:border-b-0 hover:bg-tr-hover ${focusRing}`}
           >
             <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-tr-primary/10 text-tr-primary">
-              <Activity size={15} />
+              <Activity size={16} />
             </span>
             <span className="min-w-0 flex-1">
               <span className="text-sm text-tr-text">
@@ -755,7 +755,7 @@ export function TasksWorkspace() {
                   className={`hidden rounded-control p-2 text-tr-muted hover:bg-tr-hover lg:hidden ${focusRing}`}
                   aria-label="Mở điều hướng"
                 >
-                  <Menu size={18} />
+                  <Menu size={16} />
                 </button>
                 <div className="min-w-0">
                   {/* sr-only (khong phai `hidden`) duoi lg: header mobile da du cho, nhung
@@ -804,9 +804,9 @@ export function TasksWorkspace() {
               >
                 {(
                   [
-                    ['list', 'Danh sách', <List size={15} key="list" />],
-                    ['kanban', 'Kanban', <KanbanSquare size={15} key="kanban" />],
-                    ['calendar', 'Lịch', <CalendarDays size={15} key="calendar" />],
+                    ['list', 'Danh sách', <List size={16} key="list" />],
+                    ['kanban', 'Kanban', <KanbanSquare size={16} key="kanban" />],
+                    ['calendar', 'Lịch', <CalendarDays size={16} key="calendar" />],
                   ] as const
                 ).map(([value, label, icon]) => (
                   <button
@@ -836,7 +836,7 @@ export function TasksWorkspace() {
                 <label className="relative min-w-0 flex-1 lg:min-w-56 lg:max-w-80">
                   <span className="sr-only">Tìm công việc</span>
                   <Search
-                    size={15}
+                    size={16}
                     className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-tr-muted"
                   />
                   <input
@@ -1115,7 +1115,7 @@ export function TasksWorkspace() {
                 sort={sort}
                 emptyAction={
                   <Button variant="primary" onClick={() => setAdding(true)}>
-                    <Plus size={15} /> Thêm công việc
+                    <Plus size={16} /> Thêm công việc
                   </Button>
                 }
                 footer={olderSentinel}

@@ -122,7 +122,7 @@ export function LabelManager() {
           />
         </div>
         <Button variant="primary" onClick={() => setDraft(emptyDraft(null))}>
-          <Plus size={15} /> {t.labels.newGroup}
+          <Plus size={16} /> {t.labels.newGroup}
         </Button>
       </div>
 
@@ -148,18 +148,18 @@ export function LabelManager() {
                       )
                     }
                     aria-expanded={open}
-                    className={`rounded p-1 text-tr-muted hover:bg-tr-hover ${focusRing}`}
+                    className={`rounded-control p-1 text-tr-muted hover:bg-tr-hover ${focusRing}`}
                   >
                     {open ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
                   </button>
                   <span
-                    className="h-3 w-3 shrink-0 rounded-sm"
+                    className="h-3 w-3 shrink-0 rounded-compact"
                     style={{ backgroundColor: group.color }}
                     aria-hidden="true"
                   />
                   <span className="font-semibold text-tr-text">{group.name}</span>
                   {group.status === 'inactive' && (
-                    <span className="rounded bg-tr-hover px-1.5 py-0.5 text-xs text-tr-muted">
+                    <span className="rounded-compact bg-tr-hover px-1.5 py-0.5 text-xs text-tr-muted">
                       {t.labels.inactive}
                     </span>
                   )}
@@ -230,7 +230,7 @@ export function LabelManager() {
                           </span>
                         )}
                         {label.status === 'inactive' && (
-                          <span className="rounded bg-tr-hover px-1.5 py-0.5 text-xs text-tr-muted">
+                          <span className="rounded-compact bg-tr-hover px-1.5 py-0.5 text-xs text-tr-muted">
                             {t.labels.inactive}
                           </span>
                         )}
@@ -239,7 +239,7 @@ export function LabelManager() {
                           onClick={() => setViewing(label)}
                           disabled={!label.used_count}
                           title={t.labels.viewRecords}
-                          className={`ml-auto rounded px-1.5 py-0.5 text-xs tabular-nums transition ${
+                          className={`ml-auto rounded-control px-1.5 py-0.5 text-xs tabular-nums transition ${
                             label.used_count
                               ? 'text-tr-primary hover:bg-tr-hover'
                               : 'cursor-default text-tr-muted'
@@ -331,7 +331,7 @@ export function LabelManager() {
             <>
               <Button onClick={() => setDeleting(null)}>{t.common.cancel}</Button>
               <Button variant="primary" onClick={() => deactivate.mutate(deleting.id)}>
-                <EyeOff size={15} /> {t.labels.deactivate}
+                <EyeOff size={16} /> {t.labels.deactivate}
               </Button>
               <Button
                 variant="danger"
@@ -445,7 +445,7 @@ function LabelEditor({
 
         {blocked && (
           <p className="flex items-start gap-1.5 text-xs text-tr-danger">
-            <AlertTriangle size={13} className="mt-0.5 shrink-0" /> {t.labels.duplicate}
+            <AlertTriangle size={14} className="mt-0.5 shrink-0" /> {t.labels.duplicate}
           </p>
         )}
 
@@ -453,7 +453,7 @@ function LabelEditor({
         {conflict && !blocked && (
           <div className="rounded-panel border border-tr-warning/50 bg-tr-warning/10 p-3">
             <p className="mb-2 flex items-start gap-1.5 text-xs text-tr-text">
-              <AlertTriangle size={13} className="mt-0.5 shrink-0 text-tr-warning" />
+              <AlertTriangle size={14} className="mt-0.5 shrink-0 text-tr-warning" />
               {t.labels.conflictBody(conflict.field, conflict.value)}
             </p>
             <label className="flex items-center gap-2 text-xs text-tr-subtle">
@@ -494,7 +494,7 @@ function LabelEditor({
                 type="button"
                 aria-label={color}
                 onClick={() => setForm({ ...form, color })}
-                className={`h-7 w-7 rounded-md transition ${focusRing} ${
+                className={`h-7 w-7 rounded-control-inner transition ${focusRing} ${
                   form.color === color ? 'ring-2 ring-tr-text ring-offset-1' : ''
                 }`}
                 style={{ backgroundColor: color, color: contrastInk(color) }}

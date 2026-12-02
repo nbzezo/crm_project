@@ -81,7 +81,7 @@ export function Modal({
             className={`flex h-11 w-11 items-center justify-center rounded-control text-tr-muted transition hover:bg-tr-hover hover:text-tr-text fine:h-8 fine:w-8 ${focusRing}`}
             aria-label={t.common.close}
           >
-            <X size={18} aria-hidden="true" />
+            <X size={16} aria-hidden="true" />
           </button>
         </div>
         <div className="tr-scroll min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div>

@@ -169,7 +169,7 @@ export default function CustomerDetailPage() {
               <span className="text-sm text-tr-muted">{customer.industry}</span>
             )}
             {customer.size && (
-              <span className="rounded bg-tr-hover px-1.5 py-0.5 text-xs text-tr-subtle">
+              <span className="rounded-compact bg-tr-hover px-1.5 py-0.5 text-xs text-tr-subtle">
                 {customer.size}
               </span>
             )}
@@ -199,14 +199,14 @@ export default function CustomerDetailPage() {
         }
         primaryAction={
           <Button className="w-full" onClick={() => setEditing(true)}>
-            <Pencil size={15} /> {t.common.edit}
+            <Pencil size={16} /> {t.common.edit}
           </Button>
         }
         supportingAction={<AiBrief contextType="customer" contextId={id} />}
         secondaryActions={[
           {
             label: t.common.delete,
-            icon: <Trash2 size={15} aria-hidden="true" />,
+            icon: <Trash2 size={16} aria-hidden="true" />,
             danger: true,
             onClick: () => setConfirmDelete(true),
           },
@@ -235,7 +235,7 @@ export default function CustomerDetailPage() {
 
         {tab === 'info' && (
           <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <div className="space-y-2 rounded-lg border border-tr-border bg-tr-panel p-4 text-sm">
+            <div className="space-y-2 rounded-panel border border-tr-border bg-tr-panel p-4 text-sm">
               <InfoRow icon={Building2} label={t.customer.taxCode} value={customer.tax_code} />
               <InfoRow icon={Phone} label={t.customer.phone} value={customer.phone} />
               <InfoRow icon={Mail} label={t.customer.email} value={customer.email} />
@@ -243,7 +243,7 @@ export default function CustomerDetailPage() {
               <InfoRow icon={MapPin} label={t.customer.address} value={customer.address} />
               <InfoRow icon={Building2} label="Nguồn" value={customer.source} />
             </div>
-            <div className="rounded-lg border border-tr-border bg-tr-panel p-4">
+            <div className="rounded-panel border border-tr-border bg-tr-panel p-4">
               <h3 className="mb-2 text-sm font-semibold text-tr-subtle">{t.customer.notes}</h3>
               <p className="text-sm whitespace-pre-wrap text-tr-text">{customer.notes || '—'}</p>
               {customer.boards.length > 0 && (
@@ -254,7 +254,7 @@ export default function CustomerDetailPage() {
                       <Link
                         key={b.id}
                         to={`/boards/${b.id}`}
-                        className="rounded-md px-2 py-1 text-xs font-medium text-white"
+                        className="rounded-control-inner px-2 py-1 text-xs font-medium text-white"
                         style={{ backgroundColor: b.color }}
                       >
                         {b.name}
@@ -308,7 +308,7 @@ export default function CustomerDetailPage() {
                     onClick={() => setDealForm({ open: true, deal })}
                     label={`${t.common.edit}: ${deal.title}`}
                   >
-                    <Pencil size={15} aria-hidden="true" />
+                    <Pencil size={16} aria-hidden="true" />
                   </IconButton>
                 }
               />
@@ -337,7 +337,7 @@ export default function CustomerDetailPage() {
                     onClick={() => setDealForm({ open: true, deal: d })}
                     label={`${t.common.edit}: ${d.title}`}
                   >
-                    <Pencil size={13} aria-hidden="true" />
+                    <Pencil size={14} aria-hidden="true" />
                   </IconButton>
                 </td>
               </tr>
@@ -381,7 +381,7 @@ export default function CustomerDetailPage() {
                       onClick={() => openTaskComposer({ context: { quotation_id: quotation.id } })}
                       label={`Tạo công việc cho báo giá ${quotation.code || quotation.id}`}
                     >
-                      <ListPlus size={15} aria-hidden="true" />
+                      <ListPlus size={16} aria-hidden="true" />
                     </IconButton>
                     <ShareButton
                       entityType="quotation"
@@ -392,7 +392,7 @@ export default function CustomerDetailPage() {
                       onClick={() => setQuoteForm({ open: true, quotation })}
                       label={`${t.common.edit}: ${quotation.code || 'báo giá'}`}
                     >
-                      <Pencil size={15} aria-hidden="true" />
+                      <Pencil size={16} aria-hidden="true" />
                     </IconButton>
                   </div>
                 }
@@ -421,19 +421,19 @@ export default function CustomerDetailPage() {
                       onClick={() => openTaskComposer({ context: { quotation_id: q.id } })}
                       label={`Tạo công việc cho báo giá ${q.code || q.id}`}
                     >
-                      <ListPlus size={13} aria-hidden="true" />
+                      <ListPlus size={14} aria-hidden="true" />
                     </IconButton>
                     <ShareButton
                       entityType="quotation"
                       entityId={q.id}
                       label={`Báo giá ${q.code || q.id}`}
-                      size={13}
+                      size={14}
                     />
                     <IconButton
                       onClick={() => setQuoteForm({ open: true, quotation: q })}
                       label={`${t.common.edit}: ${q.code || 'báo giá'}`}
                     >
-                      <Pencil size={13} aria-hidden="true" />
+                      <Pencil size={14} aria-hidden="true" />
                     </IconButton>
                   </div>
                 </td>
@@ -485,7 +485,7 @@ export default function CustomerDetailPage() {
                       onClick={() => setContractForm({ open: true, contract })}
                       label={`${t.common.edit}: ${contract.name}`}
                     >
-                      <Pencil size={15} aria-hidden="true" />
+                      <Pencil size={16} aria-hidden="true" />
                     </IconButton>
                   </div>
                 }
@@ -525,13 +525,13 @@ export default function CustomerDetailPage() {
                       entityType="contract"
                       entityId={c.id}
                       label={`Hợp đồng ${c.name}`}
-                      size={13}
+                      size={14}
                     />
                     <IconButton
                       onClick={() => setContractForm({ open: true, contract: c })}
                       label={`${t.common.edit}: ${c.name}`}
                     >
-                      <Pencil size={13} aria-hidden="true" />
+                      <Pencil size={14} aria-hidden="true" />
                     </IconButton>
                   </div>
                 </td>
@@ -560,7 +560,7 @@ export default function CustomerDetailPage() {
                 variant="primary"
                 onClick={() => openTaskComposer({ context: { customer_id: id } })}
               >
-                <Plus size={15} /> Tạo công việc
+                <Plus size={16} /> Tạo công việc
               </Button>
             </div>
             <TaskTree
@@ -658,7 +658,7 @@ function TableSection({
     <div>
       <div className="mb-3 flex justify-end">
         <Button variant="primary" onClick={onAdd}>
-          <Plus size={15} /> {addLabel}
+          <Plus size={16} /> {addLabel}
         </Button>
       </div>
       {isEmpty ? (
@@ -671,7 +671,7 @@ function TableSection({
             </div>
           )}
           <div
-            className={`${mobileChildren ? 'hidden md:block' : ''} overflow-x-auto rounded-lg border border-tr-border bg-tr-panel`}
+            className={`${mobileChildren ? 'hidden md:block' : ''} overflow-x-auto rounded-panel border border-tr-border bg-tr-panel`}
           >
             <table className="w-full text-sm">
               <TableHead>
@@ -738,7 +738,7 @@ function InfoRow({
 }) {
   return (
     <div className="flex items-start gap-2">
-      <Icon size={15} className="mt-0.5 shrink-0 text-tr-muted" />
+      <Icon size={16} className="mt-0.5 shrink-0 text-tr-muted" />
       <span className="w-28 shrink-0 text-tr-muted">{label}</span>
       <span className="min-w-0 flex-1 break-words text-tr-text">{value || '—'}</span>
     </div>

@@ -526,7 +526,7 @@ function Legend({
   return (
     <span className="inline-flex items-center gap-1.5">
       <span
-        className={`h-2.5 w-2.5 ${shape === 'round' ? 'rounded-full' : 'rounded-sm'}`}
+        className={`h-2.5 w-2.5 ${shape === 'round' ? 'rounded-full' : 'rounded-compact'}`}
         style={shape === 'ring' ? { border: `2px solid ${color}` } : { backgroundColor: color }}
       />
       {label}

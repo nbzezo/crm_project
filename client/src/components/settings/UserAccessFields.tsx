@@ -186,7 +186,7 @@ export function PositionPicker({
               <label className="flex items-start gap-2 text-sm text-tr-text">
                 <input
                   type="checkbox"
-                  className="mt-0.5 h-4 w-4 rounded border-tr-border"
+                  className="mt-0.5 h-4 w-4 rounded-compact border-tr-border"
                   checked={Boolean(choice)}
                   onChange={(e) => toggle(position.id, e.target.checked)}
                 />

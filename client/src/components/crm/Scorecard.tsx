@@ -215,7 +215,7 @@ function ScoreSummary({
        */}
       {softTone && card.veto.length > 0 && (
         <div className="mt-3 flex items-start gap-2 rounded-control border border-tr-border bg-tr-hover px-3 py-2 text-sm">
-          <Info size={15} className="mt-0.5 shrink-0 text-tr-muted" aria-hidden="true" />
+          <Info size={16} className="mt-0.5 shrink-0 text-tr-muted" aria-hidden="true" />
           <span className="text-tr-subtle">
             Cơ hội này <strong className="text-tr-text">chưa được chấm điểm</strong>, nên chưa đủ dữ
             liệu để đưa vào dự báo doanh thu. Chấm BANT/4P bên dưới để hệ thống đánh giá.
@@ -236,13 +236,13 @@ function ScoreSummary({
             >
               {flag.blocking ? (
                 <ShieldAlert
-                  size={15}
+                  size={16}
                   className="mt-0.5 shrink-0 text-tr-danger"
                   aria-hidden="true"
                 />
               ) : (
                 <AlertTriangle
-                  size={15}
+                  size={16}
                   className="mt-0.5 shrink-0 text-tr-warning"
                   aria-hidden="true"
                 />
@@ -276,7 +276,7 @@ function ScoreSummary({
       {card.recommendations.length > 0 && !card.locked && (
         <div className="mt-3 border-t border-tr-border pt-3">
           <h3 className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-tr-subtle">
-            <Sparkles size={13} aria-hidden="true" /> Việc nên làm tiếp
+            <Sparkles size={14} aria-hidden="true" /> Việc nên làm tiếp
           </h3>
           <ol className="space-y-1 text-sm text-tr-text">
             {card.recommendations.map((rec, index) => {
@@ -291,7 +291,7 @@ function ScoreSummary({
               return (
                 <li key={index} className="flex flex-wrap items-start gap-1.5">
                   <ArrowRight
-                    size={13}
+                    size={14}
                     className="mt-1 shrink-0 text-tr-muted"
                     aria-hidden="true"
                   />
@@ -301,7 +301,7 @@ function ScoreSummary({
                     <button
                       type="button"
                       onClick={() => onSetNextAction(text)}
-                      className={`inline-flex min-h-11 shrink-0 items-center rounded px-1.5 py-0.5 text-xs text-tr-primary hover:bg-tr-hover fine:min-h-0 ${focusRing}`}
+                      className={`inline-flex min-h-11 shrink-0 items-center rounded-control px-1.5 py-0.5 text-xs text-tr-primary hover:bg-tr-hover fine:min-h-0 ${focusRing}`}
                     >
                       Đặt làm việc tiếp theo
                     </button>
@@ -506,7 +506,7 @@ function FactorRow({
         >
           {FACTOR_LABELS[item.factor]}
           {item.status === 'suggested' && (
-            <span className="ml-1.5 rounded bg-tr-hover px-1 py-0.5 text-xs text-tr-warning">
+            <span className="ml-1.5 rounded-compact bg-tr-hover px-1 py-0.5 text-xs text-tr-warning">
               AI đề xuất
             </span>
           )}
@@ -541,9 +541,9 @@ function FactorRow({
                   setDraft(value);
                   if (!expanded) onToggle();
                 }}
-                className={`h-7 w-7 rounded text-xs font-semibold transition ${focusRing} ${
+                className={`h-7 w-7 rounded-control text-xs font-semibold transition ${focusRing} ${
                   draft === value
-                    ? 'bg-tr-primary text-white'
+                    ? 'bg-tr-primary text-tr-on-primary'
                     : overCeiling
                       ? 'cursor-not-allowed bg-tr-hover text-tr-muted opacity-40'
                       : 'bg-tr-hover text-tr-subtle hover:text-tr-text'
@@ -558,7 +558,7 @@ function FactorRow({
 
       {blocked && (
         <p className="flex items-start gap-1.5 border-t border-tr-border px-2.5 py-1.5 text-xs text-tr-warning">
-          <AlertTriangle size={12} className="mt-0.5 shrink-0" aria-hidden="true" />
+          <AlertTriangle size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
           <span>
             Muốn chấm cao hơn {item.max_allowed} điểm cần: {blocked.text}{' '}
             {blocked.tab === 'committee' ? (
@@ -580,7 +580,7 @@ function FactorRow({
 
       {expanded && (
         <div className="space-y-2 border-t border-tr-border p-2.5">
-          <p className="rounded bg-tr-hover px-2 py-1.5 text-xs text-tr-subtle">
+          <p className="rounded-control bg-tr-hover px-2 py-1.5 text-xs text-tr-subtle">
             <strong>{draft} điểm:</strong> {RUBRICS[item.factor][draft]}
           </p>
 
@@ -606,12 +606,12 @@ function FactorRow({
             </span>
             {item.source_id && source && (
               <span className="flex items-center gap-1 text-tr-success">
-                <Link2 size={11} aria-hidden="true" /> đã gắn nguồn
+                <Link2 size={14} aria-hidden="true" /> đã gắn nguồn
               </span>
             )}
             {item.scored_at && (
               <span className="flex items-center gap-1">
-                <History size={11} aria-hidden="true" /> {formatDate(item.scored_at.slice(0, 10))}
+                <History size={14} aria-hidden="true" /> {formatDate(item.scored_at.slice(0, 10))}
               </span>
             )}
           </div>
@@ -633,7 +633,7 @@ function FactorRow({
           )}
 
           {draft <= 1 && (
-            <details className="rounded bg-tr-hover px-2 py-1.5">
+            <details className="rounded-control bg-tr-hover px-2 py-1.5">
               <summary
                 className={`cursor-pointer text-xs font-semibold text-tr-subtle ${focusRing}`}
               >

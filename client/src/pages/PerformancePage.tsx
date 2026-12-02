@@ -89,7 +89,7 @@ function Change({ totals }: { totals: PerfTotals }) {
       className={`ml-1 inline-flex items-center text-xs ${up ? 'text-tr-success' : 'text-tr-danger'}`}
       title={`Kỳ trước: ${totals.prev_completed}`}
     >
-      <Icon size={11} aria-hidden="true" />
+      <Icon size={14} aria-hidden="true" />
       {formatPercent(Math.abs(change))}
       <span className="sr-only">{up ? ' tăng' : ' giảm'} so với kỳ trước</span>
     </span>
@@ -314,7 +314,7 @@ export default function PerformancePage() {
                     : 'border-transparent text-tr-subtle hover:text-tr-text'
                 }`}
               >
-                <Icon size={15} aria-hidden="true" />
+                <Icon size={16} aria-hidden="true" />
                 {label}
               </button>
             ))}
@@ -486,7 +486,7 @@ function Tile({
   tone?: string;
 }) {
   return (
-    <div className="rounded-xl border border-tr-border bg-tr-panel p-4 shadow-sm">
+    <div className="rounded-panel border border-tr-border bg-tr-panel p-4 shadow-sm">
       <div className="truncate text-xs text-tr-subtle">{label}</div>
       <div className={`mt-1 text-2xl font-semibold ${tone ?? 'text-tr-text'}`}>{value}</div>
       {hint && <div className="text-xs text-tr-muted">{hint}</div>}
@@ -526,7 +526,7 @@ function ChartLegend({ items }: { items: readonly { label: string; color: string
       {items.map((item) => (
         <li key={item.label} className="flex items-center gap-1.5">
           <span
-            className="h-2.5 w-2.5 rounded-sm"
+            className="h-2.5 w-2.5 rounded-compact"
             style={{ backgroundColor: item.color }}
             aria-hidden="true"
           />
@@ -677,9 +677,9 @@ function TableShell({
         {label}
         {active &&
           (sort.desc ? (
-            <ArrowDown size={11} aria-hidden="true" />
+            <ArrowDown size={14} aria-hidden="true" />
           ) : (
-            <ArrowUp size={11} aria-hidden="true" />
+            <ArrowUp size={14} aria-hidden="true" />
           ))}
       </>
     );

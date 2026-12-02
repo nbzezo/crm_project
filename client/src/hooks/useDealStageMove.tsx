@@ -378,7 +378,7 @@ function WonDialog({
               type="checkbox"
               checked={makeContract}
               onChange={(e) => setMakeContract(e.target.checked)}
-              className="h-4 w-4 rounded border-tr-border"
+              className="h-4 w-4 rounded-compact border-tr-border"
             />
             Tạo hợp đồng từ cơ hội này
           </label>

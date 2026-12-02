@@ -55,7 +55,7 @@ export function flowchartSlashMenuItem(
     subtext: 'Vẽ tự do — hình khối, mũi tên nối, chữ',
     aliases: ['flowchart', 'so do logic', 'so do khoi', 've so do'],
     group: 'Sơ đồ',
-    icon: <Workflow size={18} />,
+    icon: <Workflow size={16} />,
     onItemClick: () => {
       insertOrUpdateBlockForSlashMenu(editor, { type: 'flowchart' });
     },

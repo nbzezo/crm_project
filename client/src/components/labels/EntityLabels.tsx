@@ -85,7 +85,7 @@ export function EntityLabels({
           type="button"
           onClick={pop.toggle}
           title={label.group_name ? `${label.group_name} / ${label.name}` : label.name}
-          className={`max-w-[14rem] truncate rounded-md px-2 py-0.5 text-xs font-medium transition hover:brightness-110 ${focusRing}`}
+          className={`max-w-[14rem] truncate rounded-control-inner px-2 py-0.5 text-xs font-medium transition hover:brightness-110 ${focusRing}`}
           style={{ backgroundColor: label.color, color: contrastInk(label.color) }}
         >
           {label.name}
@@ -94,9 +94,9 @@ export function EntityLabels({
       <button
         type="button"
         onClick={pop.toggle}
-        className={`inline-flex items-center gap-1 rounded-md border border-dashed border-tr-border px-2 py-0.5 text-xs text-tr-subtle transition hover:bg-tr-hover ${focusRing}`}
+        className={`inline-flex items-center gap-1 rounded-control-inner border border-dashed border-tr-border px-2 py-0.5 text-xs text-tr-subtle transition hover:bg-tr-hover ${focusRing}`}
       >
-        <Tag size={12} /> {labels.length === 0 ? t.card.labels : '+'}
+        <Tag size={14} /> {labels.length === 0 ? t.card.labels : '+'}
       </button>
 
       <LabelSelectPopover

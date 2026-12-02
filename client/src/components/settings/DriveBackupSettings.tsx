@@ -257,7 +257,7 @@ export function DriveBackupSettings() {
                   className="inline-flex items-center gap-1 text-tr-primary hover:underline"
                 >
                   {t.driveBackup.openFolder}
-                  <ExternalLink size={12} aria-hidden />
+                  <ExternalLink size={14} aria-hidden />
                 </a>
               ) : null}
             </div>
@@ -339,7 +339,7 @@ export function DriveBackupSettings() {
 
             <div className="flex flex-wrap gap-2 pt-1">
               <Button variant="secondary" disabled={busy} onClick={() => run.mutate()}>
-                <CloudUpload size={15} aria-hidden />
+                <CloudUpload size={16} aria-hidden />
                 {saved.running ? t.driveBackup.running : t.driveBackup.runNow}
               </Button>
               <Button
@@ -398,7 +398,7 @@ export function DriveBackupSettings() {
             className="mt-2 inline-flex items-center gap-1 text-tr-primary hover:underline"
           >
             Google Drive API
-            <ExternalLink size={12} aria-hidden />
+            <ExternalLink size={14} aria-hidden />
           </a>
         </details>
 

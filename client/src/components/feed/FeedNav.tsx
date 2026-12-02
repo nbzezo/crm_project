@@ -69,7 +69,7 @@ export function FeedHomeNav({
         Bảng tin
       </p>
       <label className="mb-3 flex h-10 items-center gap-2 rounded-control border border-tr-border bg-tr-card px-2.5 focus-within:outline-2 focus-within:outline-tr-primary fine:h-9">
-        <Search size={15} className="text-tr-muted" aria-hidden="true" />
+        <Search size={16} className="text-tr-muted" aria-hidden="true" />
         <input
           type="search"
           value={query}

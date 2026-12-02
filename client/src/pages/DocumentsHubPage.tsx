@@ -135,14 +135,14 @@ export default function DocumentsHubPage() {
     items.push({
       value: 'pages',
       label: t.documentsHub.tabPages,
-      icon: <FileText size={15} aria-hidden="true" />,
+      icon: <FileText size={16} aria-hidden="true" />,
       count: pageCount,
     });
   if (canFiles)
     items.push({
       value: 'files',
       label: t.documentsHub.tabFiles,
-      icon: <FolderOpen size={15} aria-hidden="true" />,
+      icon: <FolderOpen size={16} aria-hidden="true" />,
       count: fileCount,
     });
 
@@ -167,14 +167,14 @@ export default function DocumentsHubPage() {
     tab === 'pages' ? (
       params.get('open') ? null : (
         <Button variant="primary" onClick={() => setCreateOpen(true)}>
-          <Plus size={15} aria-hidden="true" />
+          <Plus size={16} aria-hidden="true" />
           {/* Man hep: chi icon de hang tab con cho cho so dem. */}
           <span className="max-sm:sr-only">Tạo trang</span>
         </Button>
       )
     ) : (
       <Button variant="primary" onClick={() => setUploadOpen(true)}>
-        <Upload size={15} aria-hidden="true" />
+        <Upload size={16} aria-hidden="true" />
         <span className="max-sm:sr-only">Tải tệp lên</span>
       </Button>
     );

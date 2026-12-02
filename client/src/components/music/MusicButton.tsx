@@ -61,7 +61,7 @@ export function MusicButton() {
               <span />
             </span>
           ) : (
-            <Headphones size={18} aria-hidden="true" />
+            <Headphones size={20} aria-hidden="true" />
           )}
           {label && (
             <span className="hidden max-w-36 truncate text-xs font-medium xl:inline">{label}</span>
@@ -75,7 +75,7 @@ export function MusicButton() {
             title="Dừng nhạc"
             className={`hidden h-8 w-8 items-center justify-center rounded-control text-tr-muted transition hover:bg-tr-hover hover:text-tr-text lg:flex ${focusRing}`}
           >
-            <Square size={13} aria-hidden="true" />
+            <Square size={14} aria-hidden="true" />
           </button>
         )}
       </div>

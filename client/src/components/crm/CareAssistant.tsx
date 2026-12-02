@@ -166,7 +166,7 @@ export function CareAssistant({
                 {result.churn_reasons.length > 0 && (
                   <div>
                     <h3 className="flex items-center gap-1 text-xs font-semibold text-tr-text">
-                      <AlertTriangle size={13} className="text-tr-warning" aria-hidden="true" /> Lý
+                      <AlertTriangle size={14} className="text-tr-warning" aria-hidden="true" /> Lý
                       do
                     </h3>
                     <ul className="mt-1 space-y-0.5 text-xs text-tr-subtle">
@@ -179,7 +179,7 @@ export function CareAssistant({
                 {result.retention_actions.length > 0 && (
                   <div>
                     <h3 className="flex items-center gap-1 text-xs font-semibold text-tr-text">
-                      <CheckCircle2 size={13} className="text-tr-success" aria-hidden="true" /> Nên
+                      <CheckCircle2 size={14} className="text-tr-success" aria-hidden="true" /> Nên
                       làm
                     </h3>
                     <ul className="mt-1 space-y-0.5 text-xs text-tr-subtle">

@@ -139,7 +139,7 @@ export function DealActivitySidebar({
                   <span
                     className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${COLORS[item.type]}`}
                   >
-                    <Icon size={13} aria-hidden="true" />
+                    <Icon size={14} aria-hidden="true" />
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="line-clamp-2 text-sm text-tr-text">{item.summary}</p>

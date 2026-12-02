@@ -13,7 +13,7 @@ function Badge({ count, tone = 'primary' }: { count: number; tone?: 'primary' | 
   if (!count) return null;
   return (
     <span
-      className={`absolute -top-1 -right-2.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-semibold text-tr-on-primary ${tone === 'danger' ? 'bg-tr-danger' : 'bg-tr-primary'}`}
+      className={`absolute -top-1 -right-2.5 tr-count-badge flex h-4 min-w-4 items-center justify-center rounded-full px-1 ${tone === 'danger' ? 'bg-tr-danger text-tr-on-danger' : 'bg-tr-primary text-tr-on-primary'}`}
       aria-label={`${count} mục`}
     >
       {count > 9 ? '9+' : count}

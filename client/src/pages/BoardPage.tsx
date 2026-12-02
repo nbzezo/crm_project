@@ -149,7 +149,7 @@ export default function BoardPage() {
       >
         <Link
           to={board.project_id ? `/projects/${board.project_id}` : '/boards'}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded md:hidden"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-compact md:hidden"
           aria-label="Quay lại danh sách luồng việc"
         >
           <ChevronLeft size={22} />
@@ -168,7 +168,7 @@ export default function BoardPage() {
               if (e.key === 'Enter') e.currentTarget.blur();
               if (e.key === 'Escape') setEditingName(false);
             }}
-            className="min-w-0 max-w-[55vw] rounded border-2 border-white bg-white/95 px-2 py-1 text-base font-bold text-tr-text outline-none sm:max-w-xs"
+            className="min-w-0 max-w-[55vw] rounded-control border-2 border-white bg-white/95 px-2 py-1 text-base font-bold text-tr-text outline-none sm:max-w-xs"
           />
         ) : coarsePointer ? (
           <span className="tr-display min-w-0 max-w-[55vw] truncate px-2 py-1 text-base font-bold sm:max-w-xs">
@@ -180,7 +180,7 @@ export default function BoardPage() {
               setNameDraft(board.name);
               setEditingName(true);
             }}
-            className="tr-display min-h-11 min-w-0 max-w-[55vw] truncate rounded px-2 py-1 text-left text-base font-bold transition hover:bg-white/20 fine:min-h-0 sm:max-w-xs"
+            className="tr-display min-h-11 min-w-0 max-w-[55vw] truncate rounded-control px-2 py-1 text-left text-base font-bold transition hover:bg-white/20 fine:min-h-0 sm:max-w-xs"
           >
             {board.name}
           </button>
@@ -192,12 +192,12 @@ export default function BoardPage() {
 
         <button
           onClick={() => patchBoard.mutate({ is_starred: !board.is_starred })}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded transition hover:bg-white/20 fine:h-8 fine:w-8"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control transition hover:bg-white/20 fine:h-8 fine:w-8"
           aria-label={board.is_starred ? 'Bỏ gắn sao' : 'Gắn sao luồng việc này'}
           title={board.is_starred ? 'Bỏ gắn sao' : 'Gắn sao luồng việc này'}
         >
           <Star
-            size={17}
+            size={16}
             fill={board.is_starred ? STAR_COLOR : 'none'}
             color={board.is_starred ? STAR_COLOR : 'currentColor'}
           />
@@ -232,19 +232,19 @@ export default function BoardPage() {
             <>
               <button
                 onClick={toggleLabelText}
-                className="hidden h-11 w-11 items-center justify-center rounded text-white transition hover:bg-white/20 md:flex fine:h-8 fine:w-8"
+                className="hidden h-11 w-11 items-center justify-center rounded-control text-white transition hover:bg-white/20 md:flex fine:h-8 fine:w-8"
                 aria-label={labelText ? 'Thu gọn chữ trên nhãn' : 'Hiện chữ trên nhãn'}
                 title={labelText ? 'Nhãn đang hiện chữ' : 'Nhãn đang thu gọn'}
               >
-                <SlidersHorizontal size={17} />
+                <SlidersHorizontal size={16} />
               </button>
               <button
                 onClick={filterPopover.toggle}
-                className="inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded px-2 text-white transition hover:bg-white/20 fine:h-8 sm:min-w-8"
+                className="inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-control px-2 text-white transition hover:bg-white/20 fine:h-8 sm:min-w-8"
                 aria-label={`Bộ lọc${activeFilters > 0 ? `, ${activeFilters} bộ lọc đang bật` : ''}`}
                 title="Bộ lọc"
               >
-                <Filter size={17} />
+                <Filter size={16} />
                 {activeFilters > 0 && (
                   <span className="rounded-full bg-white px-1.5 text-xs font-bold text-tr-primary">
                     {activeFilters}
@@ -255,11 +255,11 @@ export default function BoardPage() {
           )}
           <button
             onClick={() => setMenuOpen(true)}
-            className="flex h-11 w-11 items-center justify-center rounded text-white transition hover:bg-white/20 fine:h-8 fine:w-8"
+            className="flex h-11 w-11 items-center justify-center rounded-control text-white transition hover:bg-white/20 fine:h-8 fine:w-8"
             aria-label="Mở menu luồng việc"
             title="Menu luồng việc"
           >
-            <MoreHorizontal size={18} />
+            <MoreHorizontal size={16} />
           </button>
         </div>
         <div className="basis-full pb-1 md:hidden">

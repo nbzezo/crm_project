@@ -478,7 +478,7 @@ export function UserSettings() {
       title={`${counts.all} tài khoản`}
       action={
         <Button variant="primary" onClick={() => setInviting(true)}>
-          <UserPlus size={15} aria-hidden="true" /> Mời người dùng
+          <UserPlus size={16} aria-hidden="true" /> Mời người dùng
         </Button>
       }
     >
@@ -524,7 +524,7 @@ export function UserSettings() {
         <label
           className={`flex h-11 min-w-0 flex-1 items-center gap-2 rounded-control border border-tr-border bg-tr-panel px-2.5 sm:max-w-xs fine:h-9 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-tr-primary`}
         >
-          <Search size={15} className="shrink-0 text-tr-muted" aria-hidden="true" />
+          <Search size={16} className="shrink-0 text-tr-muted" aria-hidden="true" />
           <input
             type="search"
             value={term}

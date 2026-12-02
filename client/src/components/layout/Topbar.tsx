@@ -83,7 +83,7 @@ export function Topbar({ title }: { title: string }) {
           title={t.nav.quickNotes}
           className={topbarIconButton}
         >
-          <NotebookPen size={18} aria-hidden="true" />
+          <NotebookPen size={20} aria-hidden="true" />
         </button>
       )}
       <TopbarDivider />
@@ -98,7 +98,7 @@ export function Topbar({ title }: { title: string }) {
           `hidden md:flex ${topbarIconBase} ${isActive ? topbarIconActive : topbarIconIdle}`
         }
       >
-        <CircleHelp size={18} aria-hidden="true" />
+        <CircleHelp size={20} aria-hidden="true" />
       </NavLink>
       {canOpenSettings && (
         <NavLink
@@ -109,7 +109,7 @@ export function Topbar({ title }: { title: string }) {
             `hidden md:flex ${topbarIconBase} ${isActive ? topbarIconActive : topbarIconIdle}`
           }
         >
-          <Settings size={18} aria-hidden="true" />
+          <Settings size={20} aria-hidden="true" />
         </NavLink>
       )}
       {/* Khoa man hinh. Tren dien thoai thanh tren qua hep — nut nam trong menu

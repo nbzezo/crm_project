@@ -77,9 +77,9 @@ export function EvidencePicker({
             >
               <div className="flex items-center gap-2 text-xs text-tr-muted">
                 {item.source_type === 'interaction' ? (
-                  <Phone size={12} aria-hidden="true" />
+                  <Phone size={14} aria-hidden="true" />
                 ) : (
-                  <FileText size={12} aria-hidden="true" />
+                  <FileText size={14} aria-hidden="true" />
                 )}
                 <span className="font-medium text-tr-subtle">
                   {item.source_type === 'interaction'

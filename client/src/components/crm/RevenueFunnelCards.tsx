@@ -62,11 +62,11 @@ export function RevenueFunnelCards({
     return (
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {stageCards.map((card) => (
-          <div key={card.key} className="rounded-lg border border-tr-border bg-tr-panel p-3">
+          <div key={card.key} className="rounded-panel border border-tr-border bg-tr-panel p-3">
             <div className="flex items-center gap-1.5 text-xs font-medium text-tr-subtle">
               {card.color && (
                 <span
-                  className="inline-block h-2.5 w-2.5 rounded-sm"
+                  className="inline-block h-2.5 w-2.5 rounded-compact"
                   style={{ backgroundColor: card.color }}
                   aria-hidden="true"
                 />
@@ -108,7 +108,7 @@ export function RevenueFunnelCards({
           return (
             <div
               key={card.key}
-              className="relative rounded-lg border border-tr-border bg-tr-panel p-3"
+              className="relative rounded-panel border border-tr-border bg-tr-panel p-3"
             >
               {i < cards.length - 1 && (
                 <ChevronRight
@@ -123,13 +123,13 @@ export function RevenueFunnelCards({
               >
                 {isRemaining ? (
                   <span
-                    className="inline-block h-2.5 w-2.5 rounded-sm bg-tr-warning"
+                    className="inline-block h-2.5 w-2.5 rounded-compact bg-tr-warning"
                     aria-hidden="true"
                   />
                 ) : (
                   card.color && (
                     <span
-                      className="inline-block h-2.5 w-2.5 rounded-sm"
+                      className="inline-block h-2.5 w-2.5 rounded-compact"
                       style={{ backgroundColor: card.color }}
                       aria-hidden="true"
                     />

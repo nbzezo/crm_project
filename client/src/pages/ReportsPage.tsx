@@ -689,7 +689,7 @@ function ScoreWinLoss({ data }: { data: ReportsData['score_winloss'] }) {
                             ([factor, count]) => (
                               <span
                                 key={factor}
-                                className="rounded bg-tr-hover px-1.5 py-0.5 text-xs text-tr-subtle"
+                                className="rounded-compact bg-tr-hover px-1.5 py-0.5 text-xs text-tr-subtle"
                               >
                                 {FACTOR_LABELS[factor as Factor] ?? factor} × {count}
                               </span>
@@ -776,7 +776,7 @@ function DonutWithLegend({
         {data.map((row, index) => (
           <li key={row.name} className="flex items-center gap-2 text-sm">
             <span
-              className="h-2.5 w-2.5 shrink-0 rounded-sm"
+              className="h-2.5 w-2.5 shrink-0 rounded-compact"
               style={{ backgroundColor: colors[index] }}
             />
             <span className="flex-1 truncate text-tr-subtle">{row.name}</span>
@@ -900,7 +900,7 @@ function ProjectProgress({ rows }: { rows: ReportsData['by_project'] }) {
 
 function Tile({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="rounded-xl border border-tr-border bg-tr-panel p-4 shadow-sm">
+    <div className="rounded-panel border border-tr-border bg-tr-panel p-4 shadow-sm">
       <div className="truncate text-xs text-tr-subtle">{label}</div>
       <div className="mt-1 text-2xl font-semibold text-tr-text">{value}</div>
       {hint && <div className="text-xs text-tr-muted">{hint}</div>}

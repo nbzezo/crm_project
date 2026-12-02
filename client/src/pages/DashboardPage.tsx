@@ -148,7 +148,7 @@ function DashboardTabs({
                 : 'border-transparent text-tr-subtle hover:text-tr-text'
             }`}
           >
-            <Icon size={15} aria-hidden="true" />
+            <Icon size={16} aria-hidden="true" />
             {tab.label}
             {tab.value === 'focus' && staleReason && (
               <span
@@ -231,7 +231,7 @@ function DashboardHeader({
           aria-label={refreshing ? 'Đang làm mới Tổng quan' : 'Làm mới Tổng quan'}
           title="Làm mới dữ liệu"
         >
-          <RefreshCw size={15} className={refreshing ? 'animate-spin' : ''} aria-hidden="true" />
+          <RefreshCw size={16} className={refreshing ? 'animate-spin' : ''} aria-hidden="true" />
         </button>
       </div>
     </header>

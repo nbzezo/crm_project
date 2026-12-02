@@ -40,18 +40,18 @@ export function BoardViewChip({
     <>
       <button
         onClick={pop.toggle}
-        className="inline-flex items-center gap-1.5 rounded px-2 py-1.5 text-sm font-medium text-white transition hover:bg-white/20"
+        className="inline-flex items-center gap-1.5 rounded-control px-2 py-1.5 text-sm font-medium text-white transition hover:bg-white/20"
         title="Đổi dạng xem của luồng việc này"
       >
         <Icon size={16} />
         {current.label}
-        <ChevronDown size={13} />
+        <ChevronDown size={14} />
       </button>
       <Popover open={pop.open} anchor={pop.anchor} onClose={pop.close} title="Dạng xem" width={240}>
         {views.map(({ value: mode, label, icon: ItemIcon }) => (
           <PopoverItem
             key={mode}
-            icon={<ItemIcon size={15} />}
+            icon={<ItemIcon size={16} />}
             onClick={() => {
               onChange(mode);
               pop.close();
@@ -86,7 +86,7 @@ export function BoardViewDock({
                 : 'text-tr-subtle hover:bg-tr-hover'
             }`}
           >
-            <Icon size={15} />
+            <Icon size={16} />
             {label}
           </button>
         ))}
@@ -119,7 +119,7 @@ export function BoardViewSegmented({
             onClick={() => onChange(mode)}
             className={`flex h-11 min-w-0 items-center justify-center gap-1.5 overflow-hidden rounded-control text-sm font-semibold whitespace-nowrap transition ${focusRing} ${active ? 'flex-[2.4] bg-tr-panel text-tr-primary' : 'flex-1 text-white hover:bg-white/15'}`}
           >
-            <Icon size={17} aria-hidden="true" />
+            <Icon size={16} aria-hidden="true" />
             {active && <span className="truncate">{label}</span>}
           </button>
         );

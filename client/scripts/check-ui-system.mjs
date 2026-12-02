@@ -36,6 +36,19 @@ const HEX_ALLOWED_FILES = new Set(
   ].map((segments) => path.join(...segments))
 );
 
+/**
+ * Thang chu va bo goc (docs/DESIGN-SYSTEM.md, 1.47.0): chu nho nhat la `text-xs`
+ * (12px), bo goc chi qua token (`rounded-compact|control|control-inner|panel|modal|
+ * full`). Ngoai le phai ghi ten file o day kem ly do, giong HEX_ALLOWED_FILES.
+ */
+const SMALL_TEXT = /\btext-\[(?:[0-9]|1[01])(?:\.\d+)?px\]/;
+const RAW_ROUNDED = /(?<![\w-])(?:[a-z0-9]+:)*rounded(?:-(?:sm|md|lg|xl|2xl))?(?![\w-])/;
+const SCALE_ALLOWED_FILES = new Set(
+  [/* (trong) — huy hieu dem dung tien ich .tr-count-badge trong index.css. */].map((segments) =>
+    path.join(...segments)
+  )
+);
+
 const HEX_LITERAL = /['"`]#[0-9a-fA-F]{3,8}['"`]/;
 
 /**
@@ -113,6 +126,19 @@ for (const file of await walk(sourceRoot)) {
       findings.push(
         `${relative}:${index + 1} khai báo bảng màu nhãn riêng; hãy dùng theme/palettes.`
       );
+    }
+    if (/\.tsx$/.test(relative) && !SCALE_ALLOWED_FILES.has(relative)) {
+      const code = codeLines[index] ?? '';
+      if (SMALL_TEXT.test(code)) {
+        findings.push(
+          `${relative}:${index + 1} chữ nhỏ hơn 12px; dùng text-xs (hoặc .tr-count-badge cho huy hiệu đếm).`
+        );
+      }
+      if (RAW_ROUNDED.test(code)) {
+        findings.push(
+          `${relative}:${index + 1} bo góc không qua token; dùng rounded-compact/control/control-inner/panel/modal/full.`
+        );
+      }
     }
     if (/\.tsx$/.test(relative) && TAILWIND_DEFAULT_COLOR.test(codeLines[index] ?? '')) {
       findings.push(

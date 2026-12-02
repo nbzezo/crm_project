@@ -275,7 +275,7 @@ function ProviderEditor({ config }: { config: AiProviderConfig }) {
               disabled={!dirty || save.isPending}
               onClick={() => save.mutate()}
             >
-              <ShieldCheck size={15} aria-hidden="true" />{' '}
+              <ShieldCheck size={16} aria-hidden="true" />{' '}
               {save.isPending ? 'Đang lưu…' : 'Lưu thay đổi'}
             </Button>
             <Button
@@ -284,7 +284,7 @@ function ProviderEditor({ config }: { config: AiProviderConfig }) {
               onClick={() => sync.mutate()}
             >
               <RefreshCw
-                size={15}
+                size={16}
                 className={sync.isPending ? 'animate-spin' : ''}
                 aria-hidden="true"
               />
@@ -511,9 +511,9 @@ function VoicePromptTemplatesSettings({ providers }: { providers: AiProviderConf
                 type="button"
                 onClick={() => setDraft(draft.filter((_, i) => i !== index))}
                 aria-label={`Xóa mẫu ${item.name || index + 1}`}
-                className={`shrink-0 rounded p-1.5 text-tr-muted transition hover:text-tr-danger ${focusRing}`}
+                className={`shrink-0 rounded-control p-1.5 text-tr-muted transition hover:text-tr-danger ${focusRing}`}
               >
-                <Trash2 size={15} aria-hidden="true" />
+                <Trash2 size={16} aria-hidden="true" />
               </button>
             </div>
           </li>
@@ -527,7 +527,7 @@ function VoicePromptTemplatesSettings({ providers }: { providers: AiProviderConf
             setDraft([...draft, { key, name: '', prompt: '' }]);
           }}
         >
-          <Plus size={15} aria-hidden="true" /> Thêm mẫu
+          <Plus size={16} aria-hidden="true" /> Thêm mẫu
         </Button>
       </div>
       <SaveBar

@@ -46,9 +46,9 @@ const ContractForm = lazy(() =>
 /** Màu cảnh báo theo số ngày còn lại (FR-CTR-04). Đỏ chỉ dùng cho hợp đồng đã quá hạn. */
 function urgencyClass(days: number | null | undefined): string {
   if (days === null || days === undefined) return 'text-tr-muted';
-  if (days < 0) return 'tr-badge-overdue rounded px-1.5 py-0.5';
-  if (days <= 30) return 'tr-badge-warn rounded px-1.5 py-0.5';
-  if (days <= 60) return 'tr-badge-soon rounded px-1.5 py-0.5';
+  if (days < 0) return 'tr-badge-overdue rounded-compact px-1.5 py-0.5';
+  if (days <= 30) return 'tr-badge-warn rounded-compact px-1.5 py-0.5';
+  if (days <= 60) return 'tr-badge-soon rounded-compact px-1.5 py-0.5';
   return 'text-tr-subtle';
 }
 
@@ -216,7 +216,7 @@ export default function ContractsPage() {
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 rounded-lg border border-tr-border bg-tr-panel p-2.5">
+      <div className="flex flex-wrap items-center gap-2 rounded-panel border border-tr-border bg-tr-panel p-2.5">
         <div className="min-w-[220px] flex-1 sm:max-w-xs">
           <Input
             value={term}
@@ -346,7 +346,7 @@ export default function ContractsPage() {
                     variant="ghost"
                     onClick={() => setForm({ open: true, contract: c })}
                   >
-                    <Eye size={13} /> Xem
+                    <Eye size={14} /> Xem
                   </Button>
                   <IconButton
                     onClick={(e) => setMenuFor({ id: c.id, anchor: e.currentTarget })}
@@ -504,7 +504,7 @@ export default function ContractsPage() {
           width={232}
         >
           <PopoverItem
-            icon={<Pencil size={15} aria-hidden="true" />}
+            icon={<Pencil size={16} aria-hidden="true" />}
             onClick={() => {
               setForm({ open: true, contract: menuTarget });
               setMenuFor(null);
@@ -513,7 +513,7 @@ export default function ContractsPage() {
             {t.common.edit}
           </PopoverItem>
           <PopoverItem
-            icon={<ListPlus size={15} aria-hidden="true" />}
+            icon={<ListPlus size={16} aria-hidden="true" />}
             onClick={() => {
               openTaskComposer({ context: { contract_id: menuTarget.id } });
               setMenuFor(null);
@@ -523,7 +523,7 @@ export default function ContractsPage() {
           </PopoverItem>
           {canShare && (
             <PopoverItem
-              icon={<Share2 size={15} aria-hidden="true" />}
+              icon={<Share2 size={16} aria-hidden="true" />}
               onClick={() => {
                 setShareTarget({ id: menuTarget.id, name: menuTarget.name });
                 setMenuFor(null);
@@ -534,7 +534,7 @@ export default function ContractsPage() {
           )}
           {menuTarget.status === 'active' && (
             <PopoverItem
-              icon={<RefreshCw size={15} aria-hidden="true" />}
+              icon={<RefreshCw size={16} aria-hidden="true" />}
               onClick={() => {
                 renew.mutate(menuTarget.id);
                 setMenuFor(null);
@@ -545,7 +545,7 @@ export default function ContractsPage() {
           )}
           <div className="my-1 -mx-3 border-t border-tr-border" />
           <PopoverItem
-            icon={<Trash2 size={15} aria-hidden="true" />}
+            icon={<Trash2 size={16} aria-hidden="true" />}
             danger
             onClick={() => {
               setDeleteId(menuTarget.id);
@@ -571,7 +571,7 @@ function RenewalCard({
   pending: boolean;
 }) {
   return (
-    <div className="tr-card-shadow flex flex-col gap-1.5 rounded-lg border border-tr-border bg-tr-card p-2.5 text-sm">
+    <div className="tr-card-shadow flex flex-col gap-1.5 rounded-panel border border-tr-border bg-tr-card p-2.5 text-sm">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="truncate font-medium text-tr-text">{contract.name}</div>
@@ -602,7 +602,7 @@ function RenewalCard({
             disabled={pending}
             className="px-2 py-1 text-xs whitespace-nowrap"
           >
-            <RefreshCw size={13} />
+            <RefreshCw size={14} />
             Tạo cơ hội gia hạn
           </Button>
         </div>

@@ -30,7 +30,7 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
           return (
             <li key={`${item.label}-${index}`} className="flex min-w-0 items-center gap-1">
               {index > 0 && (
-                <ChevronRight size={13} className="shrink-0 text-tr-muted/70" aria-hidden="true" />
+                <ChevronRight size={14} className="shrink-0 text-tr-muted/70" aria-hidden="true" />
               )}
               {last || !item.to ? (
                 <span

@@ -172,7 +172,7 @@ export default function MeetingNoteBody({
     <DiagramNoteContext.Provider value={editable ? noteId : null}>
       {editable && (
         <div className="mb-2 flex flex-wrap items-center gap-1.5">
-          <Sparkles size={13} className="shrink-0 text-tr-primary" aria-hidden="true" />
+          <Sparkles size={14} className="shrink-0 text-tr-primary" aria-hidden="true" />
           {INSTRUCTIONS.map((item) => (
             <Button
               key={item.key}

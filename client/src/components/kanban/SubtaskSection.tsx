@@ -58,13 +58,13 @@ export function SubtaskSection({ cardId, subtasks }: { cardId: number; subtasks:
         {subtasks.map((task) => (
           <li
             key={task.id}
-            className="group flex items-center gap-2 rounded-md border border-tr-border bg-tr-card px-2 py-1.5 transition hover:border-tr-primary"
+            className="group flex items-center gap-2 rounded-control-inner border border-tr-border bg-tr-card px-2 py-1.5 transition hover:border-tr-primary"
           >
             <input
               type="checkbox"
               checked={!!task.is_done}
               onChange={(e) => update.mutate({ id: task.id, patch: { is_done: e.target.checked } })}
-              className="h-4 w-4 shrink-0 rounded border-tr-border text-tr-primary"
+              className="h-4 w-4 shrink-0 rounded-compact border-tr-border text-tr-primary"
             />
             <span
               className={`min-w-0 flex-1 truncate text-sm ${
@@ -77,7 +77,7 @@ export function SubtaskSection({ cardId, subtasks }: { cardId: number; subtasks:
             <select
               value={task.priority}
               onChange={(e) => update.mutate({ id: task.id, patch: { priority: e.target.value } })}
-              className="w-24 shrink-0 rounded border border-tr-border bg-tr-panel px-1 py-0.5 text-xs font-medium transition hover:border-tr-primary"
+              className="w-24 shrink-0 rounded-control border border-tr-border bg-tr-panel px-1 py-0.5 text-xs font-medium transition hover:border-tr-primary"
               style={{ color: PRIORITY_COLORS[task.priority] }}
             >
               {PRIORITY_ORDER.map((p) => (
@@ -98,17 +98,17 @@ export function SubtaskSection({ cardId, subtasks }: { cardId: number; subtasks:
 
             <button
               onClick={() => openCard(task.id)}
-              className="shrink-0 rounded p-1 text-tr-subtle transition hover:bg-tr-hover-strong hover:text-tr-text"
+              className="shrink-0 rounded-control p-1 text-tr-subtle transition hover:bg-tr-hover-strong hover:text-tr-text"
               title="Mở chi tiết việc con"
             >
-              <ExternalLink size={13} />
+              <ExternalLink size={14} />
             </button>
             <button
               onClick={() => remove.mutate(task.id)}
               aria-label={`Xóa việc con: ${task.title}`}
               className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-tr-muted opacity-100 transition hover:bg-tr-hover-strong hover:text-tr-danger hoverable:opacity-0 hoverable:group-hover:opacity-100 fine:h-7 fine:w-7"
             >
-              <Trash2 size={13} />
+              <Trash2 size={14} />
             </button>
           </li>
         ))}
@@ -126,7 +126,7 @@ export function SubtaskSection({ cardId, subtasks }: { cardId: number; subtasks:
                 if (e.key === 'Escape') setAdding(false);
               }}
               placeholder="Tên việc con…"
-              className="flex-1 rounded border-2 border-tr-primary bg-tr-panel px-2 py-1 text-sm text-tr-text outline-none"
+              className="flex-1 rounded-control border-2 border-tr-primary bg-tr-panel px-2 py-1 text-sm text-tr-text outline-none"
             />
             <Button variant="primary" onClick={submit}>
               {t.common.add}
@@ -135,7 +135,7 @@ export function SubtaskSection({ cardId, subtasks }: { cardId: number; subtasks:
         ) : (
           <button
             onClick={() => setAdding(true)}
-            className="inline-flex items-center gap-1 rounded px-1 py-1 text-sm text-tr-subtle hover:text-tr-text"
+            className="inline-flex items-center gap-1 rounded-control px-1 py-1 text-sm text-tr-subtle hover:text-tr-text"
           >
             <Plus size={14} /> Thêm việc con
           </button>

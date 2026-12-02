@@ -218,7 +218,7 @@ export function Field({
       )}
       {error && (
         <span id={errorId} className="mt-1 flex items-center gap-1 text-xs text-tr-danger">
-          <AlertCircle size={12} className="shrink-0" aria-hidden="true" />
+          <AlertCircle size={14} className="shrink-0" aria-hidden="true" />
           {error}
         </span>
       )}
@@ -326,7 +326,7 @@ export function DateInput({
         aria-expanded={picker.open}
         className={`absolute top-1/2 right-1 -translate-y-1/2 rounded-control p-2 text-tr-muted transition hover:bg-tr-hover hover:text-tr-text ${focusRing}`}
       >
-        <CalendarDays size={15} aria-hidden="true" />
+        <CalendarDays size={16} aria-hidden="true" />
       </button>
       <Popover
         open={picker.open}

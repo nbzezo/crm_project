@@ -131,7 +131,7 @@ export function OrgChartTree<U extends ChartUnit>({
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1 text-sm text-tr-text">
             {isHead ? (
-              <Crown size={13} className="shrink-0 text-tr-warning" aria-label={t.orgChart.head} />
+              <Crown size={14} className="shrink-0 text-tr-warning" aria-label={t.orgChart.head} />
             ) : null}
             <span className={`break-words ${isHead ? 'font-semibold' : ''}`}>
               {person.full_name}
@@ -139,14 +139,14 @@ export function OrgChartTree<U extends ChartUnit>({
           </div>
           <div className="mt-0.5 flex flex-wrap gap-1">
             {person.user_id == null ? (
-              <span className="text-[11px] text-tr-muted">{t.orgChart.noAccount}</span>
+              <span className="text-xs text-tr-muted">{t.orgChart.noAccount}</span>
             ) : person.positions.length === 0 ? (
-              <span className="text-[11px] text-tr-warning">{t.orgChart.noPosition}</span>
+              <span className="text-xs text-tr-warning">{t.orgChart.noPosition}</span>
             ) : (
               person.positions.map((position) => (
                 <span
                   key={position.position_id}
-                  className={`rounded-compact px-1.5 py-px text-[11px] ${
+                  className={`rounded-compact px-1.5 py-px text-xs ${
                     position.is_primary
                       ? 'bg-tr-primary/10 text-tr-primary'
                       : 'bg-tr-surface text-tr-subtle'
@@ -167,11 +167,11 @@ export function OrgChartTree<U extends ChartUnit>({
                 setHead.mutate({ unitId: unit.id, contactId: isHead ? null : person.id })
               }
             >
-              <Crown size={13} aria-hidden />
+              <Crown size={14} aria-hidden />
             </IconButton>
             {canAssign && person.user_id != null ? (
               <IconButton label={t.orgChart.editPositions} onClick={() => setEditingPerson(person)}>
-                <Briefcase size={13} aria-hidden />
+                <Briefcase size={14} aria-hidden />
               </IconButton>
             ) : null}
             <IconButton
@@ -185,7 +185,7 @@ export function OrgChartTree<U extends ChartUnit>({
                 })
               }
             >
-              <UserMinus size={13} aria-hidden />
+              <UserMinus size={14} aria-hidden />
             </IconButton>
           </div>
         ) : null}
@@ -227,10 +227,10 @@ export function OrgChartTree<U extends ChartUnit>({
             {canPlace ? (
               <div className="-mr-1 flex shrink-0">
                 <IconButton label={t.common.edit} onClick={() => onEdit(unit)}>
-                  <Pencil size={13} aria-hidden />
+                  <Pencil size={14} aria-hidden />
                 </IconButton>
                 <IconButton label={t.common.delete} tone="danger" onClick={() => onDelete(unit)}>
-                  <Trash2 size={13} aria-hidden />
+                  <Trash2 size={14} aria-hidden />
                 </IconButton>
               </div>
             ) : null}
@@ -239,9 +239,9 @@ export function OrgChartTree<U extends ChartUnit>({
           <div className="px-3 py-1.5">
             {headOutside ? (
               <div className="flex items-center gap-1 py-1 text-sm font-semibold text-tr-text">
-                <Crown size={13} className="text-tr-warning" aria-label={t.orgChart.head} />
+                <Crown size={14} className="text-tr-warning" aria-label={t.orgChart.head} />
                 <span className="truncate">{unit.head_name}</span>
-                <span className="text-[11px] font-normal text-tr-muted">
+                <span className="text-xs font-normal text-tr-muted">
                   ({t.orgChart.headElsewhere})
                 </span>
               </div>
@@ -280,14 +280,14 @@ export function OrgChartTree<U extends ChartUnit>({
                 className="flex flex-1 items-center justify-center gap-1 py-1.5 text-xs text-tr-subtle hover:bg-tr-hover hover:text-tr-text"
                 onClick={() => setAddingTo(unit)}
               >
-                <UserPlus size={13} aria-hidden /> {t.orgChart.addPerson}
+                <UserPlus size={14} aria-hidden /> {t.orgChart.addPerson}
               </button>
               <button
                 type="button"
                 className="flex flex-1 items-center justify-center gap-1 border-l border-tr-border py-1.5 text-xs text-tr-subtle hover:bg-tr-hover hover:text-tr-text"
                 onClick={() => onAddChild(unit)}
               >
-                <Plus size={13} aria-hidden /> {t.orgChart.addChildShort}
+                <Plus size={14} aria-hidden /> {t.orgChart.addChildShort}
               </button>
             </div>
           ) : null}
@@ -305,7 +305,7 @@ export function OrgChartTree<U extends ChartUnit>({
     <div>
       <FormError error={people.error ?? move.error ?? setHead.error} />
       <p className="mb-3 flex items-start gap-1.5 rounded-control bg-tr-surface px-3 py-2 text-xs text-tr-subtle">
-        <Crown size={13} className="mt-px shrink-0 text-tr-warning" aria-hidden />
+        <Crown size={14} className="mt-px shrink-0 text-tr-warning" aria-hidden />
         {t.orgChart.headRule}
       </p>
       {people.isPending ? <SkeletonRows rows={3} /> : null}

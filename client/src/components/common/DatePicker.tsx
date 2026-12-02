@@ -98,7 +98,7 @@ export function DatePicker({
 
       <div className="grid grid-cols-7 gap-0.5" aria-hidden="true">
         {WEEKDAYS.map((label) => (
-          <span key={label} className="py-1 text-center text-[11px] font-semibold text-tr-muted">
+          <span key={label} className="py-1 text-center text-xs font-semibold text-tr-muted">
             {label}
           </span>
         ))}

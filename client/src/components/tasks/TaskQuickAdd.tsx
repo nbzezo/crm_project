@@ -95,7 +95,7 @@ export function TaskQuickAdd({ onClose }: { onClose: () => void }) {
       <FormError error={create.error} />
       <div className="rounded-panel border border-tr-primary/40 bg-tr-panel shadow-sm focus-within:border-tr-primary focus-within:ring-2 focus-within:ring-tr-primary/15">
         <div className="flex items-center gap-2 pr-1 pl-3">
-          <Plus size={18} className="shrink-0 text-tr-primary" aria-hidden="true" />
+          <Plus size={16} className="shrink-0 text-tr-primary" aria-hidden="true" />
           <input
             ref={inputRef}
             autoFocus
@@ -147,7 +147,7 @@ export function TaskQuickAdd({ onClose }: { onClose: () => void }) {
               active={dueDate !== null}
               label={dueDate ? `Hạn ${describeWhen(dueDate)}` : 'Đặt hạn'}
             >
-              <Flag size={13} aria-hidden="true" />
+              <Flag size={14} aria-hidden="true" />
               {dueDate ? `Hạn ${describeWhen(dueDate)}` : 'Hạn'}
               {dueFromText && <span className="font-normal text-tr-muted">· tự hiểu</span>}
             </ChipButton>
@@ -158,7 +158,7 @@ export function TaskQuickAdd({ onClose }: { onClose: () => void }) {
                 aria-label="Bỏ hạn"
                 className={`ml-0.5 flex h-7 w-7 items-center justify-center rounded-full text-tr-muted hover:bg-tr-hover hover:text-tr-text ${focusRing}`}
               >
-                <X size={12} aria-hidden="true" />
+                <X size={14} aria-hidden="true" />
               </button>
             )}
           </span>

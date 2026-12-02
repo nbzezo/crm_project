@@ -104,9 +104,9 @@ function DocumentRowMenu({
         width={240}
       >
         <div role="menu" className="space-y-1">
-          {item(<FilePenLine size={15} aria-hidden="true" />, 'Sửa thông tin', onEdit)}
+          {item(<FilePenLine size={16} aria-hidden="true" />, 'Sửa thông tin', onEdit)}
           {/* Cong viec ke thua dung chuoi lien ket cua tai lieu. */}
-          {item(<ListPlus size={15} aria-hidden="true" />, 'Tạo công việc', () =>
+          {item(<ListPlus size={16} aria-hidden="true" />, 'Tạo công việc', () =>
             openTaskComposer({
               context: {
                 customer_id: document.customer_id ?? undefined,
@@ -118,7 +118,7 @@ function DocumentRowMenu({
               draftTitle: `Xử lý tài liệu: ${document.name}`,
             })
           )}
-          {item(<Trash2 size={15} aria-hidden="true" />, 'Chuyển vào thùng rác', onTrash, true)}
+          {item(<Trash2 size={16} aria-hidden="true" />, 'Chuyển vào thùng rác', onTrash, true)}
         </div>
       </Popover>
     </>
@@ -349,7 +349,7 @@ export function DocumentsLibrary({
           aria-label={`Tải xuống ${document.name}`}
           className={iconLink}
         >
-          <Download size={15} aria-hidden="true" />
+          <Download size={16} aria-hidden="true" />
         </a>
         <ShareButton entityType="document" entityId={document.id} label={document.name} />
         <DocumentRowMenu
@@ -366,7 +366,7 @@ export function DocumentsLibrary({
           aria-label={`Khôi phục ${document.name}`}
           className={iconLink}
         >
-          <ArchiveRestore size={15} aria-hidden="true" />
+          <ArchiveRestore size={16} aria-hidden="true" />
         </button>
         <button
           type="button"
@@ -374,7 +374,7 @@ export function DocumentsLibrary({
           aria-label={`Xóa vĩnh viễn ${document.name}`}
           className={`inline-flex h-9 w-9 items-center justify-center rounded-control text-tr-muted hover:bg-tr-hover hover:text-tr-danger ${focusRing}`}
         >
-          <Trash2 size={15} aria-hidden="true" />
+          <Trash2 size={16} aria-hidden="true" />
         </button>
       </>
     );
@@ -382,11 +382,11 @@ export function DocumentsLibrary({
   const extBadge = (document: CrmDocument) => {
     const ext = fileExt(document.file_name);
     return ext ? (
-      <span className="shrink-0 rounded-compact bg-tr-surface px-1.5 py-0.5 text-[10px] font-bold text-tr-subtle">
+      <span className="shrink-0 rounded-compact bg-tr-surface px-1.5 py-0.5 text-xs font-bold text-tr-subtle">
         {ext}
       </span>
     ) : (
-      <FileText size={15} className="shrink-0 text-tr-muted" aria-hidden="true" />
+      <FileText size={16} className="shrink-0 text-tr-muted" aria-hidden="true" />
     );
   };
 

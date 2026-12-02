@@ -98,7 +98,7 @@ export default function BoardsPage() {
             type="checkbox"
             checked={showArchived}
             onChange={(e) => setShowArchived(e.target.checked)}
-            className="h-4 w-4 rounded border-tr-border"
+            className="h-4 w-4 rounded-compact border-tr-border"
           />
           Hiện cả luồng việc {t.board.archived.toLowerCase()}
         </label>
@@ -142,7 +142,7 @@ export default function BoardsPage() {
       ) : (
         <div className="space-y-6">
           {starred.length > 0 && (
-            <Section title="Đã gắn sao" icon={<Star size={15} />}>
+            <Section title="Đã gắn sao" icon={<Star size={16} />}>
               {starred.map((board) => (
                 <BoardTile
                   key={board.id}
@@ -164,7 +164,7 @@ export default function BoardsPage() {
             <Section
               key={group.key}
               title={group.title}
-              icon={group.projectId ? <FolderKanban size={15} /> : undefined}
+              icon={group.projectId ? <FolderKanban size={16} /> : undefined}
               action={
                 group.projectId ? (
                   <Link
@@ -191,9 +191,9 @@ export default function BoardsPage() {
               khi người dùng chọn, nên nằm trong một nhóm cụ thể là nói dối. */}
           <button
             onClick={create.toggle}
-            className={`flex h-16 w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-tr-border text-sm text-tr-subtle transition hover:bg-tr-hover ${focusRing}`}
+            className={`flex h-16 w-full items-center justify-center gap-1.5 rounded-control border border-dashed border-tr-border text-sm text-tr-subtle transition hover:bg-tr-hover ${focusRing}`}
           >
-            <Plus size={15} aria-hidden="true" /> {t.board.newBoard}
+            <Plus size={16} aria-hidden="true" /> {t.board.newBoard}
           </button>
         </div>
       )}
@@ -207,10 +207,10 @@ export default function BoardsPage() {
       >
         <div className="space-y-3">
           <div
-            className="flex h-24 items-center justify-center rounded-lg"
+            className="flex h-24 items-center justify-center rounded-control"
             style={backgroundStyle(background)}
           >
-            <div className="h-16 w-24 rounded bg-white/25" />
+            <div className="h-16 w-24 rounded-compact bg-white/25" />
           </div>
 
           <div>
@@ -220,7 +220,7 @@ export default function BoardsPage() {
                 <button
                   key={bg}
                   onClick={() => setBackground(bg)}
-                  className={`h-10 rounded transition ${background === bg ? 'ring-2 ring-tr-primary ring-offset-1' : ''}`}
+                  className={`h-10 rounded-control transition ${background === bg ? 'ring-2 ring-tr-primary ring-offset-1' : ''}`}
                   style={backgroundStyle(bg)}
                 />
               ))}
@@ -230,7 +230,7 @@ export default function BoardsPage() {
                 <button
                   key={bg}
                   onClick={() => setBackground(bg)}
-                  className={`h-8 rounded transition ${background === bg ? 'ring-2 ring-tr-primary ring-offset-1' : ''}`}
+                  className={`h-8 rounded-control transition ${background === bg ? 'ring-2 ring-tr-primary ring-offset-1' : ''}`}
                   style={backgroundStyle(bg)}
                 />
               ))}
@@ -318,7 +318,7 @@ function BoardTile({
           hàng ra khỏi ô cao h-24 và bị overflow-hidden cắt mất. */}
       <Link
         to={`/boards/${board.id}`}
-        className="flex min-h-24 flex-col rounded-lg p-2.5 pb-3 text-white transition hover:brightness-110"
+        className="flex min-h-24 flex-col rounded-control p-2.5 pb-3 text-white transition hover:brightness-110"
         style={backgroundStyle(board.background)}
         title={board.customer_name ? `${board.name} · ${board.customer_name}` : board.name}
       >
@@ -326,12 +326,12 @@ function BoardTile({
         <div className="mt-1 text-xs opacity-90">{board.card_count ?? 0} việc đang mở</div>
         {board.customer_name && (
           <div className="mt-0.5 flex min-w-0 items-center gap-1 pr-6 text-xs opacity-90">
-            <Building2 size={11} className="shrink-0" aria-hidden="true" />
+            <Building2 size={14} className="shrink-0" aria-hidden="true" />
             <span className="line-clamp-2 min-w-0 break-words">{board.customer_name}</span>
           </div>
         )}
         {!!board.is_archived && (
-          <div className="mt-auto self-start rounded bg-black/35 px-1.5 py-0.5 text-xs">
+          <div className="mt-auto self-start rounded-compact bg-black/35 px-1.5 py-0.5 text-xs">
             {t.board.archived}
           </div>
         )}
@@ -339,7 +339,7 @@ function BoardTile({
 
       <button
         onClick={() => onToggleStar({ id: board.id, patch: { is_starred: !board.is_starred } })}
-        className={`absolute top-0 right-0 flex h-11 w-11 items-center justify-center rounded text-white transition hover:bg-black/25 fine:top-2 fine:right-2 fine:h-7 fine:w-7 ${
+        className={`absolute top-0 right-0 flex h-11 w-11 items-center justify-center rounded-control text-white transition hover:bg-black/25 fine:top-2 fine:right-2 fine:h-7 fine:w-7 ${
           board.is_starred ? '' : 'hoverable:opacity-0 hoverable:group-hover:opacity-100'
         }`}
         aria-label={board.is_starred ? 'Bỏ gắn sao' : 'Gắn sao'}
@@ -356,11 +356,11 @@ function BoardTile({
         onClick={() =>
           onToggleArchive({ id: board.id, patch: { is_archived: !board.is_archived } })
         }
-        className="absolute right-0 bottom-0 flex h-11 w-11 items-center justify-center rounded text-white transition hover:bg-black/25 hoverable:opacity-0 hoverable:group-hover:opacity-100 fine:right-2 fine:bottom-2 fine:h-7 fine:w-7"
+        className="absolute right-0 bottom-0 flex h-11 w-11 items-center justify-center rounded-control text-white transition hover:bg-black/25 hoverable:opacity-0 hoverable:group-hover:opacity-100 fine:right-2 fine:bottom-2 fine:h-7 fine:w-7"
         aria-label={board.is_archived ? t.board.unarchive : t.board.archive}
         title={board.is_archived ? t.board.unarchive : t.board.archive}
       >
-        {board.is_archived ? <X size={13} /> : <Archive size={13} />}
+        {board.is_archived ? <X size={14} /> : <Archive size={14} />}
       </button>
     </div>
   );

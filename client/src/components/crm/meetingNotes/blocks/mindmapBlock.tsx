@@ -76,7 +76,7 @@ export function mindmapSlashMenuItem(
         : 'Vẽ mindmap — Tab thêm nhánh con, Enter thêm nhánh ngang',
     aliases: ['mindmap', 'mind map', 'so do tu duy', 'tu duy'],
     group: 'Sơ đồ',
-    icon: <BrainCircuit size={18} />,
+    icon: <BrainCircuit size={16} />,
     onItemClick: () => {
       insertOrUpdateBlockForSlashMenu(editor, { type: 'mindmap' });
     },

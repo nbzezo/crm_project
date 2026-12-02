@@ -96,7 +96,7 @@ function TaskTooltip({
       <p className="break-words text-sm font-semibold leading-5 text-tr-text">{item.title}</p>
       {overdueDays > 0 && (
         <p className="mt-1 flex items-center gap-1.5 text-xs font-medium text-tr-danger">
-          <AlertTriangle size={13} aria-hidden="true" /> Quá hạn {overdueDays} ngày
+          <AlertTriangle size={14} aria-hidden="true" /> Quá hạn {overdueDays} ngày
         </p>
       )}
       <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-xs">
@@ -232,7 +232,7 @@ const TimelineTaskBar = memo(function TimelineTaskBar({
         )}
         <span className="relative z-10 min-w-0 flex-1 truncate text-left">{label}</span>
         {overdueDays > 0 && width >= 30 && (
-          <AlertTriangle aria-hidden="true" size={12} className="relative z-10 ml-1 shrink-0" />
+          <AlertTriangle aria-hidden="true" size={14} className="relative z-10 ml-1 shrink-0" />
         )}
       </button>
       {tooltipPosition && (
@@ -476,7 +476,7 @@ export function TimelineView({
             </span>
           ))}
           <span className="inline-flex items-center gap-1.5">
-            <AlertTriangle size={12} className="text-tr-danger" aria-hidden="true" /> Quá hạn
+            <AlertTriangle size={14} className="text-tr-danger" aria-hidden="true" /> Quá hạn
           </span>
         </div>
         <button
@@ -488,9 +488,9 @@ export function TimelineView({
           className={`ml-auto flex h-11 w-11 items-center justify-center rounded-control text-tr-muted transition hover:bg-tr-hover hover:text-tr-text fine:h-8 fine:w-8 ${focusRing}`}
         >
           {showLabels ? (
-            <PanelLeftClose size={18} aria-hidden="true" />
+            <PanelLeftClose size={16} aria-hidden="true" />
           ) : (
-            <PanelLeftOpen size={18} aria-hidden="true" />
+            <PanelLeftOpen size={16} aria-hidden="true" />
           )}
         </button>
         <button
@@ -536,13 +536,13 @@ export function TimelineView({
                   >
                     {collapsed ? (
                       <ChevronRight
-                        size={15}
+                        size={16}
                         className="shrink-0 text-tr-muted"
                         aria-hidden="true"
                       />
                     ) : (
                       <ChevronDown
-                        size={15}
+                        size={16}
                         className="shrink-0 text-tr-muted"
                         aria-hidden="true"
                       />

@@ -135,7 +135,9 @@ function Runs({ runs }: { runs: PublicRun[] }) {
       {runs.map((run, index) => {
         let node: ReactNode = run.t;
         if (run.c)
-          node = <code className="rounded bg-tr-hover px-1 py-0.5 text-[0.9em]">{node}</code>;
+          node = (
+            <code className="rounded-compact bg-tr-hover px-1 py-0.5 text-[0.9em]">{node}</code>
+          );
         if (run.b) node = <strong>{node}</strong>;
         if (run.i) node = <em>{node}</em>;
         if (run.u) node = <u>{node}</u>;
@@ -367,7 +369,7 @@ export default function PublicSharePage({ token }: { token: string }) {
             aria-labelledby="share-lock-title"
           >
             <p id="share-lock-title" className="flex items-center gap-2 text-lg font-semibold">
-              <Lock size={18} aria-hidden="true" /> Nội dung được bảo vệ bằng mật khẩu
+              <Lock size={16} aria-hidden="true" /> Nội dung được bảo vệ bằng mật khẩu
             </p>
             <p className="mt-1 text-sm text-tr-subtle">
               {state.data.shared_by
@@ -412,7 +414,7 @@ export default function PublicSharePage({ token }: { token: string }) {
             </p>
             <h1 className="mt-1 text-xl font-semibold">{state.data.title}</h1>
             <p className="mt-1 flex items-center gap-1.5 text-xs text-tr-muted">
-              <Eye size={13} aria-hidden="true" /> Chỉ xem
+              <Eye size={14} aria-hidden="true" /> Chỉ xem
               {state.data.shared_by && ` · chia sẻ bởi ${state.data.shared_by}`}
               {state.data.locked_version && ' · phiên bản đã chốt'}
             </p>

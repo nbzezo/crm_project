@@ -301,7 +301,7 @@ function PostList({ filter, groupId }: { filter: FeedFilter; groupId?: number })
   return (
     <div className="space-y-4">
       <label className="flex h-10 items-center gap-2 rounded-control border border-tr-border bg-tr-card px-3 focus-within:outline-2 focus-within:outline-tr-primary">
-        <Search size={15} className="text-tr-muted" aria-hidden="true" />
+        <Search size={16} className="text-tr-muted" aria-hidden="true" />
         <input
           type="search"
           value={query}
@@ -459,9 +459,9 @@ function GroupView({ group, tab }: { group: GroupDetail; tab: GroupTab }) {
         {group.is_member && (
           <label className="flex items-center gap-1.5 text-sm text-tr-subtle">
             {group.notify === 'none' ? (
-              <BellOff size={15} aria-hidden="true" />
+              <BellOff size={16} aria-hidden="true" />
             ) : (
-              <Bell size={15} aria-hidden="true" />
+              <Bell size={16} aria-hidden="true" />
             )}
             <Select
               value={group.notify}

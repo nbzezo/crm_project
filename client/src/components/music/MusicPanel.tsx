@@ -40,7 +40,7 @@ function MusicSlot({ kind }: { kind: MusicLink['kind'] }) {
     },
     [addSlot, removeSlot]
   );
-  return <div ref={ref} className={`mt-3 w-full rounded-xl ${SLOT_SIZE[kind]}`} />;
+  return <div ref={ref} className={`mt-3 w-full rounded-panel ${SLOT_SIZE[kind]}`} />;
 }
 
 interface Look {
@@ -156,7 +156,7 @@ export function MusicPanel({ variant }: { variant: 'lock' | 'app' }) {
             className={`${look.field} h-10 min-w-0 flex-1 px-3 text-sm`}
           />
           <button type="submit" disabled={!url.trim()} className={look.chip()}>
-            <Play size={15} aria-hidden="true" />
+            <Play size={16} aria-hidden="true" />
             Phát
           </button>
         </div>
@@ -190,7 +190,7 @@ export function MusicPanel({ variant }: { variant: 'lock' | 'app' }) {
               {savedNow ? 'Đã lưu yêu thích' : 'Lưu yêu thích'}
             </button>
             <button type="button" onClick={stop} className={look.chip()}>
-              <Square size={12} aria-hidden="true" />
+              <Square size={14} aria-hidden="true" />
               Dừng
             </button>
           </div>
@@ -230,9 +230,9 @@ export function MusicPanel({ variant }: { variant: 'lock' | 'app' }) {
                   className={`${look.chip(on)} min-w-0 flex-1 justify-start`}
                 >
                   {on ? (
-                    <Square size={12} aria-hidden="true" />
+                    <Square size={14} aria-hidden="true" />
                   ) : (
-                    <Play size={12} aria-hidden="true" />
+                    <Play size={14} aria-hidden="true" />
                   )}
                   <span className="truncate">{item.title}</span>
                   <span className="ml-auto shrink-0 text-xs opacity-70">
@@ -246,7 +246,7 @@ export function MusicPanel({ variant }: { variant: 'lock' | 'app' }) {
                   title="Bỏ yêu thích"
                   className={`${look.iconBtn} shrink-0`}
                 >
-                  <Trash2 size={15} aria-hidden="true" />
+                  <Trash2 size={16} aria-hidden="true" />
                 </button>
               </li>
             );
@@ -270,9 +270,9 @@ export function MusicPanel({ variant }: { variant: 'lock' | 'app' }) {
             >
               <span className="flex items-center gap-1.5 font-medium">
                 {on ? (
-                  <Square size={12} aria-hidden="true" />
+                  <Square size={14} aria-hidden="true" />
                 ) : (
-                  <Play size={12} aria-hidden="true" />
+                  <Play size={14} aria-hidden="true" />
                 )}
                 {AMBIENT_INFO[kind].label}
               </span>

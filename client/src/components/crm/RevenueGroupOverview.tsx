@@ -90,11 +90,11 @@ export function RevenueGroupOverview({
             <Link
               key={group}
               to={GROUP_LINK[group]}
-              className={`rounded-lg border border-tr-border bg-tr-panel p-3 transition hover:bg-tr-hover ${focusRing}`}
+              className={`rounded-control border border-tr-border bg-tr-panel p-3 transition hover:bg-tr-hover ${focusRing}`}
             >
               <div className="flex items-center gap-1.5 text-xs font-medium text-tr-subtle">
                 <span
-                  className="inline-block h-2.5 w-2.5 rounded-sm"
+                  className="inline-block h-2.5 w-2.5 rounded-compact"
                   style={{ backgroundColor: REVENUE_GROUP_COLORS[group] }}
                   aria-hidden="true"
                 />
@@ -110,7 +110,7 @@ export function RevenueGroupOverview({
             </Link>
           );
         })}
-        <div className="rounded-lg border border-tr-border bg-tr-surface p-3">
+        <div className="rounded-panel border border-tr-border bg-tr-surface p-3">
           <div className="text-xs font-medium text-tr-subtle">Doanh thu tổng</div>
           <div className="mt-1 text-lg font-semibold tabular-nums text-tr-text">
             {formatVND(total)}

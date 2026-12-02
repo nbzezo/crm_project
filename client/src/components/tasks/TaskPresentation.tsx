@@ -299,9 +299,9 @@ export function TaskRowActions({
           className={`inline-flex h-9 w-9 items-center justify-center rounded-control text-tr-subtle transition hover:bg-tr-hover-strong hover:text-tr-success fine:h-8 fine:w-8 ${focusRing}`}
         >
           {task.is_done ? (
-            <Circle size={15} aria-hidden="true" />
+            <Circle size={16} aria-hidden="true" />
           ) : (
-            <Check size={15} aria-hidden="true" />
+            <Check size={16} aria-hidden="true" />
           )}
         </button>
         <button
@@ -311,7 +311,7 @@ export function TaskRowActions({
           aria-label={`Mở chi tiết: ${task.title}`}
           className={`inline-flex h-9 w-9 items-center justify-center rounded-control text-tr-subtle transition hover:bg-tr-hover-strong hover:text-tr-text fine:h-8 fine:w-8 ${focusRing}`}
         >
-          <PanelRightOpen size={15} aria-hidden="true" />
+          <PanelRightOpen size={16} aria-hidden="true" />
         </button>
         <button
           type="button"
@@ -337,7 +337,7 @@ export function TaskRowActions({
             menu.close();
             onOpen();
           }}
-          icon={<PanelRightOpen size={15} />}
+          icon={<PanelRightOpen size={16} />}
         >
           Mở chi tiết
         </PopoverItem>
@@ -347,7 +347,7 @@ export function TaskRowActions({
               menu.close();
               onEditTitle();
             }}
-            icon={<Pencil size={15} />}
+            icon={<Pencil size={16} />}
           >
             Sửa tên tại chỗ
           </PopoverItem>
@@ -358,7 +358,7 @@ export function TaskRowActions({
               menu.close();
               onAddSubtask();
             }}
-            icon={<Plus size={15} />}
+            icon={<Plus size={16} />}
           >
             Thêm việc con
           </PopoverItem>
@@ -368,7 +368,7 @@ export function TaskRowActions({
             menu.close();
             onToggleDone();
           }}
-          icon={task.is_done ? <Circle size={15} /> : <Check size={15} />}
+          icon={task.is_done ? <Circle size={16} /> : <Check size={16} />}
         >
           {task.is_done ? t.card.markUndone : t.card.markDone}
         </PopoverItem>
@@ -379,7 +379,7 @@ export function TaskRowActions({
             menu.close();
             onDelete();
           }}
-          icon={<Trash2 size={15} />}
+          icon={<Trash2 size={16} />}
         >
           {t.common.delete}
         </PopoverItem>

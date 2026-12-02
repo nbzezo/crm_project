@@ -24,14 +24,14 @@ export function ProposalCard({
   return (
     <div className="rounded-panel border border-tr-warning/40 bg-tr-hover p-4">
       <div className="flex items-center gap-2 text-xs font-semibold text-tr-text">
-        <ShieldCheck size={15} className="text-tr-warning" aria-hidden="true" /> Hành động cần bạn
+        <ShieldCheck size={16} className="text-tr-warning" aria-hidden="true" /> Hành động cần bạn
         xác nhận
       </div>
       <h3 className="mt-2 text-sm font-semibold text-tr-text">{proposal.title}</h3>
       {proposal.explanation && (
         <p className="mt-1 text-xs text-tr-subtle">{proposal.explanation}</p>
       )}
-      <pre className="tr-scroll mt-2 max-h-44 overflow-auto rounded-lg bg-tr-panel p-2 text-xs whitespace-pre-wrap text-tr-muted">
+      <pre className="tr-scroll mt-2 max-h-44 overflow-auto rounded-control bg-tr-panel p-2 text-xs whitespace-pre-wrap text-tr-muted">
         {JSON.stringify(proposal.payload, null, 2)}
       </pre>
       {proposal.status === 'pending' ? (

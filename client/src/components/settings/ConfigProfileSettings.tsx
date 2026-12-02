@@ -77,7 +77,7 @@ export function ConfigProfileSettings() {
           href="/api/crm-config/profile"
           className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-control border border-tr-border bg-tr-panel px-3 py-1.5 text-sm font-medium text-tr-text transition hover:bg-tr-hover fine:min-h-[32px]"
         >
-          <Download size={15} aria-hidden="true" /> Tải hồ sơ cấu hình
+          <Download size={16} aria-hidden="true" /> Tải hồ sơ cấu hình
         </a>
       </Panel>
 
@@ -99,7 +99,7 @@ export function ConfigProfileSettings() {
           />
           <div className="flex flex-wrap items-center gap-2">
             <Button onClick={() => fileInput.current?.click()} disabled={run.isPending}>
-              <FileUp size={15} aria-hidden="true" /> Chọn tệp hồ sơ…
+              <FileUp size={16} aria-hidden="true" /> Chọn tệp hồ sơ…
             </Button>
             {profile && <span className="text-sm text-tr-subtle">{profile.name}</span>}
           </div>

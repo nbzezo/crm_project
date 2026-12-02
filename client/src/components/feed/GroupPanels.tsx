@@ -377,7 +377,7 @@ function PeopleChooser({
                 }}
                 className={`inline-flex h-6 w-6 items-center justify-center rounded-full hover:bg-tr-primary/15 ${focusRing}`}
               >
-                <X size={12} aria-hidden="true" />
+                <X size={14} aria-hidden="true" />
               </button>
             </li>
           ))}
@@ -462,7 +462,7 @@ export function EventRow({
     >
       <span className="flex w-11 shrink-0 flex-col items-center rounded-control bg-tr-surface py-1">
         <b className="text-base leading-tight text-tr-danger">{day}</b>
-        <span className="text-[10px] text-tr-subtle">TH{month}</span>
+        <span className="text-xs text-tr-subtle">TH{month}</span>
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-semibold text-tr-text">

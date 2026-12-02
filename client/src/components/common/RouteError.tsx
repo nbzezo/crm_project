@@ -62,7 +62,7 @@ export function RouteErrorPage() {
       detail={stale ? undefined : errorDetail(error)}
       primary={
         <Button variant="primary" onClick={reload}>
-          <RefreshCw size={15} aria-hidden="true" />
+          <RefreshCw size={16} aria-hidden="true" />
           {t.routeError.reload}
         </Button>
       }

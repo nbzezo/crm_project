@@ -182,7 +182,7 @@ export function TelegramSettings({ onOpen }: { onOpen?: (tab: SettingsTab) => vo
             title={dirty ? 'Lưu thay đổi trước khi gửi thử' : undefined}
             onClick={() => test.mutate()}
           >
-            <Send size={15} aria-hidden="true" /> {test.isPending ? 'Đang gửi…' : 'Gửi tin thử'}
+            <Send size={16} aria-hidden="true" /> {test.isPending ? 'Đang gửi…' : 'Gửi tin thử'}
           </Button>
           {config.has_token && canEdit && (
             <Button

@@ -169,7 +169,7 @@ function MoreMenu({
                 onClick={() => saveTags(tags.filter((t) => t !== tag))}
                 className="rounded-full p-0.5 hover:bg-tr-hover-strong"
               >
-                <X size={11} />
+                <X size={14} />
               </button>
             </span>
           ))}
@@ -246,11 +246,11 @@ function MoreMenu({
         >
           {note.archived_at ? (
             <>
-              <ArchiveRestore size={13} /> Bỏ lưu trữ
+              <ArchiveRestore size={14} /> Bỏ lưu trữ
             </>
           ) : (
             <>
-              <Archive size={13} /> Lưu trữ
+              <Archive size={14} /> Lưu trữ
             </>
           )}
         </Button>
@@ -307,7 +307,7 @@ function ColorPickerMenu({ note }: { note: QuickNote }) {
           onClick={() => update.mutate({ id: note.id, patch: { color: null } })}
           className="ml-1 rounded-full p-1 text-tr-muted hover:bg-tr-hover-strong"
         >
-          <X size={13} />
+          <X size={14} />
         </button>
       )}
     </div>
@@ -335,7 +335,7 @@ function PreviewCard({
 
   return (
     <div
-      className={`group relative rounded-lg shadow-sm transition hover:shadow-md ${isList ? 'p-2' : 'p-2.5'}`}
+      className={`group relative rounded-control shadow-sm transition hover:shadow-md ${isList ? 'p-2' : 'p-2.5'}`}
       style={{ backgroundColor: bg, color: fg }}
     >
       <button
@@ -382,17 +382,17 @@ function PreviewCard({
         <span>{formatDateTime(note.updated_at.replace(' ', 'T').slice(0, 16))}</span>
         {note.reminder_at && (
           <span className="inline-flex items-center gap-0.5">
-            <Bell size={11} aria-hidden="true" />
+            <Bell size={14} aria-hidden="true" />
           </span>
         )}
         {note.relations.length > 0 && (
           <span className="inline-flex items-center gap-0.5">
-            <Link2 size={11} aria-hidden="true" />
+            <Link2 size={14} aria-hidden="true" />
           </span>
         )}
         {note.attachment_count > 0 && (
           <span className="inline-flex items-center gap-0.5">
-            <Paperclip size={11} aria-hidden="true" /> {note.attachment_count}
+            <Paperclip size={14} aria-hidden="true" /> {note.attachment_count}
           </span>
         )}
         {note.tags.map((tag) => (
@@ -480,7 +480,7 @@ function PreviewCard({
 
       {Boolean(note.is_pinned) && (
         <Pin
-          size={12}
+          size={14}
           className="absolute top-2 left-2 opacity-70"
           style={{ color: fg }}
           aria-hidden="true"
@@ -620,7 +620,7 @@ function ActiveCard({
           className="mt-0.5 shrink-0 rounded-full p-1.5 hover:bg-black/10"
           style={{ color: fg }}
         >
-          {note.is_pinned ? <PinOff size={18} /> : <Pin size={18} />}
+          {note.is_pinned ? <PinOff size={16} /> : <Pin size={16} />}
         </button>
       </div>
 

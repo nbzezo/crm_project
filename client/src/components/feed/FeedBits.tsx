@@ -83,7 +83,7 @@ const SOURCE_CLASS: Record<PostAttachment['source'], string> = {
 export function SourceBadge({ source }: { source: PostAttachment['source'] }) {
   return (
     <span
-      className={`inline-flex shrink-0 items-center rounded-compact px-1.5 py-0.5 text-[11px] font-semibold ${SOURCE_CLASS[source]}`}
+      className={`inline-flex shrink-0 items-center rounded-compact px-1.5 py-0.5 text-xs font-semibold ${SOURCE_CLASS[source]}`}
     >
       {SOURCE_LABEL[source]}
     </span>
@@ -95,7 +95,7 @@ export function FileTypeIcon({ name, mime }: { name: string; mime: string | null
   return (
     <span
       aria-hidden="true"
-      className="inline-flex h-10 w-8 shrink-0 items-center justify-center rounded-compact text-[9px] font-bold"
+      className="inline-flex h-10 min-w-8 shrink-0 items-center justify-center rounded-compact px-1 text-xs font-bold"
       style={{ backgroundColor: badge.color, color: contrastInk(badge.color) }}
     >
       {badge.label}

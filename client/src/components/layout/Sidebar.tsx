@@ -195,7 +195,7 @@ function StarredBoards({ boards, onNavigate }: { boards: Board[]; onNavigate?: (
   return (
     <section aria-label="Đã ghim" className="mt-2 border-l border-tr-border/80 pl-1">
       <h3 className="mb-1 flex items-center gap-1.5 px-3 text-xs font-semibold text-tr-muted">
-        <Star size={11} aria-hidden="true" /> Đã ghim
+        <Star size={14} aria-hidden="true" /> Đã ghim
       </h3>
       {boards.map((board) => (
         <NavLink
@@ -343,7 +343,7 @@ function SidebarNav({
                     className={`flex w-full items-center gap-1.5 rounded-control text-left text-xs font-semibold text-tr-muted transition hover:text-[var(--tr-nav-text)] ${focusRing}`}
                   >
                     <ChevronDown
-                      size={12}
+                      size={14}
                       className={`shrink-0 transition-transform ${isCollapsed ? '-rotate-90' : ''}`}
                       aria-hidden="true"
                     />
@@ -360,7 +360,7 @@ function SidebarNav({
                     title="Khôi phục thứ tự mặc định"
                     className={`ml-auto -mr-2 flex h-11 w-11 items-center justify-center rounded-control text-tr-muted transition hover:bg-[var(--tr-nav-hover)] hover:text-[var(--tr-nav-text)] sm:-mr-1 fine:h-7 fine:w-7 ${focusRing}`}
                   >
-                    <RotateCcw size={13} aria-hidden="true" />
+                    <RotateCcw size={14} aria-hidden="true" />
                   </button>
                 )}
               </div>
@@ -462,7 +462,7 @@ function CollapsedNavLink({ item, badge = 0, badgeTone }: { item: NavItem } & Na
         }`
       }
     >
-      <Icon size={18} aria-hidden="true" />
+      <Icon size={20} aria-hidden="true" />
       {badgeDot}
     </NavLink>
   );
@@ -542,7 +542,7 @@ function NavDrawer({ order, onOrderChange }: Omit<SidebarNavProps, 'onNavigate'>
             aria-label={t.common.closeMenu}
             className={`-mr-1.5 flex h-11 w-11 items-center justify-center rounded-panel text-tr-muted transition hover:bg-[var(--tr-nav-hover)] ${focusRing}`}
           >
-            <X size={18} aria-hidden="true" />
+            <X size={20} aria-hidden="true" />
           </button>
         </div>
         <SidebarNav order={order} onOrderChange={onOrderChange} onNavigate={() => setOpen(false)} />

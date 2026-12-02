@@ -344,13 +344,13 @@ export function AssistantChat({
             aria-expanded={railOpen}
             className={`flex h-11 w-11 items-center justify-center rounded-control text-tr-subtle transition hover:bg-tr-hover hover:text-tr-text fine:h-9 fine:w-9 ${panel ? '' : 'lg:hidden'} ${focusRing}`}
           >
-            {railOpen ? <PanelLeftClose size={17} /> : <PanelLeftOpen size={17} />}
+            {railOpen ? <PanelLeftClose size={16} /> : <PanelLeftOpen size={16} />}
           </button>
           <h2 className="min-w-0 flex-1 truncate text-sm font-semibold text-tr-text">
             {activeChat.data?.title || 'Cuộc trò chuyện mới'}
           </h2>
           <Button size="sm" onClick={startNewChat}>
-            <MessageSquarePlus size={15} aria-hidden="true" /> Mới
+            <MessageSquarePlus size={16} aria-hidden="true" /> Mới
           </Button>
           {headerActions}
         </div>
@@ -482,13 +482,13 @@ export function AssistantChat({
               <div className="flex flex-wrap items-center gap-1.5 border-t border-tr-border/60 px-2 py-1.5">
                 <IntentChip
                   active={intent === 'ask'}
-                  icon={<Bot size={13} />}
+                  icon={<Bot size={14} />}
                   label="Hỏi dữ liệu"
                   onClick={() => setIntent('ask')}
                 />
                 <IntentChip
                   active={intent === 'task'}
-                  icon={<ListPlus size={13} />}
+                  icon={<ListPlus size={14} />}
                   label="Tạo việc"
                   onClick={() => setIntent('task')}
                 />
@@ -530,7 +530,7 @@ export function AssistantChat({
                   className={`ml-auto flex h-11 w-11 items-center justify-center rounded-full bg-tr-primary text-tr-on-primary transition hover:bg-tr-primary-hover disabled:opacity-40 fine:h-9 fine:w-9 ${focusRing}`}
                 >
                   {intent === 'ask' ? (
-                    <ArrowUp size={17} aria-hidden="true" />
+                    <ArrowUp size={16} aria-hidden="true" />
                   ) : (
                     <Sparkles size={16} aria-hidden="true" />
                   )}
@@ -618,7 +618,7 @@ function ChatRail({
       >
         <div className="flex items-center gap-2 p-2">
           <Button className="flex-1" onClick={onNew}>
-            <MessageSquarePlus size={15} aria-hidden="true" /> Cuộc trò chuyện mới
+            <MessageSquarePlus size={16} aria-hidden="true" /> Cuộc trò chuyện mới
           </Button>
           <IconButton
             label="Đóng danh sách"
@@ -663,7 +663,7 @@ function ChatRail({
                     onClick={() => onDelete(session)}
                     className="opacity-100 fine:opacity-0 fine:group-hover:opacity-100 focus-visible:opacity-100"
                   >
-                    <Trash2 size={15} aria-hidden="true" />
+                    <Trash2 size={16} aria-hidden="true" />
                   </IconButton>
                 </li>
               ))}
@@ -728,7 +728,7 @@ function Bubble({ text, contextLabel }: { text: string; contextLabel?: string | 
     <div className="flex flex-col items-end gap-1">
       {contextLabel && (
         <span className="inline-flex max-w-[85%] items-center gap-1 text-xs text-tr-muted">
-          <MapPin size={12} aria-hidden="true" className="shrink-0" />
+          <MapPin size={14} aria-hidden="true" className="shrink-0" />
           <span className="truncate">Về: {contextLabel}</span>
         </span>
       )}
@@ -742,7 +742,7 @@ function Bubble({ text, contextLabel }: { text: string; contextLabel?: string | 
 function Thinking() {
   return (
     <div role="status" className="flex items-center gap-2 text-sm text-tr-muted">
-      <Sparkles size={15} className="animate-pulse text-tr-primary" aria-hidden="true" />
+      <Sparkles size={16} className="animate-pulse text-tr-primary" aria-hidden="true" />
       Đang đọc dữ liệu và soạn câu trả lời…
     </div>
   );
@@ -793,9 +793,9 @@ function Turn({
             onClick={() => void copyAnswer()}
           >
             {copied ? (
-              <Check size={15} aria-hidden="true" />
+              <Check size={16} aria-hidden="true" />
             ) : (
-              <Copy size={15} aria-hidden="true" />
+              <Copy size={16} aria-hidden="true" />
             )}
           </IconButton>
           {copied && (
@@ -807,7 +807,7 @@ function Turn({
 
         {result.sources.length > 0 && (
           <details className="text-xs text-tr-muted">
-            <summary className={`cursor-pointer rounded font-medium ${focusRing}`}>
+            <summary className={`cursor-pointer rounded-control font-medium ${focusRing}`}>
               Nguồn đã dùng ({result.sources.length})
             </summary>
             <ul className="mt-1 space-y-1 pl-3">
@@ -874,14 +874,14 @@ function ContextChip({
           : 'border-dashed border-tr-border text-tr-muted hover:bg-tr-hover hover:text-tr-text'
       }`}
     >
-      <MapPin size={13} aria-hidden="true" className="shrink-0" />
+      <MapPin size={14} aria-hidden="true" className="shrink-0" />
       <span className="truncate">
         {on ? 'Đang xem' : 'Hỏi kèm'} {noun.toLowerCase()}: <strong>{label}</strong>
       </span>
       {on ? (
-        <X size={13} aria-hidden="true" className="shrink-0" />
+        <X size={14} aria-hidden="true" className="shrink-0" />
       ) : (
-        <Plus size={13} aria-hidden="true" className="shrink-0" />
+        <Plus size={14} aria-hidden="true" className="shrink-0" />
       )}
     </button>
   );
@@ -938,7 +938,7 @@ function TaskDraftCard({
             {result.meta.provider} · {result.meta.model}
           </span>
           <IconButton label="Bỏ bản nháp này" onClick={onDismiss}>
-            <X size={15} aria-hidden="true" />
+            <X size={16} aria-hidden="true" />
           </IconButton>
         </div>
       </div>
@@ -1013,7 +1013,7 @@ function TaskDraftCard({
       ))}
       {result.rationale && <p className="mt-2 text-xs text-tr-subtle">Lý do: {result.rationale}</p>}
       <Button className="mt-3" variant="primary" onClick={onReview}>
-        <Check size={15} aria-hidden="true" /> Kiểm tra & tạo công việc
+        <Check size={16} aria-hidden="true" /> Kiểm tra & tạo công việc
       </Button>
     </div>
   );

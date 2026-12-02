@@ -84,7 +84,7 @@ export default function App() {
     <div className="tr-app-stage">
       <a
         href="#main-content"
-        className="sr-only z-skip-link rounded bg-tr-primary px-4 py-2 text-tr-on-primary focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+        className="sr-only z-skip-link rounded-control bg-tr-primary px-4 py-2 text-tr-on-primary focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
       >
         Bỏ qua đến nội dung chính
       </a>

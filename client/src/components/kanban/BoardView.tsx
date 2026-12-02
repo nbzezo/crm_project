@@ -534,7 +534,7 @@ export function BoardView({
                     aria-label={t.common.cancel}
                     className={`rounded-control p-1.5 text-tr-subtle transition hover:bg-tr-hover ${focusRing}`}
                   >
-                    <X size={18} aria-hidden="true" />
+                    <X size={16} aria-hidden="true" />
                   </button>
                 </div>
               </div>

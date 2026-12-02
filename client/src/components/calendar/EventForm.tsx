@@ -152,7 +152,7 @@ export function EventForm({
       {conflicts.length > 0 && (
         <div className="mb-4 rounded-panel border border-tr-warning/50 bg-tr-hover px-3 py-2.5 text-sm">
           <p className="mb-1 flex items-center gap-1.5 font-medium text-tr-text">
-            <AlertTriangle size={15} className="text-tr-warning" aria-hidden="true" />
+            <AlertTriangle size={16} className="text-tr-warning" aria-hidden="true" />
             {t.calendar.conflictTitle}
           </p>
           <ul className="text-xs text-tr-subtle">

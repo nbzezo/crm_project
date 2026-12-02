@@ -130,7 +130,7 @@ export function DealStageStepper({ deal }: { deal: Deal }) {
           >
             <PopoverItem
               danger
-              icon={<CircleSlash size={15} aria-hidden="true" />}
+              icon={<CircleSlash size={16} aria-hidden="true" />}
               onClick={() => {
                 lostMenu.close();
                 go(closedStageKey('lost'));

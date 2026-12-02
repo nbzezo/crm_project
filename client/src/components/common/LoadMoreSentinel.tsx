@@ -78,7 +78,7 @@ export function LoadMoreSentinel({
     <div ref={ref} className="flex min-h-12 items-center justify-center py-3">
       {loading ? (
         <span role="status" className="inline-flex items-center gap-2 text-sm text-tr-muted">
-          <Loader2 size={15} className="animate-spin" aria-hidden="true" />
+          <Loader2 size={16} className="animate-spin" aria-hidden="true" />
           Đang tải thêm…
         </span>
       ) : hasMore ? (

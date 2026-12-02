@@ -35,7 +35,7 @@ export function DataFreshness({
         disabled={refreshing}
         className={`inline-flex items-center gap-1 rounded-control font-medium text-tr-primary hover:underline disabled:cursor-wait disabled:opacity-60 ${focusRing}`}
       >
-        <RefreshCw size={12} className={refreshing ? 'animate-spin' : ''} aria-hidden="true" />
+        <RefreshCw size={14} className={refreshing ? 'animate-spin' : ''} aria-hidden="true" />
         {refreshing ? 'Đang tính lại…' : 'Làm mới'}
       </button>
     </p>

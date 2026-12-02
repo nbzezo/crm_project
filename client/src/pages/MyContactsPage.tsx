@@ -281,7 +281,7 @@ export default function MyContactsPage() {
               }}
             />
             <Button onClick={() => fileInput.current?.click()} disabled={upload.isPending}>
-              <Upload size={15} aria-hidden="true" />
+              <Upload size={16} aria-hidden="true" />
               {upload.isPending ? 'Đang nạp…' : 'Tải file danh bạ'}
             </Button>
           </div>
@@ -291,7 +291,7 @@ export default function MyContactsPage() {
       <Panel
         title={
           <span className="inline-flex items-center gap-1.5">
-            <CloudDownload size={15} className="shrink-0 text-tr-muted" aria-hidden="true" />
+            <CloudDownload size={16} className="shrink-0 text-tr-muted" aria-hidden="true" />
             Đồng bộ từ Gmail
           </span>
         }
@@ -326,7 +326,7 @@ export default function MyContactsPage() {
                 disabled={sync.isPending || google.syncing}
                 onClick={() => sync.mutate()}
               >
-                <RefreshCw size={15} aria-hidden="true" /> Đồng bộ ngay
+                <RefreshCw size={16} aria-hidden="true" /> Đồng bộ ngay
               </Button>
               <Button onClick={() => setDisconnecting(true)}>Ngắt kết nối</Button>
               <label className="inline-flex items-center gap-2 text-xs text-tr-subtle">
@@ -567,7 +567,7 @@ function ContactRow({
             {[item.title, item.org_name].filter(Boolean).join(' · ')}
           </p>
         )}
-        <span className="mt-0.5 inline-block rounded-control border border-tr-border px-1.5 text-[11px] text-tr-muted">
+        <span className="mt-0.5 inline-block rounded-control border border-tr-border px-1.5 text-xs text-tr-muted">
           {item.source === 'google' ? 'Gmail' : 'File'}
         </span>
       </td>
@@ -579,7 +579,7 @@ function ContactRow({
         {linked ? (
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1 text-xs text-tr-success">
-              <CheckCircle2 size={13} aria-hidden="true" /> Đã vào CRM
+              <CheckCircle2 size={14} aria-hidden="true" /> Đã vào CRM
             </span>
             {item.linked && (
               <Link
@@ -595,7 +595,7 @@ function ContactRow({
               onClick={onUnlink}
               className={`inline-flex items-center gap-1 rounded-control px-1 text-xs text-tr-muted hover:text-tr-text ${focusRing}`}
             >
-              <Unlink size={12} aria-hidden="true" /> Gỡ liên kết
+              <Unlink size={14} aria-hidden="true" /> Gỡ liên kết
             </button>
           </div>
         ) : match ? (
@@ -605,7 +605,7 @@ function ContactRow({
               {item.matches.length > 1 ? ` +${item.matches.length - 1}` : ''}
             </p>
             <Button size="sm" disabled={busy} onClick={() => onLink(match.contact_id)}>
-              <Link2 size={13} aria-hidden="true" /> Liên kết với người này
+              <Link2 size={14} aria-hidden="true" /> Liên kết với người này
             </Button>
           </div>
         ) : (

@@ -134,7 +134,7 @@ export function HandoverSettings() {
                 setNewKey('');
               }}
             >
-              <Plus size={15} aria-hidden="true" /> Thêm
+              <Plus size={16} aria-hidden="true" /> Thêm
             </Button>
             {activeKey !== FALLBACK_KEY && (
               <Button
@@ -142,7 +142,7 @@ export function HandoverSettings() {
                 className="text-tr-danger"
                 onClick={() => setConfirmDeleteSet(true)}
               >
-                <Trash2 size={15} aria-hidden="true" /> Xóa bộ này
+                <Trash2 size={16} aria-hidden="true" /> Xóa bộ này
               </Button>
             )}
           </div>
@@ -180,7 +180,7 @@ export function HandoverSettings() {
                     next[index] = { ...item, required: event.target.checked };
                     patchItems(next);
                   }}
-                  className="h-4 w-4 rounded border-tr-border"
+                  className="h-4 w-4 rounded-compact border-tr-border"
                 />
                 Bắt buộc
               </label>
@@ -197,7 +197,7 @@ export function HandoverSettings() {
 
         <div className="mt-3 border-t border-tr-border pt-3">
           <Button onClick={() => patchItems([...items, { content: '', required: true }])}>
-            <Plus size={15} aria-hidden="true" /> Thêm mục
+            <Plus size={16} aria-hidden="true" /> Thêm mục
           </Button>
         </div>
 

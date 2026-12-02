@@ -40,7 +40,7 @@ function Delta({
       : `${diff > 0 ? '+' : '−'}${Math.abs(diff)}${asPercent ? ' điểm %' : ''} so với ${days} ngày trước`;
   return (
     <span className="inline-flex items-center gap-1 text-xs text-tr-subtle">
-      <Icon size={13} aria-hidden="true" />
+      <Icon size={14} aria-hidden="true" />
       {text}
     </span>
   );
@@ -82,7 +82,7 @@ function ActivityChart({ series }: { series: GroupStats['series'] }) {
       </figcaption>
       <div className="mt-3 flex gap-2">
         <div
-          className="flex h-40 flex-col justify-between text-right text-[11px] text-tr-muted tabular-nums"
+          className="flex h-40 flex-col justify-between text-right text-xs text-tr-muted tabular-nums"
           aria-hidden="true"
         >
           {ticks.map((t) => (
@@ -122,7 +122,7 @@ function ActivityChart({ series }: { series: GroupStats['series'] }) {
               );
             })}
           </div>
-          <div className="mt-1 flex text-[11px] text-tr-muted" aria-hidden="true">
+          <div className="mt-1 flex text-xs text-tr-muted" aria-hidden="true">
             {series.map((day, index) => (
               <span key={day.date} className="min-w-0 flex-1 overflow-visible whitespace-nowrap">
                 {index % labelEvery === 0 ? shortDate(day.date) : ''}

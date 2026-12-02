@@ -39,7 +39,7 @@ export default function ProjectsPage() {
                 type="checkbox"
                 checked={showArchived}
                 onChange={(e) => setShowArchived(e.target.checked)}
-                className="h-4 w-4 rounded border-tr-border"
+                className="h-4 w-4 rounded-compact border-tr-border"
               />
               Hiện cả dự án đã lưu trữ
             </label>
@@ -124,22 +124,22 @@ function ProjectCard({ project }: { project: Project }) {
         )}
         {project.task_overdue > 0 && (
           <span className="inline-flex items-center gap-1 text-tr-danger">
-            <AlertTriangle size={11} aria-hidden="true" /> {project.task_overdue} quá hạn
+            <AlertTriangle size={14} aria-hidden="true" /> {project.task_overdue} quá hạn
           </span>
         )}
         {project.task_waiting > 0 && (
           <span className="inline-flex items-center gap-1 text-tr-danger">
-            <Ban size={11} aria-hidden="true" /> {project.task_waiting} bị chặn / chờ
+            <Ban size={14} aria-hidden="true" /> {project.task_waiting} bị chặn / chờ
           </span>
         )}
         {project.task_unassigned > 0 && (
           <span className="inline-flex items-center gap-1 text-tr-warning">
-            <UserRound size={11} aria-hidden="true" /> {project.task_unassigned} chưa giao
+            <UserRound size={14} aria-hidden="true" /> {project.task_unassigned} chưa giao
           </span>
         )}
         {project.budget_vnd > 0 && (
           <span className="inline-flex items-center gap-1">
-            <CircleDollarSign size={11} aria-hidden="true" />
+            <CircleDollarSign size={14} aria-hidden="true" />
             {formatVNDShort(project.budget_vnd)}
           </span>
         )}

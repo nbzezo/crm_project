@@ -205,7 +205,7 @@ export function TaskFlowSettings() {
                   setSteps(next);
                 }}
                 aria-label={`Đưa bước ${index + 1} lên`}
-                className={`shrink-0 rounded p-1 text-tr-muted hover:text-tr-text disabled:opacity-30 ${focusRing}`}
+                className={`shrink-0 rounded-control p-1 text-tr-muted hover:text-tr-text disabled:opacity-30 ${focusRing}`}
               >
                 <ArrowUp size={14} aria-hidden="true" />
               </button>
@@ -222,7 +222,7 @@ export function TaskFlowSettings() {
                   setSteps(next);
                 }}
                 aria-label={`Đưa bước ${index + 1} xuống`}
-                className={`shrink-0 rounded p-1 text-tr-muted hover:text-tr-text disabled:opacity-30 ${focusRing}`}
+                className={`shrink-0 rounded-control p-1 text-tr-muted hover:text-tr-text disabled:opacity-30 ${focusRing}`}
               >
                 <ArrowDown size={14} aria-hidden="true" />
               </button>
@@ -231,7 +231,7 @@ export function TaskFlowSettings() {
                 disabled={!canEdit}
                 onClick={() => setSteps(template.steps.filter((_, i) => i !== index))}
                 aria-label={`Xóa bước ${index + 1}`}
-                className={`shrink-0 rounded p-1 text-tr-muted hover:text-tr-danger ${focusRing}`}
+                className={`shrink-0 rounded-control p-1 text-tr-muted hover:text-tr-danger ${focusRing}`}
               >
                 <Trash2 size={14} aria-hidden="true" />
               </button>
@@ -242,7 +242,7 @@ export function TaskFlowSettings() {
         {canEdit && (
           <div className="mt-3 border-t border-tr-border pt-3">
             <Button onClick={() => setSteps([...template.steps, ''])}>
-              <Plus size={15} aria-hidden="true" /> Thêm bước
+              <Plus size={16} aria-hidden="true" /> Thêm bước
             </Button>
           </div>
         )}

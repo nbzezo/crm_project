@@ -130,7 +130,9 @@ export const ListColumn = memo(function ListColumn({
         >
           <ChevronsLeftRight size={16} aria-hidden="true" />
         </button>
-        <span className="rounded bg-tr-hover px-1.5 text-xs text-tr-subtle">{cards.length}</span>
+        <span className="rounded-compact bg-tr-hover px-1.5 text-xs text-tr-subtle">
+          {cards.length}
+        </span>
         <span
           className="text-sm font-semibold whitespace-nowrap text-tr-text"
           style={{ writingMode: 'vertical-rl' }}
@@ -160,7 +162,7 @@ export const ListColumn = memo(function ListColumn({
             className={`touch-none hidden h-11 w-11 shrink-0 cursor-grab items-center justify-center rounded-control text-tr-muted active:cursor-grabbing hoverable:flex fine:h-8 fine:w-7 ${focusRing}`}
             aria-label={`Di chuyển cột ${list.name}`}
           >
-            <GripVertical size={15} aria-hidden="true" />
+            <GripVertical size={16} aria-hidden="true" />
           </button>
           {editingName ? (
             <input
@@ -302,7 +304,7 @@ export const ListColumn = memo(function ListColumn({
                   aria-label={t.common.cancel}
                   className={`rounded-control p-1.5 text-tr-subtle transition hover:bg-tr-hover ${focusRing}`}
                 >
-                  <X size={18} aria-hidden="true" />
+                  <X size={16} aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -329,7 +331,7 @@ export const ListColumn = memo(function ListColumn({
         title="Thao tác với cột"
       >
         <PopoverItem
-          icon={<Pencil size={15} />}
+          icon={<Pencil size={16} />}
           onClick={() => {
             menu.close();
             setNameDraft(list.name);
@@ -343,7 +345,7 @@ export const ListColumn = memo(function ListColumn({
         {coarsePointer && (
           <>
             <PopoverItem
-              icon={<ArrowLeft size={15} />}
+              icon={<ArrowLeft size={16} />}
               disabled={!canMoveLeft}
               onClick={() => {
                 menu.close();
@@ -353,7 +355,7 @@ export const ListColumn = memo(function ListColumn({
               Chuyển sang trái
             </PopoverItem>
             <PopoverItem
-              icon={<ArrowRight size={15} />}
+              icon={<ArrowRight size={16} />}
               disabled={!canMoveRight}
               onClick={() => {
                 menu.close();
@@ -365,7 +367,7 @@ export const ListColumn = memo(function ListColumn({
           </>
         )}
         <PopoverItem
-          icon={<Plus size={15} />}
+          icon={<Plus size={16} />}
           onClick={() => {
             menu.close();
             setAdding(true);
@@ -373,24 +375,24 @@ export const ListColumn = memo(function ListColumn({
         >
           {t.board.addCard}
         </PopoverItem>
-        <PopoverItem icon={<Copy size={15} />} onClick={() => (menu.close(), onCopyList(list.id))}>
+        <PopoverItem icon={<Copy size={16} />} onClick={() => (menu.close(), onCopyList(list.id))}>
           Sao chép cột
         </PopoverItem>
-        <PopoverItem icon={<ArrowDownWideNarrow size={15} />} onClick={() => setSortMenu(true)}>
+        <PopoverItem icon={<ArrowDownWideNarrow size={16} />} onClick={() => setSortMenu(true)}>
           Sắp xếp thẻ…
         </PopoverItem>
-        <PopoverItem icon={<CircleDot size={15} />} onClick={() => setStatusMenu(true)}>
+        <PopoverItem icon={<CircleDot size={16} />} onClick={() => setStatusMenu(true)}>
           Cột này nghĩa là…
         </PopoverItem>
         <PopoverItem
-          icon={<ChevronsLeftRight size={15} />}
+          icon={<ChevronsLeftRight size={16} />}
           onClick={() => (menu.close(), onCollapseList(list.id, true))}
         >
           Thu gọn cột
         </PopoverItem>
         <div className="my-2 border-t border-tr-border" />
         <PopoverItem
-          icon={<Trash2 size={15} />}
+          icon={<Trash2 size={16} />}
           danger
           onClick={() => (menu.close(), onDeleteList(list.id))}
         >
@@ -407,11 +409,11 @@ export const ListColumn = memo(function ListColumn({
       >
         {(
           [
-            ['created_desc', 'Ngày tạo (mới nhất trước)', <Clock3 size={15} key="a" />],
-            ['created_asc', 'Ngày tạo (cũ nhất trước)', <Clock3 size={15} key="b" />],
-            ['due', 'Hạn hoàn thành', <CalendarClock size={15} key="c" />],
-            ['title', 'Tên thẻ (A → Z)', <ArrowDownAZ size={15} key="d" />],
-            ['priority', 'Mức độ ưu tiên', <ArrowDownWideNarrow size={15} key="e" />],
+            ['created_desc', 'Ngày tạo (mới nhất trước)', <Clock3 size={16} key="a" />],
+            ['created_asc', 'Ngày tạo (cũ nhất trước)', <Clock3 size={16} key="b" />],
+            ['due', 'Hạn hoàn thành', <CalendarClock size={16} key="c" />],
+            ['title', 'Tên thẻ (A → Z)', <ArrowDownAZ size={16} key="d" />],
+            ['priority', 'Mức độ ưu tiên', <ArrowDownWideNarrow size={16} key="e" />],
           ] as [SortBy, string, React.ReactNode][]
         ).map(([by, label, icon]) => (
           <PopoverItem
@@ -477,7 +479,7 @@ export const ListColumn = memo(function ListColumn({
         ))}
         <div className="my-2 border-t border-tr-border" />
         <PopoverItem
-          icon={<CircleDot size={15} />}
+          icon={<CircleDot size={16} />}
           onClick={() => {
             onMapStatus(list.id, null);
             setStatusMenu(false);

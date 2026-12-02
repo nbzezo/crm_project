@@ -236,7 +236,7 @@ export default function PipelineHealthPage() {
                     {deal.customer_name} · {formatVND(deal.weighted_vnd)} weighted
                   </p>
                   <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-tr-danger">
-                    <AlertTriangle size={11} aria-hidden="true" />
+                    <AlertTriangle size={14} aria-hidden="true" />
                     {deal.blocked_by
                       .map((code) =>
                         code === 'STALE'

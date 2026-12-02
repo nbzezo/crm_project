@@ -51,7 +51,7 @@ export function AssistantButton() {
       title={`Trợ lý AI (${ASSISTANT_SHORTCUT})`}
       className={`hidden md:flex ${topbarIconBase} ${open ? 'bg-tr-hover' : ''} text-tr-primary hover:bg-tr-hover`}
     >
-      <Sparkles size={18} aria-hidden="true" />
+      <Sparkles size={20} aria-hidden="true" />
     </button>
   );
 }

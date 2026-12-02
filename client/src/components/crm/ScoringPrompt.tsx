@@ -49,7 +49,7 @@ export function ScoringPrompt({
           type="button"
           onClick={onDismiss}
           aria-label="Bỏ qua"
-          className={`rounded p-1 text-tr-muted hover:text-tr-text ${focusRing}`}
+          className={`rounded-control p-1 text-tr-muted hover:text-tr-text ${focusRing}`}
         >
           <X size={14} />
         </button>

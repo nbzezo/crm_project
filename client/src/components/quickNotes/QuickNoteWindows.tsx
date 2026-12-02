@@ -208,7 +208,7 @@ export function QuickNoteWindowLayer({ windows, onChange, onClose, onFocus }: La
                       className="flex h-11 w-11 items-center justify-center text-tr-danger"
                       aria-label={`Đóng ghi chú ${item.id}`}
                     >
-                      <X size={18} />
+                      <X size={16} />
                     </button>
                   </div>
                 ))}
@@ -351,7 +351,7 @@ function QuickNoteFloatingWindow({
       aria-modal="false"
       aria-label={note?.title || 'Ghi chú không tiêu đề'}
       onMouseDown={onFocus}
-      className={`fixed flex flex-col overflow-hidden border border-black/10 shadow-2xl ${isNarrow ? 'inset-0 h-dvh w-screen rounded-none' : 'min-h-[260px] min-w-[280px] rounded-xl'} ${
+      className={`fixed flex flex-col overflow-hidden border border-black/10 shadow-2xl ${isNarrow ? 'inset-0 h-dvh w-screen rounded-none' : 'min-h-[260px] min-w-[280px] rounded-panel'} ${
         state.maximized || isNarrow ? '' : '[resize:both]'
       }`}
       style={{
@@ -386,7 +386,7 @@ function QuickNoteFloatingWindow({
             <ChevronLeft size={20} />
           </WindowButton>
         )}
-        <StickyNote size={15} className="shrink-0 opacity-70" aria-hidden="true" />
+        <StickyNote size={16} className="shrink-0 opacity-70" aria-hidden="true" />
         <span className="min-w-0 flex-1 truncate text-xs font-semibold">
           {note?.title || 'Ghi chú không tiêu đề'}
         </span>
@@ -394,7 +394,7 @@ function QuickNoteFloatingWindow({
           label={state.pinned ? 'Bỏ ghim cửa sổ' : 'Ghim cửa sổ trên cùng'}
           onClick={() => onChange({ pinned: !state.pinned })}
         >
-          {state.pinned ? <PinOff size={15} /> : <Pin size={15} />}
+          {state.pinned ? <PinOff size={16} /> : <Pin size={16} />}
         </WindowButton>
         {!isNarrow && (
           <WindowButton

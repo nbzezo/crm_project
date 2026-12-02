@@ -61,7 +61,7 @@ export function AssistantPanel() {
           headerActions={
             <>
               <IconButton label="Mở toàn màn hình" onClick={() => navigate('/ai')}>
-                <Maximize2 size={15} aria-hidden="true" />
+                <Maximize2 size={16} aria-hidden="true" />
               </IconButton>
               <IconButton label="Đóng trợ lý" onClick={close}>
                 <X size={16} aria-hidden="true" />

@@ -90,7 +90,7 @@ export function DealCardBody({
         <span className="flex-1 text-sm leading-snug font-medium text-tr-text">{deal.title}</span>
         {!!deal.is_renewal && (
           <span title="Cơ hội gia hạn" className="mt-0.5 shrink-0 text-tr-muted">
-            <RefreshCw size={13} />
+            <RefreshCw size={14} />
           </span>
         )}
       </div>
@@ -121,13 +121,13 @@ export function DealCardBody({
       <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-tr-muted">
         {deal.customer_name && (
           <span className="inline-flex max-w-[11rem] items-center gap-1 truncate">
-            <Building2 size={12} />
+            <Building2 size={14} />
             {deal.customer_name}
           </span>
         )}
         {deal.contact_name && (
           <span className="inline-flex max-w-[8rem] items-center gap-1 truncate">
-            <User size={12} />
+            <User size={14} />
             {deal.contact_name}
           </span>
         )}
@@ -138,7 +138,7 @@ export function DealCardBody({
             }`}
             title={t.deal.expectedClose}
           >
-            <CalendarClock size={12} />
+            <CalendarClock size={14} />
             {formatDateShort(deal.expected_close_date)}
           </span>
         )}

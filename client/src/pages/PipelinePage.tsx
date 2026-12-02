@@ -798,7 +798,7 @@ function StageColumn({
           onClick={onAdd}
           className="flex w-full items-center gap-1.5 rounded-control px-1 py-1 text-xs text-tr-subtle transition hover:bg-tr-hover-strong"
         >
-          <Plus size={13} /> {t.deal.newDeal}
+          <Plus size={14} /> {t.deal.newDeal}
         </button>
       </footer>
     </div>

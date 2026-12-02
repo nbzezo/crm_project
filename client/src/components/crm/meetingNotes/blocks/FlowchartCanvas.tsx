@@ -117,12 +117,12 @@ export default function FlowchartCanvas({ block, editor }: CanvasProps) {
       <div className="mb-1 flex flex-wrap items-center justify-end gap-1.5">
         {canEdit && (
           <Button variant="primary" size="sm" className="gap-1.5" onClick={() => setEditing(true)}>
-            <Maximize2 size={13} aria-hidden="true" /> Chỉnh sửa
+            <Maximize2 size={14} aria-hidden="true" /> Chỉnh sửa
           </Button>
         )}
         {!empty && (
           <Button size="sm" className="gap-1.5" onClick={() => void exportPng()}>
-            <Download size={13} aria-hidden="true" /> PNG
+            <Download size={14} aria-hidden="true" /> PNG
           </Button>
         )}
       </div>

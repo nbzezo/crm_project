@@ -61,7 +61,7 @@ export function MoreSheet({ open, onClose }: { open: boolean; onClose: () => voi
         >
           <Icon size={20} aria-hidden="true" />
           {(badges[item.to] ?? 0) > 0 && (
-            <span className="absolute -right-2 -top-1 rounded-full bg-tr-danger px-1 text-[10px] text-white">
+            <span className="absolute -right-2 -top-1 tr-count-badge rounded-full bg-tr-danger px-1 py-0.5 text-tr-on-danger">
               {(badges[item.to] ?? 0) > 9 ? '9+' : badges[item.to]}
             </span>
           )}
@@ -98,7 +98,7 @@ export function MoreSheet({ open, onClose }: { open: boolean; onClose: () => voi
               className="flex min-h-11 w-full items-center justify-between rounded-control px-3 text-left text-sm text-tr-text hover:bg-tr-hover"
             >
               <span>{theme.label}</span>
-              {mode === theme.mode && <Check size={18} />}
+              {mode === theme.mode && <Check size={16} />}
             </button>
           ))}
         </div>
@@ -151,7 +151,10 @@ export function MoreSheet({ open, onClose }: { open: boolean; onClose: () => voi
                     onClick={onClose}
                     className="flex h-11 shrink-0 items-center gap-2 rounded-control border border-tr-border px-3 text-sm text-tr-text"
                   >
-                    <span className="h-5 w-5 rounded" style={backgroundStyle(board.background)} />
+                    <span
+                      className="h-5 w-5 rounded-control"
+                      style={backgroundStyle(board.background)}
+                    />
                     {board.name}
                   </NavLink>
                 ))}
@@ -163,7 +166,7 @@ export function MoreSheet({ open, onClose }: { open: boolean; onClose: () => voi
             onClick={() => setShowThemes(true)}
             className="flex min-h-11 w-full items-center gap-2 border-t border-tr-border px-2 pt-3 text-left text-sm text-tr-text"
           >
-            <Palette size={18} /> Giao diện · {THEMES.find((theme) => theme.mode === mode)?.label}
+            <Palette size={16} /> Giao diện · {THEMES.find((theme) => theme.mode === mode)?.label}
           </button>
         </div>
       )}

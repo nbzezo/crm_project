@@ -45,7 +45,7 @@ export function DetailHeader({
           aria-label={backLabel}
           className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-tr-muted hover:bg-tr-hover fine:h-8 fine:w-8 ${focusRing}`}
         >
-          <ArrowLeft size={18} aria-hidden="true" />
+          <ArrowLeft size={16} aria-hidden="true" />
         </Link>
 
         <div className="min-w-0 flex-1 max-md:order-2 max-md:basis-full">

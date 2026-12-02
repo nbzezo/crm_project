@@ -113,7 +113,7 @@ export function CustomerSuggestions({
                 key={s.id}
                 className="flex flex-wrap items-start gap-3 py-2.5 first:pt-0 last:pb-0"
               >
-                <Icon size={18} className="mt-0.5 shrink-0 text-tr-primary" aria-hidden="true" />
+                <Icon size={16} className="mt-0.5 shrink-0 text-tr-primary" aria-hidden="true" />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium text-tr-text">{s.title}</p>
                   <p className="text-xs text-tr-subtle">{s.reason}</p>

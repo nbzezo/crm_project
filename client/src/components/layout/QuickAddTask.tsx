@@ -134,7 +134,7 @@ export function QuickAddTask() {
           Thêm việc nhanh
         </h2>
         <div className="flex items-center gap-3 px-4 py-3">
-          <Zap size={18} className="shrink-0 text-tr-primary" aria-hidden="true" />
+          <Zap size={16} className="shrink-0 text-tr-primary" aria-hidden="true" />
           <input
             ref={inputRef}
             value={text}
@@ -174,13 +174,13 @@ export function QuickAddTask() {
               <div className="mt-2 flex flex-wrap items-center gap-1.5">
                 {remindAt ? (
                   <WhenChip
-                    icon={<Bell size={13} aria-hidden="true" />}
+                    icon={<Bell size={14} aria-hidden="true" />}
                     label={`Nhắc ${describeWhen(remindAt)}`}
                   />
                 ) : (
                   dueDate && (
                     <WhenChip
-                      icon={<CalendarDays size={13} aria-hidden="true" />}
+                      icon={<CalendarDays size={14} aria-hidden="true" />}
                       label={`Hạn ${describeWhen(dueDate)}`}
                     />
                   )
@@ -205,7 +205,7 @@ export function QuickAddTask() {
           className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-tr-border bg-tr-surface px-4 py-2 text-xs text-tr-muted"
         >
           <span className="inline-flex items-center gap-1">
-            <CornerDownLeft size={12} aria-hidden="true" /> Enter để tạo
+            <CornerDownLeft size={14} aria-hidden="true" /> Enter để tạo
           </span>
           <span>Shift + Enter tạo rồi nhập tiếp</span>
           <span>Giao cho bạn, vào danh sách mặc định</span>

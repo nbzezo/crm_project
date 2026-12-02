@@ -87,7 +87,7 @@ export function TaskCardRow({
           <span
             className={`flex h-5 w-5 items-center justify-center rounded-full border-2 ${(selectionMode ? selected : task.is_done) ? 'border-tr-primary bg-tr-primary text-tr-on-primary' : 'border-tr-muted'}`}
           >
-            {(selectionMode ? selected : task.is_done) && <Check size={13} aria-hidden="true" />}
+            {(selectionMode ? selected : task.is_done) && <Check size={14} aria-hidden="true" />}
           </span>
         </button>
       )}

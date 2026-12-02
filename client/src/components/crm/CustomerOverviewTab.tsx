@@ -403,7 +403,7 @@ function UpcomingCard({
                   className="flex w-full items-start gap-2 rounded-control px-1.5 py-1.5 text-left hover:bg-tr-hover"
                 >
                   <Icon
-                    size={15}
+                    size={16}
                     className={`mt-0.5 shrink-0 ${item.danger ? 'text-tr-danger' : 'text-tr-primary'}`}
                     aria-hidden="true"
                   />
@@ -585,7 +585,7 @@ function TimelineCard({ entries }: { entries: TimelineEntry[] }) {
                     className="absolute top-0.5 -left-[1.6rem] flex h-5 w-5 items-center justify-center rounded-full border border-tr-border bg-tr-panel"
                     aria-hidden="true"
                   >
-                    <Icon size={11} className="text-tr-primary" />
+                    <Icon size={14} className="text-tr-primary" />
                   </span>
                   <p className="text-sm font-medium text-tr-text">
                     {entry.deal_id && entry.kind !== 'interaction' ? (

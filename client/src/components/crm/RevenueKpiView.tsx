@@ -165,12 +165,12 @@ export function RevenueKpiView({
             hint={`${percent(achievedToDate, targetToDate)} chỉ tiêu lũy kế · ${percent(achievedToDate, targetYear)} cả năm`}
           />
           <Stat label="Lost lũy kế" value={formatVND(lostToDate)} tone="text-tr-danger" />
-          <div className="rounded-lg border border-tr-border bg-tr-panel p-3">
+          <div className="rounded-panel border border-tr-border bg-tr-panel p-3">
             <div className="text-xs font-medium text-tr-subtle">Cần xử lý</div>
             <div className="mt-1 space-y-0.5 text-xs">
               <div className={missing ? 'text-tr-warning' : 'text-tr-muted'}>
                 {missing > 0 && (
-                  <TriangleAlert size={12} className="mr-1 inline" aria-hidden="true" />
+                  <TriangleAlert size={14} className="mr-1 inline" aria-hidden="true" />
                 )}
                 {missing} tháng · dòng chưa có TB năm trước
               </div>
@@ -350,7 +350,7 @@ export function RevenueKpiView({
                               })
                             }
                           />
-                          <div className="pr-1.5 text-[11px] tabular-nums text-tr-muted">
+                          <div className="pr-1.5 text-xs tabular-nums text-tr-muted">
                             {m.total_vnd ? formatVNDShort(m.total_vnd) : ''}
                           </div>
                         </td>
@@ -388,7 +388,7 @@ function Stat({
   tone?: string;
 }) {
   return (
-    <div className="rounded-lg border border-tr-border bg-tr-panel p-3">
+    <div className="rounded-panel border border-tr-border bg-tr-panel p-3">
       <div className="text-xs font-medium text-tr-subtle">{label}</div>
       <div className={`mt-1 text-lg font-semibold tabular-nums ${tone ?? 'text-tr-text'}`}>
         {value}
@@ -559,7 +559,7 @@ function MonthDetails({
                   <td className="px-3 py-1.5 text-xs whitespace-nowrap">
                     {e.status === 'missing_baseline' ? (
                       <span className="text-tr-warning">
-                        <TriangleAlert size={12} className="mr-1 inline" aria-hidden="true" />
+                        <TriangleAlert size={14} className="mr-1 inline" aria-hidden="true" />
                         {STATUS_LABEL[e.status]}
                       </span>
                     ) : (

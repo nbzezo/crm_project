@@ -65,18 +65,18 @@ function TaskRefChip({ cardId, fallbackTitle }: { cardId: number; fallbackTitle:
       className={`inline-flex items-stretch overflow-hidden rounded-control bg-tr-warning/15 align-middle text-[0.9em] text-tr-warning hover:bg-tr-warning/25 ${focusRing}`}
     >
       <span className="inline-flex items-center gap-1 px-2 py-1 font-medium">
-        <CheckSquare size={12} aria-hidden="true" />
+        <CheckSquare size={14} aria-hidden="true" />
         {title}
       </span>
       {dateRange && (
         <span className="inline-flex items-center gap-1 border-l border-tr-warning/30 px-2 py-1 opacity-80">
-          <CalendarDays size={11} aria-hidden="true" />
+          <CalendarDays size={14} aria-hidden="true" />
           {dateRange}
         </span>
       )}
       {assigneeName && (
         <span className="inline-flex items-center gap-1 border-l border-tr-warning/30 px-2 py-1 opacity-80">
-          <User size={11} aria-hidden="true" />
+          <User size={14} aria-hidden="true" />
           {assigneeName}
         </span>
       )}

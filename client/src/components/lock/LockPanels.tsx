@@ -104,15 +104,15 @@ export function CountdownPanel({ timer }: { timer: Countdown }) {
             {!timer.finished && (
               <button type="button" onClick={timer.toggle} className="ls-chip">
                 {timer.running ? (
-                  <Pause size={15} aria-hidden="true" />
+                  <Pause size={16} aria-hidden="true" />
                 ) : (
-                  <Play size={15} aria-hidden="true" />
+                  <Play size={16} aria-hidden="true" />
                 )}
                 {timer.running ? 'Tạm dừng' : 'Tiếp tục'}
               </button>
             )}
             <button type="button" onClick={timer.reset} className="ls-chip">
-              <RotateCcw size={15} aria-hidden="true" />
+              <RotateCcw size={16} aria-hidden="true" />
               {timer.finished ? 'Đặt lại' : 'Hủy'}
             </button>
           </div>
@@ -151,7 +151,7 @@ export function CountdownPanel({ timer }: { timer: Countdown }) {
               className="ls-field h-10 min-w-0 flex-1 px-3"
             />
             <button type="submit" className="ls-chip">
-              <Play size={15} aria-hidden="true" />
+              <Play size={16} aria-hidden="true" />
               Bắt đầu
             </button>
           </form>
@@ -223,7 +223,7 @@ export function CalendarPanel({ today }: { today: Date }) {
               className={`ls-day ${inMonth ? '' : 'opacity-35'} ${isToday ? 'ls-day-today' : ''}`}
             >
               <span className="block text-sm font-medium">{date.getDate()}</span>
-              <span className={`block text-[10px] ${firstLunar ? 'font-semibold' : 'opacity-70'}`}>
+              <span className={`block text-xs ${firstLunar ? 'font-semibold' : 'opacity-70'}`}>
                 {firstLunar ? `${lunar.day}/${lunar.month}` : lunar.day}
               </span>
             </span>

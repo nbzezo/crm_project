@@ -250,7 +250,7 @@ export function DealDeleteDialog({
                               {meta && <span className="block text-xs text-tr-muted">{meta}</span>}
                               {item.links.length > 0 && (
                                 <span className="mt-0.5 flex flex-wrap items-center gap-1 text-xs text-tr-warning">
-                                  <Link2 size={12} aria-hidden="true" />
+                                  <Link2 size={14} aria-hidden="true" />
                                   Còn gắn với:{' '}
                                   {item.links
                                     .map((l) => `${LINK_LABEL[l.kind]} “${l.label}”`)

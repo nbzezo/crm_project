@@ -125,7 +125,7 @@ export function TimelineBoard({ boardId, projectId }: { boardId?: number; projec
           <label className="relative min-w-[min(100%,16rem)] flex-1 sm:max-w-sm">
             <span className="sr-only">Tìm công việc trên dòng thời gian</span>
             <Search
-              size={15}
+              size={16}
               aria-hidden="true"
               className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-tr-muted"
             />

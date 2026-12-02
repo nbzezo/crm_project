@@ -344,13 +344,13 @@ export function CardModal() {
 
             <div className="ml-auto flex items-center gap-1">
               <IconButton label="Ảnh bìa" onClick={coverPop.toggle} aria-haspopup="dialog">
-                <Image size={17} aria-hidden="true" />
+                <Image size={16} aria-hidden="true" />
               </IconButton>
               <IconButton label="Thao tác khác" onClick={menuPop.toggle} aria-haspopup="dialog">
-                <MoreHorizontal size={18} aria-hidden="true" />
+                <MoreHorizontal size={16} aria-hidden="true" />
               </IconButton>
               <IconButton label={t.common.close} onClick={requestClose}>
-                <X size={18} aria-hidden="true" />
+                <X size={16} aria-hidden="true" />
               </IconButton>
             </div>
           </div>
@@ -418,7 +418,7 @@ export function CardModal() {
                   <span
                     className={`flex h-5 w-5 items-center justify-center rounded-full border-2 transition ${card.is_done ? 'border-tr-success bg-tr-success text-tr-on-success' : 'border-tr-muted text-transparent hover:border-tr-text'}`}
                   >
-                    <Check size={13} aria-hidden="true" />
+                    <Check size={14} aria-hidden="true" />
                   </span>
                 </button>
                 <textarea
@@ -461,7 +461,7 @@ export function CardModal() {
               <Field row label="Trạng thái">
                 <button
                   onClick={statusPop.toggle}
-                  className={`inline-flex min-h-7 items-center gap-1.5 rounded px-2.5 text-xs font-medium ${CARD_STATUS_TONE[card.status ?? 'todo']}`}
+                  className={`inline-flex min-h-7 items-center gap-1.5 rounded-control px-2.5 text-xs font-medium ${CARD_STATUS_TONE[card.status ?? 'todo']}`}
                 >
                   <StatusDot color={statuses.def(statusKeyOf(card))?.color} />
                   {statuses.label(statusKeyOf(card))}
@@ -471,7 +471,7 @@ export function CardModal() {
               <Field row label={t.card.priority}>
                 <button
                   onClick={priorityPop.toggle}
-                  className="inline-flex min-h-7 items-center rounded px-2.5 text-xs font-medium"
+                  className="inline-flex min-h-7 items-center rounded-control px-2.5 text-xs font-medium"
                   style={{
                     backgroundColor: PRIORITY_COLORS[card.priority],
                     color: contrastInk(PRIORITY_COLORS[card.priority]),
@@ -486,7 +486,7 @@ export function CardModal() {
                   type="button"
                   onClick={datePop.toggle}
                   aria-haspopup="dialog"
-                  className={`inline-flex min-h-7 items-center gap-1.5 rounded bg-tr-hover px-2.5 text-xs text-tr-text transition hover:bg-tr-hover-strong ${focusRing}`}
+                  className={`inline-flex min-h-7 items-center gap-1.5 rounded-control bg-tr-hover px-2.5 text-xs text-tr-text transition hover:bg-tr-hover-strong ${focusRing}`}
                 >
                   {card.start_date || card.due_date ? (
                     dateLabel
@@ -494,7 +494,7 @@ export function CardModal() {
                     <span className="text-tr-muted">Chưa đặt ngày</span>
                   )}
                   {!!card.is_done && (
-                    <span className="tr-badge-done rounded px-1.5 text-xs font-medium">
+                    <span className="tr-badge-done rounded-compact px-1.5 text-xs font-medium">
                       {t.common.done}
                     </span>
                   )}
@@ -507,9 +507,9 @@ export function CardModal() {
                   type="button"
                   onClick={reminderPop.toggle}
                   aria-haspopup="dialog"
-                  className={`inline-flex min-h-7 items-center gap-1.5 rounded bg-tr-hover px-2.5 text-xs text-tr-text transition hover:bg-tr-hover-strong ${focusRing}`}
+                  className={`inline-flex min-h-7 items-center gap-1.5 rounded-control bg-tr-hover px-2.5 text-xs text-tr-text transition hover:bg-tr-hover-strong ${focusRing}`}
                 >
-                  <Bell size={13} aria-hidden="true" />
+                  <Bell size={14} aria-hidden="true" />
                   {nextReminder ? (
                     <span>
                       {formatDateTime(nextReminder.due_at)}
@@ -526,7 +526,7 @@ export function CardModal() {
               <Field row label={t.card.assignee}>
                 <button
                   onClick={assigneePop.toggle}
-                  className="inline-flex min-h-7 items-center gap-1.5 rounded bg-tr-hover px-2.5 text-xs text-tr-text transition hover:bg-tr-hover-strong"
+                  className="inline-flex min-h-7 items-center gap-1.5 rounded-control bg-tr-hover px-2.5 text-xs text-tr-text transition hover:bg-tr-hover-strong"
                 >
                   {card.assignee_name ? (
                     <AssigneeChip
@@ -536,7 +536,7 @@ export function CardModal() {
                     />
                   ) : (
                     <>
-                      <UserRound size={13} />
+                      <UserRound size={14} />
                       <span className="text-tr-muted">{t.card.unassigned}</span>
                     </>
                   )}
@@ -549,13 +549,13 @@ export function CardModal() {
                   onClick={projectPop.toggle}
                   aria-label={`Dự án: ${card.project_name ?? 'Chưa chọn'}`}
                   aria-haspopup="dialog"
-                  className={`inline-flex min-h-7 items-center gap-1.5 rounded bg-tr-hover px-2.5 text-xs text-tr-text transition hover:bg-tr-hover-strong ${focusRing}`}
+                  className={`inline-flex min-h-7 items-center gap-1.5 rounded-control bg-tr-hover px-2.5 text-xs text-tr-text transition hover:bg-tr-hover-strong ${focusRing}`}
                 >
-                  <FolderKanban size={13} aria-hidden="true" />
+                  <FolderKanban size={14} aria-hidden="true" />
                   <span className={card.project_name ? '' : 'text-tr-muted'}>
                     {card.project_name ?? 'Chưa chọn'}
                   </span>
-                  <ChevronDown size={12} className="text-tr-muted" aria-hidden="true" />
+                  <ChevronDown size={14} className="text-tr-muted" aria-hidden="true" />
                 </button>
               </Field>
 
@@ -564,9 +564,9 @@ export function CardModal() {
                   type="button"
                   onClick={customerPop.toggle}
                   aria-haspopup="dialog"
-                  className={`inline-flex min-h-7 max-w-full items-center gap-1.5 rounded bg-tr-hover px-2.5 text-left text-xs text-tr-text transition hover:bg-tr-hover-strong ${focusRing}`}
+                  className={`inline-flex min-h-7 max-w-full items-center gap-1.5 rounded-control bg-tr-hover px-2.5 text-left text-xs text-tr-text transition hover:bg-tr-hover-strong ${focusRing}`}
                 >
-                  <Building2 size={13} className="shrink-0" aria-hidden="true" />
+                  <Building2 size={14} className="shrink-0" aria-hidden="true" />
                   {card.customer_name ? (
                     <span className="min-w-0">
                       {card.customer_name}
@@ -591,10 +591,10 @@ export function CardModal() {
                   disabled={archive.isPending}
                   onClick={() => archive.mutate()}
                 >
-                  <Archive size={15} aria-hidden="true" /> Lưu trữ thẻ
+                  <Archive size={16} aria-hidden="true" /> Lưu trữ thẻ
                 </Button>
                 <Button variant="danger" onClick={() => setConfirmDelete(true)}>
-                  <Trash2 size={15} aria-hidden="true" /> {t.card.deleteCard}
+                  <Trash2 size={16} aria-hidden="true" /> {t.card.deleteCard}
                 </Button>
               </div>
             </aside>
@@ -641,7 +641,7 @@ export function CardModal() {
                     {card.labels.map((l) => (
                       <span
                         key={l.id}
-                        className="inline-flex min-h-7 items-center rounded px-2.5 text-xs font-medium"
+                        className="inline-flex min-h-7 items-center rounded-compact px-2.5 text-xs font-medium"
                         style={{ backgroundColor: l.color, color: contrastInk(l.color) }}
                       >
                         {l.name}
@@ -649,7 +649,7 @@ export function CardModal() {
                     ))}
                     <button
                       onClick={labelPop.toggle}
-                      className="flex h-7 w-7 items-center justify-center rounded bg-tr-hover text-tr-subtle transition hover:bg-tr-hover-strong"
+                      className="flex h-7 w-7 items-center justify-center rounded-control bg-tr-hover text-tr-subtle transition hover:bg-tr-hover-strong"
                     >
                       <Plus size={14} />
                     </button>
@@ -831,41 +831,41 @@ export function CardModal() {
         onClose={addPop.close}
         title="Thêm vào thẻ"
       >
-        <PopoverItem icon={<Tag size={15} />} onClick={() => handoff(addPop, labelPop)}>
+        <PopoverItem icon={<Tag size={16} />} onClick={() => handoff(addPop, labelPop)}>
           {t.card.labels}
         </PopoverItem>
-        <PopoverItem icon={<Clock size={15} />} onClick={() => handoff(addPop, datePop)}>
+        <PopoverItem icon={<Clock size={16} />} onClick={() => handoff(addPop, datePop)}>
           Ngày bắt đầu / hạn
         </PopoverItem>
-        <PopoverItem icon={<Flag size={15} />} onClick={() => handoff(addPop, priorityPop)}>
+        <PopoverItem icon={<Flag size={16} />} onClick={() => handoff(addPop, priorityPop)}>
           {t.card.priority}
         </PopoverItem>
-        <PopoverItem icon={<Building2 size={15} />} onClick={() => handoff(addPop, customerPop)}>
+        <PopoverItem icon={<Building2 size={16} />} onClick={() => handoff(addPop, customerPop)}>
           {t.card.customer}
         </PopoverItem>
 
         <div className="my-2 border-t border-tr-border" />
 
         <PopoverItem
-          icon={<ListTree size={15} />}
+          icon={<ListTree size={16} />}
           onClick={() => scrollToSection(addPop, SECTION_IDS.subtasks)}
         >
           Việc con
         </PopoverItem>
         <PopoverItem
-          icon={<SquareCheck size={15} />}
+          icon={<SquareCheck size={16} />}
           onClick={() => scrollToSection(addPop, SECTION_IDS.checklist)}
         >
           {t.card.checklist}
         </PopoverItem>
         <PopoverItem
-          icon={<Paperclip size={15} />}
+          icon={<Paperclip size={16} />}
           onClick={() => scrollToSection(addPop, SECTION_IDS.attachments)}
         >
           Tệp đính kèm
         </PopoverItem>
         <PopoverItem
-          icon={<SlidersHorizontal size={15} />}
+          icon={<SlidersHorizontal size={16} />}
           onClick={() => scrollToSection(addPop, SECTION_IDS.fields)}
         >
           Trường thông tin
@@ -873,10 +873,10 @@ export function CardModal() {
 
         <div className="my-2 border-t border-tr-border" />
 
-        <PopoverItem icon={<Image size={15} />} onClick={() => handoff(addPop, coverPop)}>
+        <PopoverItem icon={<Image size={16} />} onClick={() => handoff(addPop, coverPop)}>
           Ảnh bìa
         </PopoverItem>
-        <PopoverItem icon={<Bell size={15} />} onClick={() => handoff(addPop, reminderPop)}>
+        <PopoverItem icon={<Bell size={16} />} onClick={() => handoff(addPop, reminderPop)}>
           {t.card.addReminder}
         </PopoverItem>
       </Popover>
@@ -888,24 +888,24 @@ export function CardModal() {
         title="Thao tác với thẻ"
         width={272}
       >
-        <PopoverItem icon={<ArrowRight size={15} />} onClick={() => handoff(menuPop, movePop)}>
+        <PopoverItem icon={<ArrowRight size={16} />} onClick={() => handoff(menuPop, movePop)}>
           Di chuyển
         </PopoverItem>
-        <PopoverItem icon={<Copy size={15} />} onClick={() => copy.mutate()}>
+        <PopoverItem icon={<Copy size={16} />} onClick={() => copy.mutate()}>
           Sao chép
         </PopoverItem>
         <PopoverItem
-          icon={<CheckCircle2 size={15} />}
+          icon={<CheckCircle2 size={16} />}
           onClick={() => (menuPop.close(), update.mutate({ is_done: !card.is_done }))}
         >
           {card.is_done ? t.card.markUndone : t.card.markDone}
         </PopoverItem>
         <div className="my-2 border-t border-tr-border" />
-        <PopoverItem icon={<Archive size={15} />} onClick={() => archive.mutate()}>
+        <PopoverItem icon={<Archive size={16} />} onClick={() => archive.mutate()}>
           Lưu trữ
         </PopoverItem>
         <PopoverItem
-          icon={<Trash2 size={15} />}
+          icon={<Trash2 size={16} />}
           danger
           onClick={() => (menuPop.close(), setConfirmDelete(true))}
         >
@@ -1162,7 +1162,7 @@ function ActivityColumn({ card }: { card: CardDetail }) {
           onFocus={() => setFocused(true)}
           onChange={(e) => setDraft(e.target.value)}
           placeholder="Viết bình luận…"
-          className="tr-card-shadow tr-field-control max-h-[7.5rem] w-full resize-none rounded-lg border border-tr-border bg-tr-card px-3 py-2 text-tr-text outline-none focus:border-tr-primary"
+          className="tr-card-shadow tr-field-control max-h-[7.5rem] w-full resize-none rounded-panel border border-tr-border bg-tr-card px-3 py-2 text-tr-text outline-none focus:border-tr-primary"
         />
         {focused && (
           <div className="mt-2 flex gap-2">
@@ -1191,7 +1191,7 @@ function ActivityColumn({ card }: { card: CardDetail }) {
           <li key={comment.id} className="group flex gap-2">
             <Avatar />
             <div className="min-w-0 flex-1">
-              <div className="tr-card-shadow rounded-lg bg-tr-card px-3 py-2 text-sm whitespace-pre-wrap text-tr-text">
+              <div className="tr-card-shadow rounded-panel bg-tr-card px-3 py-2 text-sm whitespace-pre-wrap text-tr-text">
                 {comment.body}
               </div>
               <div className="mt-0.5 flex items-center gap-2 text-xs text-tr-muted">
@@ -1233,7 +1233,7 @@ function Avatar({ muted }: { muted?: boolean }) {
   );
 }
 
-const POPOVER_INPUT = `w-full rounded border border-tr-border bg-tr-card px-2.5 py-1.5 text-sm text-tr-text outline-none focus:border-tr-primary ${selectOptionContrast}`;
+const POPOVER_INPUT = `w-full rounded-compact border border-tr-border bg-tr-card px-2.5 py-1.5 text-sm text-tr-text outline-none focus:border-tr-primary ${selectOptionContrast}`;
 
 function DatesPopover({
   card,
@@ -1293,7 +1293,7 @@ function PriorityPopover({
               onChange(p);
               pop.close();
             }}
-            className={`flex h-8 w-full items-center justify-between rounded px-3 text-sm font-medium transition hover:brightness-95 ${
+            className={`flex h-8 w-full items-center justify-between rounded-control px-3 text-sm font-medium transition hover:brightness-95 ${
               card.priority === p ? 'ring-2 ring-tr-text ring-offset-1' : ''
             }`}
             style={{ backgroundColor: PRIORITY_COLORS[p], color: contrastInk(PRIORITY_COLORS[p]) }}
@@ -1475,7 +1475,7 @@ function StatusPopover({
                 <span className={`h-2.5 w-2.5 rounded-full ${CARD_STATUS_TONE[item.kind]}`} />
               )}
               {item.label}
-              {status === item.key && <Check size={13} className="ml-auto text-tr-primary" />}
+              {status === item.key && <Check size={14} className="ml-auto text-tr-primary" />}
             </button>
           ))}
         </div>
@@ -1637,7 +1637,7 @@ function CoverPopover({
           <button
             key={color}
             onClick={() => onChange(color)}
-            className={`h-10 rounded transition hover:brightness-95 ${
+            className={`h-10 rounded-control transition hover:brightness-95 ${
               card.cover_color === color ? 'ring-2 ring-tr-primary ring-offset-1' : ''
             }`}
             style={{ backgroundColor: color }}
@@ -1711,7 +1711,7 @@ function MovePopover({ card, pop, onDone }: { card: CardDetail; pop: Pop; onDone
               <button
                 key={l.id}
                 onClick={() => move.mutate(l.id)}
-                className={`w-full rounded px-3 py-1.5 text-left text-sm transition hover:bg-tr-hover ${
+                className={`w-full rounded-control px-3 py-1.5 text-left text-sm transition hover:bg-tr-hover ${
                   l.id === card.list_id ? 'font-semibold text-tr-primary' : 'text-tr-text'
                 }`}
               >
@@ -1772,7 +1772,7 @@ function ReminderPopover({ card, pop }: { card: CardDetail; pop: Pop }) {
           <ul className="space-y-1 border-b border-tr-border pb-3">
             {pending.map((r) => (
               <li key={r.id} className="flex items-center gap-2 text-sm text-tr-text">
-                <Bell size={13} className="shrink-0 text-tr-muted" aria-hidden="true" />
+                <Bell size={14} className="shrink-0 text-tr-muted" aria-hidden="true" />
                 <span className="min-w-0 flex-1 truncate">
                   {formatDateTime(r.due_at)}
                   {r.title !== card.title && <span className="text-tr-muted"> · {r.title}</span>}
@@ -1782,7 +1782,7 @@ function ReminderPopover({ card, pop }: { card: CardDetail; pop: Pop }) {
                   onClick={() => remove.mutate(r.id)}
                   disabled={remove.isPending}
                   aria-label={`Bỏ nhắc lúc ${formatDateTime(r.due_at)}`}
-                  className={`flex h-7 w-7 items-center justify-center rounded text-tr-muted hover:bg-tr-hover hover:text-tr-danger ${focusRing}`}
+                  className={`flex h-7 w-7 items-center justify-center rounded-control text-tr-muted hover:bg-tr-hover hover:text-tr-danger ${focusRing}`}
                 >
                   <X size={14} aria-hidden="true" />
                 </button>

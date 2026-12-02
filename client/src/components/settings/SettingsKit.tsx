@@ -118,17 +118,17 @@ export function SaveStatus({ state }: { state: SaveState }) {
     <span aria-live="polite" className="inline-flex min-h-5 items-center gap-1 text-xs font-medium">
       {state === 'saving' && (
         <span className="inline-flex items-center gap-1 text-tr-muted">
-          <Loader2 size={13} className="animate-spin" aria-hidden="true" /> Đang lưu…
+          <Loader2 size={14} className="animate-spin" aria-hidden="true" /> Đang lưu…
         </span>
       )}
       {state === 'saved' && (
         <span className="inline-flex items-center gap-1 text-tr-success">
-          <Check size={13} aria-hidden="true" /> Đã lưu
+          <Check size={14} aria-hidden="true" /> Đã lưu
         </span>
       )}
       {state === 'error' && (
         <span className="inline-flex items-center gap-1 text-tr-danger">
-          <AlertTriangle size={13} aria-hidden="true" /> Chưa lưu được
+          <AlertTriangle size={14} aria-hidden="true" /> Chưa lưu được
         </span>
       )}
     </span>

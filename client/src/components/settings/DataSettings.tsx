@@ -137,11 +137,11 @@ export function BackupSettings() {
 
       <TechDetails>
         <p className="flex items-center gap-1.5">
-          <Database size={13} aria-hidden="true" /> {t.settings.dataLocation}
+          <Database size={14} aria-hidden="true" /> {t.settings.dataLocation}
         </p>
         <p>
-          Dữ liệu mẫu: chạy <code className="rounded bg-tr-hover px-1">npm run seed</code> trong thư
-          mục dự án (chỉ khi cơ sở dữ liệu còn trống).
+          Dữ liệu mẫu: chạy <code className="rounded-compact bg-tr-hover px-1">npm run seed</code>{' '}
+          trong thư mục dự án (chỉ khi cơ sở dữ liệu còn trống).
         </p>
       </TechDetails>
     </div>
@@ -166,7 +166,7 @@ function ServerBackupPanel({ backups }: { backups: BackupFile[] }) {
       title="Bản sao lưu trên máy chủ"
       action={
         <Button variant="primary" onClick={() => backup.mutate()} disabled={backup.isPending}>
-          <HardDriveDownload size={15} aria-hidden="true" />
+          <HardDriveDownload size={16} aria-hidden="true" />
           {backup.isPending ? 'Đang tạo…' : 'Sao lưu & tải về ngay'}
         </Button>
       }
@@ -253,7 +253,7 @@ function TelegramBackupPanel({ config }: { config: TelegramConfig }) {
           onClick={() => sendNow.mutate()}
           title={ready ? undefined : t.settings.backupTelegramNotReady}
         >
-          <DatabaseBackup size={15} aria-hidden="true" />
+          <DatabaseBackup size={16} aria-hidden="true" />
           {sendNow.isPending ? 'Đang gửi…' : 'Gửi ngay'}
         </Button>
       }
@@ -316,7 +316,7 @@ export function ExportSettings() {
           khác.
         </p>
         <a href="/api/export" className={linkButton}>
-          <Download size={15} aria-hidden="true" /> {t.settings.exportJson}
+          <Download size={16} aria-hidden="true" /> {t.settings.exportJson}
         </a>
       </Panel>
       <Panel title="Từng loại dữ liệu (CSV, mở bằng Excel)">

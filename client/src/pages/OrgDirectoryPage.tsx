@@ -214,7 +214,7 @@ export default function OrgDirectoryPage() {
 
       {!ownOrg ? (
         <div className="flex flex-wrap items-center gap-3 rounded-panel border border-tr-warning/40 bg-tr-warning/10 px-4 py-3">
-          <UserRound size={18} className="shrink-0 text-tr-warning" aria-hidden="true" />
+          <UserRound size={16} className="shrink-0 text-tr-warning" aria-hidden="true" />
           <div className="min-w-56 flex-1 text-sm">
             <p className="font-medium text-tr-text">Chưa khai báo tổ chức của bạn</p>
             <p className="text-tr-subtle">
@@ -222,14 +222,14 @@ export default function OrgDirectoryPage() {
             </p>
           </div>
           <Button variant="primary" onClick={() => setCreating('own')}>
-            <Plus size={15} aria-hidden="true" /> Tạo tổ chức của tôi
+            <Plus size={16} aria-hidden="true" /> Tạo tổ chức của tôi
           </Button>
         </div>
       ) : (
         <Panel
           title={
             <span className="inline-flex items-center gap-1.5">
-              <Building2 size={15} className="shrink-0 text-tr-muted" aria-hidden="true" />
+              <Building2 size={16} className="shrink-0 text-tr-muted" aria-hidden="true" />
               {ownOrg.name}
             </span>
           }
@@ -243,7 +243,7 @@ export default function OrgDirectoryPage() {
                 variant="primary"
                 onClick={() => ownMemberListRef.current?.openAdd()}
               >
-                <Plus size={13} aria-hidden="true" /> Thành viên
+                <Plus size={14} aria-hidden="true" /> Thành viên
               </Button>
             </div>
           }
@@ -305,7 +305,7 @@ export default function OrgDirectoryPage() {
                 </Select>
               </div>
               <Button variant="primary" className="ml-auto" onClick={() => setCreating(relTab)}>
-                <Plus size={15} aria-hidden="true" /> Thêm {orgKindLabel[relTab]}
+                <Plus size={16} aria-hidden="true" /> Thêm {orgKindLabel[relTab]}
               </Button>
             </div>
 
@@ -316,7 +316,7 @@ export default function OrgDirectoryPage() {
                   hint={`Thêm ${orgKindLabel[relTab]} đầu tiên để quản lý quan hệ doanh nghiệp.`}
                   action={
                     <Button variant="primary" onClick={() => setCreating(relTab)}>
-                      <Plus size={15} aria-hidden="true" /> Thêm {orgKindLabel[relTab]}
+                      <Plus size={16} aria-hidden="true" /> Thêm {orgKindLabel[relTab]}
                     </Button>
                   }
                 />
@@ -358,7 +358,7 @@ export default function OrgDirectoryPage() {
                             onClick={(e) => setRowMenu({ id: org.id, anchor: e.currentTarget })}
                             label={`Thao tác khác: ${org.name}`}
                           >
-                            <MoreHorizontal size={18} />
+                            <MoreHorizontal size={16} />
                           </IconButton>
                         </div>
                         <p className="text-xs text-tr-muted">
@@ -424,7 +424,7 @@ export default function OrgDirectoryPage() {
                     );
                   })}
                 </div>
-                <div className="hidden overflow-x-auto rounded-lg border border-tr-border bg-tr-panel shadow-sm md:block">
+                <div className="hidden overflow-x-auto rounded-panel border border-tr-border bg-tr-panel shadow-sm md:block">
                   <table className="w-full min-w-[720px] text-sm">
                     <TableHead>
                       <tr>
@@ -478,10 +478,10 @@ export default function OrgDirectoryPage() {
                                     className={`inline-flex items-center gap-1 rounded-control px-1 py-0.5 text-xs text-tr-subtle transition hover:text-tr-primary ${focusRing}`}
                                     aria-expanded={expanded}
                                   >
-                                    <Users size={12} aria-hidden="true" />
+                                    <Users size={14} aria-hidden="true" />
                                     {summary.contacts.length} người liên hệ
                                     <ChevronDown
-                                      size={12}
+                                      size={14}
                                       aria-hidden="true"
                                       className={`transition ${expanded ? 'rotate-180' : ''}`}
                                     />
@@ -495,7 +495,7 @@ export default function OrgDirectoryPage() {
                                   <Skeleton className="h-4 w-14" />
                                 ) : summary.relationship ? (
                                   <span
-                                    className={`rounded px-1.5 py-0.5 text-xs font-medium whitespace-nowrap ${
+                                    className={`rounded-compact px-1.5 py-0.5 text-xs font-medium whitespace-nowrap ${
                                       RELATIONSHIP_BADGE_CLASS[summary.relationship] ??
                                       'bg-tr-hover text-tr-subtle'
                                     }`}
@@ -512,7 +512,7 @@ export default function OrgDirectoryPage() {
                               <td className="px-4 py-2">
                                 <div className="flex items-center justify-end gap-1">
                                   <Link to={`/customers/${org.id}`} className={ghostLinkClass}>
-                                    <Eye size={13} aria-hidden="true" /> Xem
+                                    <Eye size={14} aria-hidden="true" /> Xem
                                   </Link>
                                   <IconButton
                                     onClick={(e) =>
@@ -536,7 +536,7 @@ export default function OrgDirectoryPage() {
                                       size="sm"
                                       onClick={() => rowContactRefs.current.get(org.id)?.openAdd()}
                                     >
-                                      <Plus size={13} aria-hidden="true" /> Thêm người liên hệ
+                                      <Plus size={14} aria-hidden="true" /> Thêm người liên hệ
                                     </Button>
                                   </div>
                                   <ContactList
@@ -590,7 +590,7 @@ export default function OrgDirectoryPage() {
           width={200}
         >
           <PopoverItem
-            icon={<Building2 size={15} aria-hidden="true" />}
+            icon={<Building2 size={16} aria-hidden="true" />}
             onClick={() => {
               setCreating('own');
               setNewMenuAnchor(null);
@@ -599,7 +599,7 @@ export default function OrgDirectoryPage() {
             Công ty
           </PopoverItem>
           <PopoverItem
-            icon={<Building2 size={15} aria-hidden="true" />}
+            icon={<Building2 size={16} aria-hidden="true" />}
             onClick={() => {
               setCreating('partner');
               setNewMenuAnchor(null);
@@ -608,7 +608,7 @@ export default function OrgDirectoryPage() {
             Đối tác
           </PopoverItem>
           <PopoverItem
-            icon={<Building2 size={15} aria-hidden="true" />}
+            icon={<Building2 size={16} aria-hidden="true" />}
             onClick={() => {
               setCreating('vendor');
               setNewMenuAnchor(null);
@@ -628,7 +628,7 @@ export default function OrgDirectoryPage() {
           width={232}
         >
           <PopoverItem
-            icon={<Pencil size={15} aria-hidden="true" />}
+            icon={<Pencil size={16} aria-hidden="true" />}
             onClick={() => {
               setEditing(rowMenuTarget);
               setRowMenu(null);
@@ -637,7 +637,7 @@ export default function OrgDirectoryPage() {
             {t.common.edit}
           </PopoverItem>
           <PopoverItem
-            icon={<Users size={15} aria-hidden="true" />}
+            icon={<Users size={16} aria-hidden="true" />}
             onClick={() => {
               setExpandedId(rowMenuTarget.id);
               setRowMenu(null);
@@ -647,7 +647,7 @@ export default function OrgDirectoryPage() {
           </PopoverItem>
           <div className="my-1 -mx-3 border-t border-tr-border" />
           <PopoverItem
-            icon={<Trash2 size={15} aria-hidden="true" />}
+            icon={<Trash2 size={16} aria-hidden="true" />}
             danger
             onClick={() => {
               setDeleteTarget(rowMenuTarget);

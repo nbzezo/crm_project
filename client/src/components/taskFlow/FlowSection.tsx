@@ -154,7 +154,7 @@ function FlowSteps({
           return (
             <li
               key={step.id}
-              className="group flex items-center gap-2 rounded px-1 py-0.5 hover:bg-tr-hover"
+              className="group flex items-center gap-2 rounded-control px-1 py-0.5 hover:bg-tr-hover"
             >
               <span className="w-5 shrink-0 text-right text-xs text-tr-muted tabular-nums">
                 {index + 1}.
@@ -166,7 +166,7 @@ function FlowSteps({
                   disabled={busy}
                   aria-label={isDone ? `Bỏ đánh dấu: ${step.content}` : `Xong: ${step.content}`}
                   onChange={(e) => tick.mutate({ id: step.id, done: e.target.checked })}
-                  className="h-4 w-4 rounded border-tr-border text-tr-primary"
+                  className="h-4 w-4 rounded-compact border-tr-border text-tr-primary"
                 />
               ) : isDone ? (
                 <Check size={16} className="text-tr-success" aria-label="Đã xong" />
@@ -185,7 +185,7 @@ function FlowSteps({
                   aria-label={`Xóa bước: ${step.content}`}
                   className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control text-tr-muted opacity-100 transition hover:bg-tr-hover hover:text-tr-danger hoverable:opacity-0 hoverable:group-hover:opacity-100 fine:h-7 fine:w-7"
                 >
-                  <Trash2 size={13} />
+                  <Trash2 size={14} />
                 </button>
               )}
             </li>
@@ -214,7 +214,7 @@ function FlowSteps({
           <button
             type="button"
             onClick={() => setAdding(true)}
-            className={`inline-flex items-center gap-1 rounded px-1 py-1 text-sm text-tr-subtle hover:text-tr-text ${focusRing}`}
+            className={`inline-flex items-center gap-1 rounded-control px-1 py-1 text-sm text-tr-subtle hover:text-tr-text ${focusRing}`}
           >
             <Plus size={14} /> Thêm bước
           </button>
@@ -222,7 +222,7 @@ function FlowSteps({
         <button
           type="button"
           onClick={() => setConfirmRemove(true)}
-          className={`rounded px-1 py-1 text-xs text-tr-muted hover:text-tr-danger ${focusRing}`}
+          className={`rounded-control px-1 py-1 text-xs text-tr-muted hover:text-tr-danger ${focusRing}`}
         >
           Bỏ quy trình
         </button>

@@ -33,7 +33,7 @@ function inline(text: string, keyPrefix: string): ReactNode[] {
       parts.push(
         <code
           key={`${keyPrefix}-c${index}`}
-          className="rounded bg-tr-hover px-1 py-0.5 font-mono text-[0.85em]"
+          className="rounded-compact bg-tr-hover px-1 py-0.5 font-mono text-[0.85em]"
         >
           {match[2]}
         </code>

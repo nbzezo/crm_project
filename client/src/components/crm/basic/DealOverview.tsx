@@ -59,7 +59,7 @@ export function DealOverview({ deal, onStart }: { deal: Deal; onStart: () => voi
             </span>
           )}
           <Button variant="primary" onClick={onStart}>
-            {hasAnswers ? 'Đánh giá lại' : 'Bắt đầu đánh giá (2 phút)'} <ArrowRight size={15} />
+            {hasAnswers ? 'Đánh giá lại' : 'Bắt đầu đánh giá (2 phút)'} <ArrowRight size={16} />
           </Button>
         </div>
       </Panel>

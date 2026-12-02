@@ -219,7 +219,7 @@ function Metric({ icon: Icon, label, value, hint, tone, to, onClick, ariaLabel }
         title={label}
       >
         <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-tr-hover">
-          <Icon size={13} aria-hidden="true" />
+          <Icon size={14} aria-hidden="true" />
         </span>
         <span className="truncate">{label}</span>
       </span>
@@ -437,14 +437,14 @@ export function ActionWidget({
           onClick={() => onShowTasks(active)}
           className={`inline-flex items-center gap-1 text-xs font-medium text-tr-primary hover:underline ${focusRing}`}
         >
-          Xem tất cả <ChevronRight size={13} aria-hidden="true" />
+          Xem tất cả <ChevronRight size={14} aria-hidden="true" />
         </button>
       }
     >
       {recommendations.length > 0 && (
         <div className="mb-3 rounded-panel bg-tr-hover p-2.5">
           <div className="tr-eyebrow mb-1.5 flex items-center gap-1.5 text-xs font-bold text-tr-subtle">
-            <ShieldAlert size={13} className="text-tr-warning" aria-hidden="true" /> Nên ưu tiên
+            <ShieldAlert size={14} className="text-tr-warning" aria-hidden="true" /> Nên ưu tiên
           </div>
           <ol className="grid gap-1 sm:grid-cols-3">
             {recommendations.map((item, index) => (
@@ -782,7 +782,7 @@ export function PipelineWidget({ data }: { data: DashboardData }) {
           to="/pipeline"
           className={`inline-flex items-center gap-1 text-xs font-medium text-tr-primary hover:underline ${focusRing}`}
         >
-          Mở pipeline <ChevronRight size={13} aria-hidden="true" />
+          Mở pipeline <ChevronRight size={14} aria-hidden="true" />
         </Link>
       }
     >
@@ -900,7 +900,7 @@ export function AttentionWidget({
           to="/pipeline-health"
           className={`inline-flex items-center gap-1 text-xs font-medium text-tr-primary hover:underline ${focusRing}`}
         >
-          Sức khỏe pipeline <ChevronRight size={13} aria-hidden="true" />
+          Sức khỏe pipeline <ChevronRight size={14} aria-hidden="true" />
         </Link>
       }
     >
@@ -935,9 +935,9 @@ function AttentionGroup({
         className={`mb-1.5 flex items-center gap-1.5 text-xs font-bold ${danger ? 'text-tr-danger' : 'text-tr-warning'}`}
       >
         {danger ? (
-          <AlertTriangle size={13} aria-hidden="true" />
+          <AlertTriangle size={14} aria-hidden="true" />
         ) : (
-          <ShieldAlert size={13} aria-hidden="true" />
+          <ShieldAlert size={14} aria-hidden="true" />
         )}
         {title} <span className="font-normal text-tr-muted">{items.length}</span>
       </h3>
@@ -1029,7 +1029,7 @@ export function WorkloadWidget({
           to="/tasks"
           className={`inline-flex items-center gap-1 text-xs font-medium text-tr-primary hover:underline ${focusRing}`}
         >
-          Xem tất cả <ChevronRight size={13} aria-hidden="true" />
+          Xem tất cả <ChevronRight size={14} aria-hidden="true" />
         </Link>
       }
     >
@@ -1094,7 +1094,7 @@ export function ContractsWidget({ data }: { data: DashboardData }) {
           to="/contracts"
           className={`inline-flex items-center gap-1 text-xs font-medium text-tr-primary hover:underline ${focusRing}`}
         >
-          Xem tất cả <ChevronRight size={13} aria-hidden="true" />
+          Xem tất cả <ChevronRight size={14} aria-hidden="true" />
         </Link>
       }
     >
@@ -1220,7 +1220,7 @@ export function BoardSummaryWidget({ boards }: { boards: DashboardData['recent_b
           to="/boards"
           className={`inline-flex items-center gap-1 text-xs font-medium text-tr-primary hover:underline ${focusRing}`}
         >
-          Xem tất cả <ChevronRight size={13} aria-hidden="true" />
+          Xem tất cả <ChevronRight size={14} aria-hidden="true" />
         </Link>
       }
     >
@@ -1239,7 +1239,7 @@ export function BoardSummaryWidget({ boards }: { boards: DashboardData['recent_b
                   style={{ backgroundColor: board.color }}
                   aria-hidden="true"
                 />
-                <Columns3 size={15} className="shrink-0 text-tr-muted" aria-hidden="true" />
+                <Columns3 size={16} className="shrink-0 text-tr-muted" aria-hidden="true" />
                 <span className="min-w-0 flex-1">
                   <span
                     className="block truncate text-sm font-semibold text-tr-text"

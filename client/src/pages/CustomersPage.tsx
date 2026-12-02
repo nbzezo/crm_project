@@ -298,7 +298,7 @@ export default function CustomersPage() {
             <div className="flex flex-wrap items-center gap-2">
               <div className="relative w-full md:w-72">
                 <Search
-                  size={15}
+                  size={16}
                   aria-hidden="true"
                   className="absolute top-1/2 left-2.5 -translate-y-1/2 text-tr-muted"
                 />
@@ -732,7 +732,7 @@ function CustomerTable({
                       title="Xem nhanh"
                       className={`flex h-8 w-8 items-center justify-center rounded-control text-tr-muted hover:bg-tr-hover-strong hover:text-tr-primary ${focusRing}`}
                     >
-                      <Eye size={15} aria-hidden="true" />
+                      <Eye size={16} aria-hidden="true" />
                     </button>
                     <button
                       type="button"
@@ -852,7 +852,7 @@ function CustomerMobileList({
                   tone="danger"
                   onClick={() => onDelete(customer)}
                 >
-                  <Trash2 size={15} aria-hidden="true" />
+                  <Trash2 size={16} aria-hidden="true" />
                 </IconButton>
                 <Button size="sm" variant="ghost" onClick={() => onSelect(customer)}>
                   Xem nhanh <ChevronRight size={14} aria-hidden="true" />
@@ -899,7 +899,7 @@ function SummaryItem({
       <span
         className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-panel ${iconTone}`}
       >
-        <Icon size={18} aria-hidden="true" />
+        <Icon size={16} aria-hidden="true" />
       </span>
       <span className="min-w-0">
         <strong className="block text-xl leading-none font-semibold tabular-nums text-tr-text">
@@ -921,7 +921,7 @@ function FilterChip({ label, onRemove }: { label: string; onRemove: () => void }
         aria-label={`Xóa ${label}`}
         className={`flex h-5 w-5 items-center justify-center rounded-full text-tr-muted hover:bg-tr-hover-strong hover:text-tr-text ${focusRing}`}
       >
-        <X size={12} aria-hidden="true" />
+        <X size={14} aria-hidden="true" />
       </button>
     </span>
   );

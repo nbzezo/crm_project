@@ -155,7 +155,7 @@ export function SearchBox() {
         onClick={() => setOpen(true)}
         className={`tr-search-trigger max-md:hidden flex h-11 w-full max-w-lg items-center gap-2 rounded-control border border-tr-border bg-tr-panel px-3 text-sm text-tr-muted shadow-sm transition hover:border-tr-primary/20 hover:text-tr-text fine:h-8 ${focusRing}`}
       >
-        <Search size={15} aria-hidden="true" />
+        <Search size={16} aria-hidden="true" />
         <span className="flex-1 truncate text-left">{t.search.placeholder}</span>
         <kbd className="hidden rounded-full border border-tr-border bg-tr-list px-2 py-0.5 text-xs text-tr-muted fine:inline">
           Ctrl K
@@ -177,7 +177,7 @@ export function SearchBox() {
             className="tr-search-dialog tr-anim-pop flex h-[100dvh] w-full max-w-none flex-col overflow-hidden rounded-none bg-tr-panel shadow-2xl sm:h-auto sm:max-w-xl sm:rounded-modal"
           >
             <div className="flex items-center gap-2 border-b border-tr-border px-4 pt-[env(safe-area-inset-top)] sm:pt-0">
-              <Search size={17} className="text-tr-muted" aria-hidden="true" />
+              <Search size={16} className="text-tr-muted" aria-hidden="true" />
               <input
                 value={term}
                 onChange={(e) => setTerm(e.target.value)}
@@ -248,7 +248,7 @@ export function SearchBox() {
                       className="flex min-h-14 w-full items-center gap-3 px-4 text-left hover:bg-tr-hover"
                     >
                       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-tr-primary/10 text-tr-primary">
-                        <Search size={17} />
+                        <Search size={16} />
                       </span>
                       <span className="min-w-0">
                         <span className="block truncate text-sm text-tr-text">{item.title}</span>
@@ -472,14 +472,14 @@ export function SearchBox() {
                 duoc bang ban phim, nguoi dung nang phai tu mo. */}
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-tr-border px-4 py-2 text-xs text-tr-muted">
               <span>
-                <kbd className="rounded border border-tr-border px-1">↑</kbd>{' '}
-                <kbd className="rounded border border-tr-border px-1">↓</kbd> chọn
+                <kbd className="rounded-compact border border-tr-border px-1">↑</kbd>{' '}
+                <kbd className="rounded-compact border border-tr-border px-1">↓</kbd> chọn
               </span>
               <span>
-                <kbd className="rounded border border-tr-border px-1">↵</kbd> mở
+                <kbd className="rounded-compact border border-tr-border px-1">↵</kbd> mở
               </span>
               <span>
-                <kbd className="rounded border border-tr-border px-1">esc</kbd> đóng
+                <kbd className="rounded-compact border border-tr-border px-1">esc</kbd> đóng
               </span>
             </div>
           </div>

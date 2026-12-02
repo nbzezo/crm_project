@@ -670,7 +670,7 @@ export default function RevenuePage() {
             >
               {g.lines.length} dòng
               <ChevronDown
-                size={12}
+                size={14}
                 aria-hidden="true"
                 className={`transition-transform motion-reduce:transition-none ${open ? '' : '-rotate-90'}`}
               />
@@ -719,7 +719,7 @@ export default function RevenuePage() {
           onClick={() => setLineForm({ open: true, line: null, customerId: g.customer_id })}
           className={`inline-flex items-center gap-1 rounded-control-inner px-1 py-0.5 text-xs text-tr-primary hover:underline ${focusRing}`}
         >
-          <Plus size={12} aria-hidden="true" /> Thêm dòng doanh thu
+          <Plus size={14} aria-hidden="true" /> Thêm dòng doanh thu
         </button>
       </td>
       <td colSpan={20} />
@@ -742,25 +742,25 @@ export default function RevenuePage() {
                 bulkPopover.show(event);
               }}
             >
-              <MoreHorizontal size={18} aria-hidden="true" />
+              <MoreHorizontal size={16} aria-hidden="true" />
             </IconButton>
             <a
               href="/api/export/revenues.csv"
               className={`order-4 inline-flex items-center gap-1.5 rounded-control px-3 py-1.5 text-sm font-medium text-tr-subtle transition hover:bg-tr-hover sm:order-none ${focusRing}`}
             >
-              <Download size={15} aria-hidden="true" /> Xuất CSV
+              <Download size={16} aria-hidden="true" /> Xuất CSV
             </a>
             <Button
               className="order-2 w-full sm:order-none sm:w-auto"
               onClick={() => setImportOpen(true)}
             >
-              <FileSpreadsheet size={15} aria-hidden="true" /> Nhập Excel
+              <FileSpreadsheet size={16} aria-hidden="true" /> Nhập Excel
             </Button>
             <Button
               className="order-3 w-full sm:order-none sm:w-auto"
               onClick={() => setCatalogOpen(true)}
             >
-              <Settings2 size={15} aria-hidden="true" /> {t.service.manage}
+              <Settings2 size={16} aria-hidden="true" /> {t.service.manage}
             </Button>
             <Button
               variant="primary"
@@ -911,7 +911,7 @@ export default function RevenuePage() {
               type="checkbox"
               checked={debtOnly}
               onChange={(e) => setDebtOnly(e.target.checked)}
-              className="h-4 w-4 rounded border-tr-border"
+              className="h-4 w-4 rounded-compact border-tr-border"
             />
             Chỉ dòng còn công nợ
           </label>
@@ -1074,7 +1074,7 @@ export default function RevenuePage() {
                       type="checkbox"
                       checked={groupByCustomer}
                       onChange={(event) => toggleGroupByCustomer(event.target.checked)}
-                      className="h-4 w-4 rounded border-tr-border"
+                      className="h-4 w-4 rounded-compact border-tr-border"
                     />
                     Nhóm theo khách hàng
                   </label>
@@ -1100,7 +1100,7 @@ export default function RevenuePage() {
                   )}
                 </span>
                 <span className="inline-flex items-center gap-1.5" title={t.revenue.guideFlow}>
-                  <Info size={12} className="shrink-0" aria-hidden="true" />
+                  <Info size={14} className="shrink-0" aria-hidden="true" />
                   {t.revenue.guide}
                 </span>
                 <span className="flex flex-wrap items-center gap-3">
@@ -1208,11 +1208,11 @@ export default function RevenuePage() {
                         >
                           {t.revenue.total}
                           {totalSort === 'desc' ? (
-                            <ArrowDown size={13} aria-hidden="true" />
+                            <ArrowDown size={14} aria-hidden="true" />
                           ) : totalSort === 'asc' ? (
-                            <ArrowUp size={13} aria-hidden="true" />
+                            <ArrowUp size={14} aria-hidden="true" />
                           ) : (
-                            <ArrowUpDown size={13} aria-hidden="true" className="text-tr-muted" />
+                            <ArrowUpDown size={14} aria-hidden="true" className="text-tr-muted" />
                           )}
                         </button>
                       </th>
@@ -1492,7 +1492,7 @@ function RevenueStageGlyph({ stage }: { stage: RevenueStage }) {
         : stage === 'invoiced'
           ? FileText
           : CircleCheck;
-  return <Glyph size={12} aria-hidden="true" style={{ color: REVENUE_STAGE_COLORS[stage] }} />;
+  return <Glyph size={14} aria-hidden="true" style={{ color: REVENUE_STAGE_COLORS[stage] }} />;
 }
 
 /** Tooltip biểu đồ: liệt kê từng giai đoạn của tháng kèm tổng cộng — dễ đọc ở cả hai theme. */

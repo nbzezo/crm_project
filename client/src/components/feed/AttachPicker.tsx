@@ -215,7 +215,7 @@ export function AttachPicker({
           ) : (
             <>
               <label className="flex h-10 items-center gap-2 rounded-control border border-tr-border bg-tr-card px-3 focus-within:outline-2 focus-within:outline-tr-primary">
-                <Search size={15} className="text-tr-muted" aria-hidden="true" />
+                <Search size={16} className="text-tr-muted" aria-hidden="true" />
                 <input
                   type="search"
                   value={query}

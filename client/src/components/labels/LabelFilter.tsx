@@ -54,10 +54,10 @@ export function LabelFilter({
         onClick={pop.toggle}
         className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-control border border-tr-border bg-tr-panel px-3 py-1.5 text-sm text-tr-text transition hover:bg-tr-hover fine:min-h-[32px] ${focusRing}`}
       >
-        <Tag size={15} />
+        <Tag size={16} />
         {t.card.labels}
         {value.ids.length > 0 && (
-          <span className="rounded bg-tr-primary px-1.5 text-xs text-tr-on-primary">
+          <span className="rounded-compact bg-tr-primary px-1.5 text-xs text-tr-on-primary">
             {value.ids.length}
           </span>
         )}

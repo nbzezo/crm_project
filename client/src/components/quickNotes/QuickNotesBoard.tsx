@@ -368,7 +368,7 @@ export function QuickNotesBoard() {
             className="tr-anim-pop flex h-[min(92vh,880px)] w-[min(96vw,1280px)] flex-col overflow-hidden rounded-modal bg-tr-panel shadow-2xl"
           >
             <div className="flex flex-wrap items-center gap-2 border-b border-tr-border px-4 py-3">
-              <StickyNote size={18} className="shrink-0 text-tr-primary" aria-hidden="true" />
+              <StickyNote size={16} className="shrink-0 text-tr-primary" aria-hidden="true" />
               <h2 className="mr-2 min-w-0 flex-1 truncate text-base font-semibold text-tr-text sm:flex-none">
                 Ghi chú nhanh
               </h2>
@@ -455,7 +455,7 @@ export function QuickNotesBoard() {
                 aria-label="Đóng"
                 className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-tr-muted transition hover:bg-tr-hover hover:text-tr-text ${focusRing}`}
               >
-                <X size={18} aria-hidden="true" />
+                <X size={16} aria-hidden="true" />
               </button>
             </div>
 
@@ -463,7 +463,7 @@ export function QuickNotesBoard() {
               {isLoading ? (
                 <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] items-start gap-3">
                   {Array.from({ length: 6 }, (_, i) => (
-                    <Skeleton key={i} className="h-32 rounded-lg" />
+                    <Skeleton key={i} className="h-32 rounded-control" />
                   ))}
                 </div>
               ) : !notes || notes.length === 0 ? (
@@ -481,7 +481,7 @@ export function QuickNotesBoard() {
                   {pinnedNotes.length > 0 && (
                     <>
                       <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-tr-muted">
-                        <Pin size={12} aria-hidden="true" /> Đã ghim
+                        <Pin size={14} aria-hidden="true" /> Đã ghim
                       </div>
                       {renderGroup(pinnedNotes)}
                     </>

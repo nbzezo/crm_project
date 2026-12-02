@@ -350,14 +350,14 @@ export function ReminderBell() {
         aria-haspopup="dialog"
       >
         {unreadCount > 0 ? (
-          <BellRing size={18} aria-hidden="true" />
+          <BellRing size={20} aria-hidden="true" />
         ) : (
-          <Bell size={18} aria-hidden="true" />
+          <Bell size={20} aria-hidden="true" />
         )}
         {unreadCount > 0 && (
           <span
             aria-hidden="true"
-            className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-tr-danger px-1 text-[10px] leading-none font-bold text-tr-on-danger ring-2 ring-tr-surface"
+            className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center tr-count-badge rounded-full bg-tr-danger px-1 text-tr-on-danger ring-2 ring-tr-surface"
           >
             {unreadCount > 99 ? '99+' : unreadCount}
           </span>
@@ -575,7 +575,7 @@ export function ReminderBell() {
             }}
             className="flex min-h-11 shrink-0 items-center justify-center gap-2 border-t border-tr-border px-4 text-xs font-semibold text-tr-primary transition hover:bg-tr-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-tr-primary"
           >
-            <CalendarClock size={15} aria-hidden="true" />
+            <CalendarClock size={16} aria-hidden="true" />
             Mở lịch công việc
           </button>
         </div>
@@ -631,7 +631,7 @@ function NotificationRow({
                 : 'bg-tr-warning/10 text-tr-warning'
           }`}
         >
-          <Icon size={15} aria-hidden="true" />
+          <Icon size={16} aria-hidden="true" />
         </div>
         <button
           type="button"
@@ -661,7 +661,7 @@ function NotificationRow({
                   : 'text-tr-muted'
               }`}
             >
-              <Clock3 size={11} aria-hidden="true" />
+              <Clock3 size={14} aria-hidden="true" />
               {dueLabel(item)}
             </span>
             {urgent && (
@@ -701,7 +701,7 @@ function NotificationRow({
               className="flex h-8 w-8 items-center justify-center rounded-control text-tr-muted transition hover:bg-tr-success/10 hover:text-tr-success focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tr-primary disabled:opacity-50"
               aria-label={`Hoàn thành: ${item.title}`}
             >
-              <Check size={15} aria-hidden="true" />
+              <Check size={16} aria-hidden="true" />
             </button>
           )}
         </div>
@@ -736,9 +736,9 @@ function NotificationSkeleton() {
         <div key={index} className="flex animate-pulse gap-3">
           <div className="h-8 w-8 rounded-full bg-tr-hover-strong" />
           <div className="flex-1 space-y-2">
-            <div className="h-3 w-3/4 rounded bg-tr-hover-strong" />
-            <div className="h-3 w-full rounded bg-tr-hover-strong" />
-            <div className="h-2.5 w-1/2 rounded bg-tr-hover-strong" />
+            <div className="h-3 w-3/4 rounded-compact bg-tr-hover-strong" />
+            <div className="h-3 w-full rounded-compact bg-tr-hover-strong" />
+            <div className="h-2.5 w-1/2 rounded-compact bg-tr-hover-strong" />
           </div>
         </div>
       ))}

@@ -115,7 +115,7 @@ export function PipelineSettings() {
       <Panel title="Các giai đoạn" action={<SaveStatus state={saveState} />}>
         <p className="mb-3 text-xs text-tr-muted">
           Theo thứ tự trên Kanban. Mỗi thay đổi lưu ngay và có hiệu lực với mọi người. Bấm{' '}
-          <ChevronDown size={12} className="inline" aria-hidden="true" /> để xem điều kiện vào giai
+          <ChevronDown size={14} className="inline" aria-hidden="true" /> để xem điều kiện vào giai
           đoạn (cổng điểm BANT, số ngày tối đa…).
         </p>
         <FormError error={error} />
@@ -175,7 +175,7 @@ export function PipelineSettings() {
               </Select>
             </Field>
             <Button type="submit" disabled={!newLabel.trim() || create.isPending}>
-              <Plus size={15} aria-hidden="true" /> Thêm
+              <Plus size={16} aria-hidden="true" /> Thêm
             </Button>
           </form>
         )}
@@ -277,7 +277,7 @@ function StageRow({
           value={stage.color ?? STAGE_FALLBACK_COLOR}
           disabled={!canEdit}
           onChange={(event) => onPatch({ color: event.target.value })}
-          className="h-8 w-9 shrink-0 cursor-pointer rounded border border-tr-border bg-transparent"
+          className="h-8 w-9 shrink-0 cursor-pointer rounded-control border border-tr-border bg-transparent"
         />
         <CommitInput
           value={stage.label}
@@ -298,7 +298,7 @@ function StageRow({
           onClick={() => setOpen((value) => !value)}
         >
           <ChevronDown
-            size={15}
+            size={16}
             aria-hidden="true"
             className={`transition-transform ${open ? 'rotate-180' : ''}`}
           />
@@ -381,7 +381,7 @@ function StageRow({
                     checked={stage.require_economic_buyer === 1}
                     disabled={!canEdit}
                     onChange={(event) => onPatch({ require_economic_buyer: event.target.checked })}
-                    className="h-4 w-4 rounded border-tr-border"
+                    className="h-4 w-4 rounded-compact border-tr-border"
                   />
                   Phải gặp người duyệt ngân sách
                 </label>
@@ -391,7 +391,7 @@ function StageRow({
                     checked={stage.track_poc === 1}
                     disabled={!canEdit}
                     onChange={(event) => onPatch({ track_poc: event.target.checked })}
-                    className="h-4 w-4 rounded border-tr-border"
+                    className="h-4 w-4 rounded-compact border-tr-border"
                   />
                   Theo dõi PoC (dùng thử)
                 </label>

@@ -186,13 +186,13 @@ export function ContractFilePanel({
       {status === 'done' && extraction && (
         <div className="space-y-2 border-t border-tr-border pt-2 text-xs">
           <p className="flex items-center gap-1.5 text-tr-subtle">
-            <Sparkles size={13} className="text-tr-primary" aria-hidden="true" />
+            <Sparkles size={14} className="text-tr-primary" aria-hidden="true" />
             AI đã điền các ô bên dưới (độ tin cậy ~{Math.round(extraction.confidence * 100)}%) —
             kiểm tra lại trước khi lưu.
           </p>
           {extraction.warnings.map((w) => (
             <p key={w} className="flex items-start gap-1.5 text-tr-warning">
-              <AlertTriangle size={13} className="mt-0.5 shrink-0" aria-hidden="true" />
+              <AlertTriangle size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
               {w}
             </p>
           ))}

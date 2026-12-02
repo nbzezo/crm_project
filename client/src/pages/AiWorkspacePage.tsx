@@ -122,7 +122,7 @@ export default function AiWorkspacePage() {
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-tr-primary/10 px-2.5 py-1 text-xs font-semibold text-tr-primary">
-            <Sparkles size={13} /> AI Copilot
+            <Sparkles size={14} /> AI Copilot
           </span>
           <h1 className="tr-display mt-2 text-2xl font-bold tracking-tight text-tr-text">
             Trợ lý công việc &amp; CRM
@@ -214,7 +214,7 @@ function OperationsTab() {
           {automations.data?.map((item) => (
             <div
               key={item.id}
-              className="flex flex-wrap items-center gap-3 rounded-lg border border-tr-border p-3"
+              className="flex flex-wrap items-center gap-3 rounded-panel border border-tr-border p-3"
             >
               <label className="flex min-w-0 flex-1 items-start gap-2">
                 <input
@@ -223,7 +223,7 @@ function OperationsTab() {
                   onChange={(event) =>
                     update.mutate({ id: item.id, body: { enabled: event.target.checked } })
                   }
-                  className="mt-0.5 h-4 w-4 rounded border-tr-border"
+                  className="mt-0.5 h-4 w-4 rounded-compact border-tr-border"
                 />
                 <span>
                   <span className="block text-sm font-medium text-tr-text">{item.name}</span>
@@ -236,7 +236,7 @@ function OperationsTab() {
                 </span>
               </label>
               <Button size="sm" disabled={run.isPending} onClick={() => run.mutate(item.id)}>
-                <Play size={13} /> Chạy ngay
+                <Play size={14} /> Chạy ngay
               </Button>
             </div>
           ))}
@@ -264,7 +264,7 @@ function OperationsTab() {
       <Panel
         title={
           <span className="flex items-center gap-2">
-            <Bell size={15} /> Cảnh báo AI
+            <Bell size={16} /> Cảnh báo AI
           </span>
         }
         className="lg:col-span-12"
@@ -272,7 +272,7 @@ function OperationsTab() {
         {notifications.data?.length ? (
           <div className="grid gap-2 md:grid-cols-2">
             {notifications.data.map((item) => (
-              <div key={item.id} className="rounded-lg border border-tr-border p-3">
+              <div key={item.id} className="rounded-panel border border-tr-border p-3">
                 <p className="text-sm font-medium text-tr-text">{item.title}</p>
                 <p className="mt-1 text-xs leading-relaxed text-tr-subtle">{item.body}</p>
                 <div className="mt-2 flex items-center justify-between gap-2 text-xs text-tr-muted">

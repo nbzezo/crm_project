@@ -76,10 +76,10 @@ export function CustomerDrawer({ customer, onClose, onEdit, onCreateDeal }: Prop
         <div className="space-y-5">
           <div className="flex flex-wrap gap-2">
             <Button variant="primary" onClick={() => onCreateDeal(displayCustomer.id)}>
-              <Plus size={15} aria-hidden="true" /> Thêm cơ hội
+              <Plus size={16} aria-hidden="true" /> Thêm cơ hội
             </Button>
             <Button onClick={() => onEdit(displayCustomer)}>
-              <Pencil size={15} aria-hidden="true" /> Chỉnh sửa
+              <Pencil size={16} aria-hidden="true" /> Chỉnh sửa
             </Button>
             <Link
               to={`/customers/${displayCustomer.id}`}
@@ -211,7 +211,7 @@ function CustomerOverview({ customer }: { customer: CustomerFull }) {
           {nextAction ? (
             <div className="flex items-start gap-2">
               <CalendarClock
-                size={17}
+                size={16}
                 className={
                   nextAction.overdue
                     ? 'mt-0.5 shrink-0 text-tr-danger'
@@ -373,7 +373,7 @@ function DrawerContacts({ customer }: { customer: CustomerFull }) {
                   <span className="truncate">{contact.full_name}</span>
                   {!!contact.is_primary && (
                     <Star
-                      size={12}
+                      size={14}
                       className="shrink-0 text-tr-warning"
                       aria-label="Liên hệ chính"
                     />
@@ -419,7 +419,7 @@ function InfoLine({
 }) {
   return (
     <div className="grid grid-cols-[1rem_6rem_minmax(0,1fr)] items-start gap-2">
-      <Icon size={15} className="mt-0.5 text-tr-muted" aria-hidden="true" />
+      <Icon size={16} className="mt-0.5 text-tr-muted" aria-hidden="true" />
       <span className="text-tr-muted">{label}</span>
       <span className="min-w-0 text-tr-text">{value}</span>
     </div>
