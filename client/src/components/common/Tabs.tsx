@@ -60,10 +60,17 @@ export function Tabs<T extends string>({
      /revenue/base — thi keo tab dang chon vao tam nhin, khong de nguoi dung
      tuong man hinh dang xem la tab dau. */
   useEffect(() => {
-    if (orientation === 'vertical') return;
-    listRef.current
-      ?.querySelector<HTMLElement>('[aria-selected="true"]')
-      ?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    const list = listRef.current;
+    if (orientation === 'vertical' || !list || list.scrollWidth <= list.clientWidth) return;
+    const tab = list.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (!tab) return;
+    /* Chi chinh scrollLeft cua chinh dai tab — scrollIntoView se cuon ca trang
+       theo chieu doc neu dai tab dang nam ngoai man hinh. */
+    const left =
+      tab.getBoundingClientRect().left - list.getBoundingClientRect().left + list.scrollLeft;
+    const right = left + tab.offsetWidth;
+    if (left < list.scrollLeft) list.scrollLeft = left;
+    else if (right > list.scrollLeft + list.clientWidth) list.scrollLeft = right - list.clientWidth;
   }, [value, orientation]);
   const panelId = `${idPrefix}-panel`;
   const vertical = orientation === 'vertical';
