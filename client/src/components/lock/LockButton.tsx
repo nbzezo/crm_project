@@ -1,7 +1,8 @@
 import { Lock } from 'lucide-react';
 import { useLockStore } from '../../stores/lockStore';
+import { topbarIconBase, topbarIconIdle } from '../layout/topbarStyles';
 
-/** Nut khoa man hinh tren thanh tren, dat ngay canh chuong thong bao. */
+/** Nut khoa man hinh tren thanh tren, nhom he thong (sau Cai dat). */
 export function LockButton({ className = '' }: { className?: string }) {
   const lock = useLockStore((s) => s.lock);
   return (
@@ -10,9 +11,9 @@ export function LockButton({ className = '' }: { className?: string }) {
       onClick={lock}
       aria-label="Khóa màn hình"
       title="Khóa màn hình (Ctrl + Shift + L)"
-      className={`relative h-11 w-11 items-center justify-center rounded-full border border-tr-border bg-tr-panel text-tr-muted shadow-sm transition hover:border-tr-primary/20 hover:text-tr-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tr-primary fine:h-9 fine:w-9 ${className}`}
+      className={`${topbarIconBase} ${topbarIconIdle} ${className}`}
     >
-      <Lock size={17} aria-hidden="true" />
+      <Lock size={18} aria-hidden="true" />
     </button>
   );
 }

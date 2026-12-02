@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { useLocation } from 'react-router';
 import { Sparkles } from 'lucide-react';
-import { focusRing } from '../common/ui';
+import { topbarIconBase } from './topbarStyles';
 import { usePermissionCheck } from '../../lib/permissions';
 import { useUiStore } from '../../stores/uiStore';
 
@@ -49,7 +49,7 @@ export function AssistantButton() {
       aria-haspopup="dialog"
       aria-expanded={open}
       title={`Trợ lý AI (${ASSISTANT_SHORTCUT})`}
-      className={`hidden h-11 w-11 shrink-0 items-center justify-center rounded-control border md:flex border-tr-border bg-tr-panel text-tr-primary transition hover:bg-tr-hover fine:h-8 fine:w-8 ${focusRing}`}
+      className={`hidden md:flex ${topbarIconBase} ${open ? 'bg-tr-hover' : ''} text-tr-primary hover:bg-tr-hover`}
     >
       <Sparkles size={18} aria-hidden="true" />
     </button>

@@ -18,6 +18,17 @@ export const APP_UPDATED_AT = '2026-12-02';
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    version: '1.45.1',
+    date: '2026-12-02',
+    title: 'Sắp xếp lại các nút trên thanh trên',
+    changes: [
+      'Các nút ở góc phải thanh trên (Trợ lý AI, Nhạc, Ghi chú nhanh, Trợ giúp, Cài đặt, Khóa màn hình, Thông báo) giờ cùng hình dạng và kích thước, bỏ khung viền cho gọn mắt.',
+      'Chia thành ba nhóm có vạch ngăn: công cụ làm việc, hệ thống, và thông báo cùng tài khoản.',
+      'Nút đang mở (Thông báo, Nhạc, Trợ lý AI) hoặc trang đang xem (Trợ giúp, Cài đặt) được tô nền để dễ nhận ra.',
+      'Huy hiệu số thông báo chưa đọc nhỏ gọn hơn, không che biểu tượng chuông.',
+    ],
+  },
+  {
     version: '1.45.0',
     date: '2026-12-02',
     title: 'Giám sát, sao lưu ngoài máy chủ và làm cứng hệ thống',

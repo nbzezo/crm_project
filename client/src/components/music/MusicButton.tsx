@@ -46,10 +46,12 @@ export function MusicButton() {
           aria-haspopup="dialog"
           aria-expanded={open}
           title={label ? `Đang phát: ${label}` : 'Nhạc'}
-          className={`flex h-11 min-w-11 items-center justify-center gap-2 rounded-control border transition fine:h-8 fine:min-w-8 ${
+          className={`flex h-11 min-w-11 items-center justify-center gap-2 rounded-control transition fine:h-8 fine:min-w-8 ${
             playing
-              ? 'border-tr-primary/40 bg-tr-primary/10 px-2.5 text-tr-primary hover:bg-tr-primary/15'
-              : 'border-tr-border bg-tr-panel text-tr-muted hover:bg-tr-hover hover:text-tr-text'
+              ? 'border border-tr-primary/40 bg-tr-primary/10 px-2.5 text-tr-primary hover:bg-tr-primary/15'
+              : open
+                ? 'bg-tr-hover text-tr-text'
+                : 'text-tr-muted hover:bg-tr-hover hover:text-tr-text'
           } ${focusRing}`}
         >
           {playing ? (

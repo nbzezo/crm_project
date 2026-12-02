@@ -31,6 +31,7 @@ import { invalidateCalendar, invalidateCardViews } from '../../lib/queryKeys';
 import { useUiStore } from '../../stores/uiStore';
 import type { CardStatus, NotificationFeed, NotificationItem } from '../../types';
 import { Popover, usePopover } from '../common/Popover';
+import { topbarIconActive, topbarIconBase, topbarIconIdle } from './topbarStyles';
 
 type Tab = 'unread' | 'read';
 type Category = 'schedule' | 'task' | 'feed' | 'crm' | 'system';
@@ -339,7 +340,7 @@ export function ReminderBell() {
       <button
         type="button"
         onClick={popover.toggle}
-        className="relative flex h-11 w-11 items-center justify-center rounded-full border border-tr-border bg-tr-panel text-tr-muted shadow-sm transition hover:border-tr-primary/20 hover:text-tr-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tr-primary fine:h-9 fine:w-9"
+        className={`flex ${topbarIconBase} ${popover.open ? topbarIconActive : topbarIconIdle}`}
         aria-label={
           unreadCount > 0
             ? `Thông báo — ${unreadCount} chưa đọc`
@@ -356,7 +357,7 @@ export function ReminderBell() {
         {unreadCount > 0 && (
           <span
             aria-hidden="true"
-            className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-tr-panel bg-tr-danger px-1 text-xs font-bold text-tr-on-danger"
+            className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-tr-danger px-1 text-[10px] leading-none font-bold text-tr-on-danger ring-2 ring-tr-surface"
           >
             {unreadCount > 99 ? '99+' : unreadCount}
           </span>

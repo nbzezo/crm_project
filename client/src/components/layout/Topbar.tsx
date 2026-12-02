@@ -13,6 +13,14 @@ import { focusRing } from '../common/ui';
 import { usePermissionCheck } from '../../lib/permissions';
 import { GUIDE_NAV, SETTINGS_NAV, useCanOpenSettings } from './navConfig';
 import { articleForRoute } from '../../lib/guideNav';
+import { topbarIconActive, topbarIconBase, topbarIconButton, topbarIconIdle } from './topbarStyles';
+
+/** Vach ngan nhom nut tren thanh tren (chi hien tu md). */
+function TopbarDivider() {
+  return (
+    <span aria-hidden="true" className="mx-1 hidden h-5 w-px shrink-0 bg-tr-border md:block" />
+  );
+}
 
 export function Topbar({ title }: { title: string }) {
   const setNavOpen = useUiStore((s) => s.setNavOpen);
@@ -61,8 +69,10 @@ export function Topbar({ title }: { title: string }) {
         <Search size={20} aria-hidden="true" />
       </button>
 
-      {/* Nut Giao dien da vao menu tai khoan o moi co man hinh (1.14.0): doi giao
-          dien it khi, con thanh tren can cho cho nut Khoa man hinh. */}
+      {/* Ba nhom, ngan bang vach: cong cu lam viec (AI, nhac, ghi chu) | he thong
+          (tro giup, cai dat, khoa) | ca nhan (thong bao, tai khoan). Nut Giao dien
+          nam trong menu tai khoan (1.14.0). */}
+      <TopbarDivider />
       <AssistantButton />
       <MusicButton />
       {canReadNotes && (
@@ -71,11 +81,12 @@ export function Topbar({ title }: { title: string }) {
           onClick={() => openQuickNotesBoard()}
           aria-label={t.nav.quickNotes}
           title={t.nav.quickNotes}
-          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-control border border-tr-border bg-tr-panel text-tr-muted transition hover:bg-tr-hover hover:text-tr-text fine:h-8 fine:w-8 ${focusRing}`}
+          className={topbarIconButton}
         >
           <NotebookPen size={18} aria-hidden="true" />
         </button>
       )}
+      <TopbarDivider />
       {/* Tro giup theo ngo canh: mo dung bai huong dan cua man hinh dang xem,
           chu khong phai muc luc — nguoi dang ket o mot man hinh khong muon doc
           muc luc. */}
@@ -84,11 +95,7 @@ export function Topbar({ title }: { title: string }) {
         aria-label={t.guide.openHelp}
         title={t.guide.openHelp}
         className={({ isActive }) =>
-          `hidden h-11 w-11 shrink-0 items-center justify-center rounded-control border transition md:flex fine:h-8 fine:w-8 ${
-            isActive
-              ? 'border-tr-primary/40 bg-tr-hover text-tr-text'
-              : 'border-tr-border bg-tr-panel text-tr-muted hover:bg-tr-hover hover:text-tr-text'
-          } ${focusRing}`
+          `hidden md:flex ${topbarIconBase} ${isActive ? topbarIconActive : topbarIconIdle}`
         }
       >
         <CircleHelp size={18} aria-hidden="true" />
@@ -99,19 +106,16 @@ export function Topbar({ title }: { title: string }) {
           aria-label={SETTINGS_NAV.label}
           title={SETTINGS_NAV.label}
           className={({ isActive }) =>
-            `hidden h-11 w-11 shrink-0 items-center justify-center rounded-control border transition md:flex fine:h-8 fine:w-8 ${
-              isActive
-                ? 'border-tr-primary/40 bg-tr-hover text-tr-text'
-                : 'border-tr-border bg-tr-panel text-tr-muted hover:bg-tr-hover hover:text-tr-text'
-            } ${focusRing}`
+            `hidden md:flex ${topbarIconBase} ${isActive ? topbarIconActive : topbarIconIdle}`
           }
         >
           <Settings size={18} aria-hidden="true" />
         </NavLink>
       )}
-      {/* Khoa man hinh canh chuong. Tren dien thoai thanh tren qua hep — nut nam
-          trong menu tai khoan. */}
+      {/* Khoa man hinh. Tren dien thoai thanh tren qua hep — nut nam trong menu
+          tai khoan. */}
       <LockButton className="hidden md:flex" />
+      <TopbarDivider />
       <ReminderBell />
       <AccountMenu />
     </header>
