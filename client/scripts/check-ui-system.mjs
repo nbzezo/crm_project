@@ -38,6 +38,17 @@ const HEX_ALLOWED_FILES = new Set(
 
 const HEX_LITERAL = /['"`]#[0-9a-fA-F]{3,8}['"`]/;
 
+/**
+ * Lop mau MAC DINH cua Tailwind (`text-amber-500`, `bg-violet-500/15`...).
+ *
+ * Guard hex o tren khong bat duoc chung vi chung khong co ma hex trong ma nguon,
+ * nhung chung cung khong doi theo theme: ban 1.46.0 co chip "Đang review" va
+ * "Nhà cung cấp" chi dat 1,8–2,6:1 o theme Sang. Mau giao dien phai di qua token
+ * (`tr-warning`, `tr-success`, `tr-accent`...) de check-contrast.mjs do duoc.
+ */
+const TAILWIND_PALETTE_CLASS =
+  /\b(?:bg|text|border|ring|fill|stroke|from|to|via|outline|divide|decoration)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3}\b/;
+
 async function walk(directory) {
   const entries = await readdir(directory, { withFileTypes: true });
   const files = [];
@@ -118,6 +129,11 @@ for (const file of await walk(sourceRoot)) {
     ) {
       findings.push(
         `${relative}:${index + 1} ẩn thao tác chỉ bằng hover; trên màn cảm ứng thao tác phải luôn hiện.`
+      );
+    }
+    if (/\.tsx?$/.test(relative) && TAILWIND_PALETTE_CLASS.test(codeLines[index] ?? '')) {
+      findings.push(
+        `${relative}:${index + 1} dùng màu mặc định của Tailwind; hãy dùng token ngữ nghĩa (tr-warning, tr-accent…).`
       );
     }
     if (

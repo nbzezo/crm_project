@@ -134,3 +134,19 @@ dự phòng.
 ## Kiểm tra tự động
 
 Chạy `npm run check:ui` để chặn bo góc, màu tùy ý và bảng màu nhãn bị khai báo lặp. Lệnh này cũng nằm trong `npm run check`.
+
+Các luật đang được khóa:
+
+- `client/scripts/check-ui-system.mjs`
+  - Mã hex ngoài các file bảng màu được liệt kê trong `HEX_ALLOWED_FILES`.
+  - Lớp màu mặc định của Tailwind (`text-amber-500`, `bg-violet-500/15`…) trong `.ts/.tsx`, từ 1.46.1.
+    Màu giao diện phải đi qua token (`tr-warning`, `tr-success`, `tr-accent`…) để đo được tương phản.
+  - `rounded-[3px]`, chữ hoa trang trí ngoài theme Đơn sắc, thao tác chỉ hiện khi rê chuột, `<th>` thiếu `scope`.
+- `client/scripts/check-contrast.mjs`: chữ trên mọi bề mặt, màu ngữ nghĩa trên nền tint 10% và 15% của chính
+  nó (`--tr-danger`, `--tr-success`, `--tr-warning`, `--tr-primary`, `--tr-accent`), các cặp chữ/nền đặc, ở cả 4 theme.
+- `client/src/routeHeadings.test.ts`: mọi route trong `main.tsx` khai `visibleHeading` tường minh, để mỗi trang có
+  đúng một `<h1>`.
+- `client/src/i18n/terminology.test.ts`: thuật ngữ CRM, và từ 1.46.1 thêm một cách viết dấu ("Xóa", "Hủy", "Tùy")
+  cùng thuật ngữ tiếng Việt thay "Deal", "AI Brief" trong mọi chuỗi hiển thị.
+
+Quy chuẩn câu chữ: nút bỏ lọc ghi "Xóa bộ lọc"; tải tệp lên ghi "Đang tải lên…" (khác "Đang tải…" khi chờ dữ liệu).

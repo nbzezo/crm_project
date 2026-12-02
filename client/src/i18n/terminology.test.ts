@@ -74,4 +74,33 @@ describe('thuật ngữ giao diện', () => {
 
     expect(offenders).toEqual([]);
   });
+
+  /*
+   * Quy chuan 1.46.1: mot cach viet dau cho moi tu ("Xóa", "Hủy", "Tùy" — kieu dang
+   * chiem da so), va thuat ngu tieng Viet thay cho "Deal"/"AI Brief". Quet TOAN BO
+   * client/src vi chuoi hien thi nam rai rac trong component, khong chi trong i18n.
+   * Chi so tu bat dau bang X/H/T nen khong bat nham "hoàn", "khoá"...
+   */
+  it('dùng một cách viết dấu và thuật ngữ thống nhất trong mọi chuỗi hiển thị', () => {
+    const banned = /\b(?:[Xx]oá|XOÁ|[Hh]uỷ|[Tt]uỳ|[Dd]eals?|AI Brief)(?![A-Za-z_])/;
+    const files = [
+      /* guideNav.ts: tu khoa TIM KIEM bai huong dan — co y giu "deal" de nguoi go
+         tieng Anh van tim ra bai. appRelease.ts: ghi chu phat hanh trich nguyen van
+         thuat ngu cu khi mo ta viec doi ten. */
+      ...filesUnder(root, '.ts').filter(
+        (file) =>
+          !/\.test\.ts$/.test(file) &&
+          !file.endsWith(path.join('lib', 'guideNav.ts')) &&
+          !file.endsWith(path.join('lib', 'appRelease.ts'))
+      ),
+      ...filesUnder(root, '.tsx').filter((file) => !/\.test\.tsx$/.test(file)),
+    ];
+    const offenders = files.flatMap((file) =>
+      visibleStrings(fs.readFileSync(file, 'utf8'))
+        .filter((value) => banned.test(value))
+        .map((value) => `${path.relative(root, file)}: ${value}`)
+    );
+
+    expect(offenders).toEqual([]);
+  });
 });
