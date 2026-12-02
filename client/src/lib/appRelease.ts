@@ -18,6 +18,20 @@ export const APP_UPDATED_AT = '2026-12-02';
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    version: '1.46.1',
+    date: '2026-12-02',
+    title: 'Giao diện đồng nhất hơn: sửa chữ khó đọc, nội dung bị che và câu chữ',
+    changes: [
+      'Chip trạng thái "Chờ khách phản hồi", "Chờ duyệt" và chip loại người phụ trách (Khách hàng, Đối tác, Nhà cung cấp) đổi sang màu đậm hơn, đọc rõ ở theme Sáng.',
+      'Bảng Hợp đồng không còn tràn ngang trên màn hình laptop: nút Xem gọn thành biểu tượng con mắt, tên dài được rút gọn (rê chuột để xem đủ).',
+      'Doanh thu: ô chọn năm hiện đủ "Năm 2026"; trên điện thoại, dải chọn màn hình (Tổng, Mới, Nền, Dự báo) cuộn ngang được và tự hiện lựa chọn đang xem.',
+      'Nút "+" tạo nhanh ở góc phải không còn che dòng cuối của bảng khi cuộn hết trang (Tổng quan, Công việc…).',
+      'Câu chữ thống nhất: luôn viết "Xóa", "Hủy", "Tùy"; nút bỏ lọc ở mọi trang ghi "Xóa bộ lọc"; khi gửi tệp hiện "Đang tải lên…".',
+      'Thuật ngữ tiếng Việt: "AI Brief" thành "Tóm tắt AI", "Deal" thành "Cơ hội", nút gạt ở trang Cơ hội ghi "Kanban / Danh sách", ô KPI "Pipeline" ở Tổng quan thành "Giá trị cơ hội mở", "Cần follow-up" thành "Cần theo dõi".',
+      'Trình đọc màn hình: mỗi trang chỉ còn một tiêu đề chính (trước đây 11 trang đọc tên trang hai lần).',
+    ],
+  },
+  {
     version: '1.46.0',
     date: '2026-12-02',
     title: 'Dự kiến doanh thu của cơ hội và dự báo doanh thu cuối năm',
