@@ -18,6 +18,20 @@ export const APP_UPDATED_AT = '2026-12-02';
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    version: '1.46.1',
+    date: '2026-12-02',
+    title: 'Thống nhất giao diện – phần 1: sửa lỗi hiển thị và chính tả',
+    changes: [
+      'Bảng Hợp đồng không còn tràn ngang ở màn hình 1280–1440px: nút xem chỉ còn biểu tượng con mắt, tên hợp đồng dài được rút gọn bằng dấu "…" và cột Hiệu lực xuống hai dòng.',
+      'Ô chọn năm ở màn Doanh thu hiện đủ "Năm 2026"; trên điện thoại, dải chọn màn hình Doanh thu và các dải tab cuộn ngang có mép mờ báo còn mục phía sau.',
+      'Nút "+" Tạo nhanh không còn che dòng cuối hay cột bên phải khi cuộn hết trang. Trang Công việc, Lịch và Bảng tin không còn dải trống thừa ở đáy trên máy tính.',
+      'Chip "Đang review", "Chờ khách" và nhãn khách hàng/đối tác/nhà cung cấp đổi sang màu của giao diện, dễ đọc ở cả 4 giao diện (trước đây chữ vàng, tím rất nhạt ở giao diện Sáng).',
+      'Mỗi trang chỉ còn một tiêu đề chính cho trình đọc màn hình (trước đây 10 trang bị đọc tiêu đề hai lần).',
+      'Thống nhất chính tả: "Xóa", "Hủy", "Tùy"; nút bỏ lọc ở mọi nơi là "Xóa bộ lọc"; khi tải tệp hiện "Đang tải lên…".',
+      'Đổi thuật ngữ tiếng Anh còn sót: "AI Brief" thành "Tóm tắt AI", "Deal" thành "cơ hội", nút "Pipeline / Danh sách" thành "Kanban / Danh sách", "Cần follow-up" thành "Cần theo dõi".',
+    ],
+  },
+  {
     version: '1.46.0',
     date: '2026-12-02',
     title: 'Dự kiến doanh thu của cơ hội và dự báo doanh thu cuối năm',
