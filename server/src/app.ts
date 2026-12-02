@@ -16,6 +16,7 @@ import users from './routes/users.ts';
 import orgUnits from './routes/orgUnits.ts';
 import positions from './routes/positions.ts';
 import driveBackup from './routes/driveBackup.ts';
+import personalDrive from './routes/personalDrive.ts';
 import email from './routes/email.ts';
 import myContacts from './routes/myContacts.ts';
 import lockScreen from './routes/lockScreen.ts';
@@ -236,6 +237,7 @@ export function createApp(options: AppOptions = {}): Express {
   /* Truoc `app.use('/api', requireResource('deals'), scoring)` ben duoi: router do bat moi
      duong /api chua khop va doi quyen `deals`, nen mount sau no se bi chan nham. */
   app.use('/api/drive-backup', driveBackup);
+  app.use('/api/personal-drive', personalDrive);
   /* Danh ba ca nhan: ai dang nhap cung co; rao rieng tu nam trong tung truy van. */
   app.use('/api/my-contacts', myContacts);
   app.use('/api/lock-screen', lockScreen);

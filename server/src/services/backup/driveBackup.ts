@@ -7,6 +7,7 @@ import { createBackupFile, gzipFile } from '../../lib/backup.ts';
 import { HttpError } from '../../lib/validate.ts';
 import { decryptSecret, encryptSecret } from '../ai/secretStore.ts';
 import { purgeExpiredDeletedDocuments } from '../documentRestoreService.ts';
+import { reconcileOwner } from './personalDrive.ts';
 import {
   forgetGoogleAccessToken,
   googleAccessToken,
@@ -147,7 +148,8 @@ export function driveClientOf(db: Database): GoogleClient | null {
 function missingStoredNames(db: Database): string[] {
   const rows = db
     .prepare(
-      `SELECT DISTINCT stored_name FROM documents WHERE stored_name IS NOT NULL AND stored_name <> ''`
+      `SELECT DISTINCT stored_name FROM documents
+        WHERE stored_name IS NOT NULL AND stored_name <> '' AND storage = 'server'`
     )
     .all() as { stored_name: string }[];
   return rows
@@ -457,6 +459,11 @@ function readyToSync(config: DriveSettingsRow): boolean {
   return Boolean(config.enabled && config.google_account && refreshTokenOf(config));
 }
 
+/** Sao luu Drive cua quan tri dang bat va da dang nhap — dieu kien cua Drive ca nhan (v79). */
+export function driveBackupReady(db: Database): boolean {
+  return readyToSync(row(db));
+}
+
 /**
  * Chi dong bo tep (khong chup CSDL). Khong co viec gi thi khong goi Drive lan nao — chay
  * moi 5 phut van re. Tra ve null khi khong chay (dang ban / chua san sang / khong co viec).
@@ -608,6 +615,10 @@ export async function runDueDriveBackupCheck(db: Database): Promise<void> {
     )
     .get();
   if (!config.google_account || !refreshTokenOf(config)) return;
+  /* Drive ca nhan (v79): chu tep ngat ket noi / bi khoa thi tai lieu da chia se ve may chu. */
+  await reconcileOwner(db).catch((error: unknown) =>
+    console.error('[personal-drive] Doi chieu tai lieu tren Drive ca nhan that bai:', error)
+  );
   if (!due) {
     /* Chua den ky sao luu CSDL: van quet bu tep (tai len truoc khi ket noi, lan dong
        bo ngay sau tai len bi loi...). */

@@ -7,7 +7,7 @@ import { fold } from '../lib/viSearch.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
-export const LATEST_VERSION = 78;
+export const LATEST_VERSION = 79;
 
 /** v5: viec con — mot the co the la con cua the khac (toi da 1 cap). */
 const V5 = `
@@ -1469,5 +1469,14 @@ export function migrate(db: Database, targetVersion = LATEST_VERSION): void {
     })();
     console.log('[db] Da nang cap schema len v78 (sao luu tai lieu len Drive, yeu cau khoi phuc)');
     current = 78;
+  }
+
+  if (current === 78 && targetVersion >= 79) {
+    db.transaction(() => {
+      db.exec(readSql('migrate-v79.sql'));
+      db.pragma('user_version = 79');
+    })();
+    console.log('[db] Da nang cap schema len v79 (luu tai lieu tren Drive ca nhan)');
+    current = 79;
   }
 }

@@ -32,7 +32,12 @@ export interface DriveFile {
   name: string;
   size?: string;
   createdTime?: string;
+  md5Checksum?: string;
+  webViewLink?: string;
 }
+
+/** Truong tra ve sau khi tai len. Ban Drive ca nhan can them ma bam va link xem. */
+const UPLOAD_FIELDS = 'id,name,size,md5Checksum,webViewLink';
 
 interface GoogleErrorBody {
   error?: { message?: string; errors?: { reason?: string }[]; status?: string };
@@ -171,7 +176,7 @@ export async function uploadFile(
   if (size === 0) {
     const response = await fetchWithRetry(
       () =>
-        fetch(`${FILES_URL}?fields=id,name,size`, {
+        fetch(`${FILES_URL}?fields=${UPLOAD_FIELDS}`, {
           method: 'POST',
           headers: json(token),
           body: metadata,
@@ -185,7 +190,7 @@ export async function uploadFile(
 
   /* Ca hai buoc nam trong mot lan thu: URL phien het han cung phai xin lai. */
   const response = await fetchWithRetry(async () => {
-    const session = await fetch(`${UPLOAD_URL}?uploadType=resumable&fields=id,name,size`, {
+    const session = await fetch(`${UPLOAD_URL}?uploadType=resumable&fields=${UPLOAD_FIELDS}`, {
       method: 'POST',
       headers: {
         ...json(token),

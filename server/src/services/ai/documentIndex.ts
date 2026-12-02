@@ -1,6 +1,7 @@
 import path from 'node:path';
 import type { Database } from 'better-sqlite3';
 import { FILES_DIR } from '../../db/connection.ts';
+import { openDocumentFile } from '../backup/personalDrive.ts';
 import { buildSearchText, fold } from '../../lib/viSearch.ts';
 import { HttpError, required } from '../../lib/validate.ts';
 import { extractText, type ExtractMethod } from './textExtract.ts';
@@ -81,12 +82,14 @@ export async function readDocumentText(
       code: 'DOCUMENT_CONFIDENTIAL',
     });
   }
-  const extracted = await extractText(
-    safeFilePath(document.stored_name),
-    document.mime,
-    document.file_name
-  );
-  return { document, ...extracted };
+  /* Tep co the nam tren Drive ca nhan cua nguoi tai len (v79). */
+  const opened = await openDocumentFile(db, document);
+  try {
+    const extracted = await extractText(opened.path, document.mime, document.file_name);
+    return { document, ...extracted };
+  } finally {
+    opened.release();
+  }
 }
 
 export async function indexDocument(db: Database, documentId: number) {
@@ -110,11 +113,13 @@ export async function indexDocument(db: Database, documentId: number) {
     .filter(Boolean)
     .join('\n');
   // Tu v14 ca PDF/DOCX/XLSX deu vao duoc chi muc; truoc day chi co tep text thuan.
-  const extracted = await extractText(
-    safeFilePath(document.stored_name),
-    document.mime,
-    document.file_name
-  );
+  const opened = await openDocumentFile(db, document);
+  let extracted: Awaited<ReturnType<typeof extractText>>;
+  try {
+    extracted = await extractText(opened.path, document.mime, document.file_name);
+  } finally {
+    opened.release();
+  }
   const content = extracted.text ? `${metadata}\n\n${extracted.text}` : metadata;
   const extraction: ExtractMethod | 'metadata' = extracted.text ? extracted.method : 'metadata';
 

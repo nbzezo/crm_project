@@ -25,6 +25,7 @@ import {
   rejectRestore,
 } from '../services/documentRestoreService.ts';
 import { intParam, required } from '../lib/validate.ts';
+import { personalRedirectUri } from './personalDrive.ts';
 
 const router = Router();
 
@@ -51,6 +52,22 @@ function configResponse(req: Request) {
     google_redirect_uri: redirectUri(req),
     /* Khai bao o muc Email (dung chung cho moi lien ket / redirect URI cua CRM). */
     app_base_url_set: Boolean(getEmailConfig(db).app_base_url),
+    /* Drive ca nhan cua nhan vien (v79) dung chung OAuth client: them URI nay vao client. */
+    personal_redirect_uri: personalRedirectUri(req),
+    personal_drive_documents: (
+      db.prepare(`SELECT COUNT(*) AS n FROM documents WHERE storage = 'personal'`).get() as {
+        n: number;
+      }
+    ).n,
+    personal_drive_unreadable: (
+      db
+        .prepare(
+          `SELECT COUNT(*) AS n FROM documents
+            WHERE storage = 'personal' AND personal_drive_missing_at IS NOT NULL
+              AND deleted_at IS NULL`
+        )
+        .get() as { n: number }
+    ).n,
     pending_restore_requests: (
       db
         .prepare(`SELECT COUNT(*) AS n FROM document_restore_requests WHERE status = 'pending'`)

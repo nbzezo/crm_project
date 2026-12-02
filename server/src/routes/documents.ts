@@ -21,7 +21,6 @@ import { sendDocumentsZip, type ZipDocument } from '../services/zipService.ts';
 import { assertDocumentsInScope, documentScope } from '../lib/documentScope.ts';
 import { defaultOwner } from '../lib/scope.ts';
 import { indexDocument } from '../services/ai/documentIndex.ts';
-import { storedFilePath } from '../lib/storedFile.ts';
 import { assertCardAccess, assertLinkTargetsInScope } from '../lib/recordAccess.ts';
 import { linkedBranch } from '../lib/linkedScope.ts';
 import { assertMeetingNoteInScope } from '../lib/meetingNoteScope.ts';
@@ -29,6 +28,14 @@ import { isRealDate } from '../lib/dates.ts';
 import { accessOf, actorContactId } from '../middleware/currentUser.ts';
 import { requestDriveFileSync } from '../services/backup/driveBackup.ts';
 import { listDeletedDocuments, requestRestore } from '../services/documentRestoreService.ts';
+import {
+  followCustomerChange,
+  moveToPersonalDrive,
+  openDocumentFile,
+  returnToServer,
+  sendOpenedFile,
+  type OpenedFile,
+} from '../services/backup/personalDrive.ts';
 
 /**
  * Gan tep vao ban ghi nao thi phai XEM duoc ban ghi do. Tep hien theo ban ghi gan vao
@@ -90,8 +97,22 @@ const upload = multer({
   },
 });
 
+/* v79: tai lieu tren Drive ca nhan ma chu tep khong con doc duoc (ngat ket noi, bi khoa,
+   tep mat) — nguoi co quyen xem thay nut "Khôi phục tài liệu". */
+const PERSONAL_UNAVAILABLE = `
+  CASE WHEN dc.storage = 'personal' AND (
+         dc.personal_drive_missing_at IS NOT NULL
+         OR NOT EXISTS (SELECT 1 FROM user_drive_accounts ua JOIN users uu ON uu.id = ua.user_id
+                         WHERE ua.user_id = dc.personal_drive_user_id AND uu.is_active = 1))
+       THEN 1 ELSE 0 END`;
+
+/* Link va ma tep tren Drive ca nhan KHONG tra ve cho ai (Q11: chi chu tep mo duoc,
+   qua `GET /:id/personal-drive/open`). Cot cung ten dung SAU `dc.*` thi better-sqlite3
+   lay gia tri cot sau — nen hai cot nay bi che. */
 const DOC_SELECT = `
-  SELECT dc.*, c.name AS customer_name, d.title AS deal_title, k.name AS contract_name,
+  SELECT dc.*, NULL AS personal_drive_link, NULL AS personal_drive_file_id,
+         ${PERSONAL_UNAVAILABLE} AS personal_unavailable,
+         c.name AS customer_name, d.title AS deal_title, k.name AS contract_name,
          q.code AS quotation_code, ct.full_name AS contact_name
     FROM documents dc
     LEFT JOIN customers c ON c.id = dc.customer_id
@@ -151,6 +172,13 @@ const idsSchema = z.object({ ids: z.array(z.number().int().positive()).min(1).ma
 
 function reload(id: number) {
   return db.prepare(`${DOC_SELECT} WHERE dc.id = ?`).get(id);
+}
+
+/** Tep tren Drive ca nhan theo khach hang moi sang thu muc tuong ung. Loi chi ghi log. */
+function followPersonalFolder(id: number): void {
+  followCustomerChange(db, id).catch((error: unknown) =>
+    console.warn(`[personal-drive] Khong chuyen thu muc tai lieu ${id}:`, error)
+  );
 }
 
 function placeholders(ids: number[]): string {
@@ -243,6 +271,98 @@ router.post('/deleted/:id/restore-request', (req, res) => {
   res.status(201).json({ id: requestRestore(db, req, id, reason) });
 });
 
+/* ---------- Drive ca nhan (v79) ----------
+
+   Chuyen len: chi nguoi tai len (kiem trong moveToPersonalDrive). Dua ve: chu tep lay tu
+   Drive cua minh; nguoi khac co quyen xem chi dua ve duoc khi chu tep khong con doc duoc
+   Drive (ngat ket noi, bi khoa, tep mat) — lay tu ban sao luu. */
+
+function actorOf(req: Request) {
+  return { userId: accessOf(req).userId, contactId: actorContactId(req) };
+}
+
+router.post('/bulk/personal-drive', async (req, res, next) => {
+  try {
+    const { ids } = parseBody(idsSchema, req);
+    assertDocumentsInScope(req, ids, 'update');
+    const failed: { id: number; error: string }[] = [];
+    let moved = 0;
+    for (const id of ids) {
+      try {
+        await moveToPersonalDrive(db, id, actorOf(req));
+        moved += 1;
+      } catch (error) {
+        failed.push({ id, error: error instanceof Error ? error.message : String(error) });
+      }
+    }
+    res.json({ moved, failed });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.post('/:id/personal-drive', async (req, res, next) => {
+  try {
+    const id = intParam(req.params.id);
+    assertDocumentsInScope(req, [id], 'update');
+    await moveToPersonalDrive(db, id, actorOf(req));
+    res.json(reload(id));
+  } catch (error) {
+    next(error);
+  }
+});
+
+/* Mo tep tren Drive ca nhan — chi chu tep (Q11). Nguoi khac tai ve qua CRM. */
+router.get('/:id/personal-drive/open', (req, res) => {
+  const id = intParam(req.params.id);
+  assertDocumentsInScope(req, [id], 'read');
+  const doc = required(
+    db
+      .prepare(
+        `SELECT owner_contact_id, storage, personal_drive_link FROM documents
+          WHERE id = ? AND deleted_at IS NULL`
+      )
+      .get(id) as
+      | { owner_contact_id: number | null; storage: string; personal_drive_link: string | null }
+      | undefined,
+    'Không tìm thấy tài liệu'
+  );
+  const me = actorContactId(req);
+  if (me == null || doc.owner_contact_id !== me) {
+    throw new HttpError(403, 'Chỉ người tải lên mới mở được tệp trên Google Drive của họ');
+  }
+  if (doc.storage !== 'personal' || !doc.personal_drive_link) {
+    throw new HttpError(404, 'Tài liệu này không nằm trên Google Drive của bạn');
+  }
+  res.redirect(doc.personal_drive_link);
+});
+
+router.post('/:id/return-to-server', async (req, res, next) => {
+  try {
+    const id = intParam(req.params.id);
+    assertDocumentsInScope(req, [id], 'read');
+    const doc = required(
+      db.prepare(`${DOC_SELECT} WHERE dc.id = ? AND dc.deleted_at IS NULL`).get(id) as
+        | { storage: string; owner_contact_id: number | null; personal_unavailable: number }
+        | undefined,
+      'Không tìm thấy tài liệu'
+    );
+    if (doc.storage !== 'personal') {
+      res.json(reload(id));
+      return;
+    }
+    const me = actorContactId(req);
+    const isOwner = me != null && doc.owner_contact_id === me;
+    if (!isOwner && !doc.personal_unavailable) {
+      throw new HttpError(403, 'Tài liệu đang do người tải lên quản lý trên Google Drive của họ');
+    }
+    await returnToServer(db, id, isOwner ? 'personal' : 'backup');
+    res.json(reload(id));
+  } catch (error) {
+    next(error);
+  }
+});
+
 /** Chi so dem — cho nhan so tren tab va goi y cheo tab cua trang Tai lieu. */
 router.get('/count', (req, res) => {
   const { where, params } = documentWhere(req);
@@ -262,7 +382,7 @@ router.get('/download.zip', async (req, res, next) => {
   assertDocumentsInScope(req, ids, 'read');
   const documents = db
     .prepare(
-      `SELECT file_name, stored_name FROM documents WHERE deleted_at IS NULL AND id IN (${placeholders(ids)}) ORDER BY id`
+      `SELECT id, file_name, stored_name FROM documents WHERE deleted_at IS NULL AND id IN (${placeholders(ids)}) ORDER BY id`
     )
     .all(...ids) as ZipDocument[];
   if (documents.length === 0) throw new HttpError(404, 'Không tìm thấy tài liệu có thể tải');
@@ -353,6 +473,7 @@ router.patch('/bulk', (req, res) => {
   })();
   /* Doi khach hang thi tep tren Drive cua quan tri doi thu muc theo. */
   requestDriveFileSync(db);
+  for (const row of rows) followPersonalFolder(Number(row.id));
   res.json({ updated: rows.length });
 });
 
@@ -382,15 +503,21 @@ router.post('/bulk/restore', (req, res) => {
   res.json({ restored: result.changes });
 });
 
-router.get('/:id/download', (req, res) => {
+router.get('/:id/download', async (req, res, next) => {
   const id = intParam(req.params.id);
   assertDocumentsInScope(req, [id], 'read');
   const doc = required(
     db.prepare(`SELECT * FROM documents WHERE id = ? AND deleted_at IS NULL`).get(id),
     'Không tìm thấy tài liệu'
-  ) as { stored_name: string; file_name: string; mime: string };
-  const filePath = storedFilePath(doc.stored_name);
-  if (!fs.existsSync(filePath)) throw new HttpError(404, 'Tệp không còn trên ổ đĩa');
+  ) as { id: number; stored_name: string; file_name: string; mime: string };
+  let opened: OpenedFile;
+  try {
+    /* Tep o may chu, hoac tren Drive ca nhan cua nguoi tai len (v79). */
+    opened = await openDocumentFile(db, doc);
+  } catch (error) {
+    next(error);
+    return;
+  }
   /*
    * `.webm` la kieu container dung chung cho ca audio va video nen thu vien
    * mime cua Express doan theo duoi tep se luon ra "video/webm" — sai voi ghi
@@ -400,7 +527,7 @@ router.get('/:id/download', (req, res) => {
    * de "send" (ben trong res.download) khong tu ghi de.
    */
   res.type(doc.mime);
-  res.download(filePath, doc.file_name);
+  sendOpenedFile(res, next, opened, { downloadName: doc.file_name });
 });
 
 router.patch('/:id', (req, res) => {
@@ -457,6 +584,7 @@ router.patch('/:id', (req, res) => {
     id
   );
   requestDriveFileSync(db);
+  followPersonalFolder(id);
   // Lap chi muc chay nen: doc PDF/DOCX ton thoi gian va khong duoc lam cham phan hoi.
   void indexDocument(db, id).catch((error: unknown) =>
     console.warn('[ai-index] Khong cap nhat duoc chi muc tai lieu:', error)

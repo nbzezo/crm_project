@@ -1,7 +1,7 @@
-import fs from 'node:fs';
 import type { Request, Response, NextFunction } from 'express';
 import { Router } from 'express';
 import { z } from 'zod';
+import { openDocumentFile, sendOpenedFile } from '../services/backup/personalDrive.ts';
 import { db } from '../db/connection.ts';
 import { createLimiter } from '../lib/rateLimit.ts';
 import { HttpError, intParam, parseBody } from '../lib/validate.ts';
@@ -17,7 +17,6 @@ import {
   type ShareLinkRow,
 } from '../services/shareService.ts';
 import { notifyShareViewTelegram } from '../services/telegram/telegramNotifier.ts';
-import { storedFilePath } from '../lib/storedFile.ts';
 
 /*
  * Phuc vu lien ket chia se CONG KHAI — khong dang nhap.
@@ -169,7 +168,7 @@ router.post('/:token/unlock', (req, res) => {
   res.json({ access: signAccess(link) });
 });
 
-router.get('/:token/file/:fileId', (req, res) => {
+router.get('/:token/file/:fileId', async (req, res, next) => {
   const link = loadLink(req);
   assertUnlocked(link, req);
   const payload = buildPayload(db, link);
@@ -189,13 +188,13 @@ router.get('/:token/file/:fileId', (req, res) => {
     /* Kiem lai do mat ngay luc doc tep: tai lieu vua chuyen sang "Mat" giua luc dung
        danh sach va luc doc phai bi chan, khong chi dua vao danh sach da dung truoc. */
     .prepare(
-      `SELECT stored_name FROM documents
+      `SELECT id, stored_name FROM documents
         WHERE id = ? AND deleted_at IS NULL AND confidentiality <> 'confidential'`
     )
-    .get(fileId) as { stored_name: string } | undefined;
+    .get(fileId) as { id: number; stored_name: string } | undefined;
   if (!row) throw new HttpError(404, 'Không tìm thấy tệp');
-  const filePath = storedFilePath(row.stored_name);
-  if (!fs.existsSync(filePath)) throw new HttpError(404, 'Tệp không còn trên ổ đĩa');
+  /* Tep co the nam tren Drive ca nhan cua nguoi tai len (v79). */
+  const opened = await openDocumentFile(db, row);
 
   if (download) recordView(link, req, 'download');
   res.type(shared.mime);
@@ -203,14 +202,14 @@ router.get('/:token/file/:fileId', (req, res) => {
     res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
   }
   if (download) {
-    res.download(filePath, shared.file_name);
+    sendOpenedFile(res, next, opened, { downloadName: shared.file_name });
     return;
   }
   res.setHeader(
     'Content-Disposition',
     `inline; filename*=UTF-8''${encodeURIComponent(shared.file_name)}`
   );
-  res.sendFile(filePath);
+  sendOpenedFile(res, next, opened);
 });
 
 export default router;

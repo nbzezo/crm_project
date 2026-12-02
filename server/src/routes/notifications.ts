@@ -58,10 +58,12 @@ const prefixTable = {
   feed: 'feed_notifications',
   /* v78: yeu cau khoi phuc tai lieu — dang cho (quan tri) hoac da xu ly (nguoi yeu cau). */
   docreq: 'document_restore_requests',
+  /* v79: tai lieu tren Drive ca nhan khong doc duoc — chi quan tri sao luu. */
+  docdrive: 'documents',
 } as const;
 
 function parseKey(key: string): { prefix: keyof typeof prefixTable; id: number } {
-  const match = /^(reminder|event|task|ai|feed|docreq)-(\d+)$/.exec(key);
+  const match = /^(reminder|event|task|ai|feed|docreq|docdrive)-(\d+)$/.exec(key);
   if (!match) throw new HttpError(400, 'Khóa thông báo không hợp lệ');
   return { prefix: match[1] as keyof typeof prefixTable, id: Number(match[2]) };
 }
@@ -120,6 +122,12 @@ function ensureSource(req: Request, key: string, action: 'read' | 'update' = 're
     assertCardAccess(req, parsed.id, action, gone);
     return parsed;
   }
+  if (parsed.prefix === 'docdrive') {
+    if (action !== 'read' || unreadablePersonalRows(req, parsed.id).length === 0) {
+      throw new HttpError(404, gone);
+    }
+    return parsed;
+  }
   if (parsed.prefix === 'docreq') {
     if (action !== 'read' || !restoreRequestVisible(req, parsed.id)) throw new HttpError(404, gone);
     return parsed;
@@ -174,6 +182,27 @@ function restoreRequestRows(req: Request, me: number | null, onlyId?: number): S
     .all(onlyId ?? null, onlyId ?? null, admin ? 1 : 0, me ?? -1) as SourceRow[];
 }
 
+/** Quan tri: tai lieu tren Drive ca nhan dang phai phuc vu tu ban sao luu. */
+function unreadablePersonalRows(req: Request, onlyId?: number): SourceRow[] {
+  if (!isBackupAdmin(req)) return [];
+  return db
+    .prepare(
+      `SELECT d.id, 'Tài liệu trên Drive cá nhân không đọc được' AS title,
+              '“' || d.name || '” của ' || COALESCE(c.full_name, 'người đã nghỉ')
+                || ' — đang dùng bản sao lưu' AS body,
+              NULL AS due_at, d.personal_drive_missing_at AS created_at,
+              '/documents?tab=files&focus=' || d.id AS link,
+              NULL AS card_id, NULL AS customer_id, NULL AS deal_id,
+              'warning' AS severity, 0 AS source_can_undo
+         FROM documents d
+         LEFT JOIN contacts c ON c.id = d.owner_contact_id
+        WHERE d.storage = 'personal' AND d.personal_drive_missing_at IS NOT NULL
+          AND d.deleted_at IS NULL AND (? IS NULL OR d.id = ?)
+        ORDER BY d.personal_drive_missing_at DESC LIMIT 100`
+    )
+    .all(onlyId ?? null, onlyId ?? null) as SourceRow[];
+}
+
 function restoreRequestVisible(req: Request, id: number): boolean {
   return restoreRequestRows(req, actorContactId(req), id).length > 0;
 }
@@ -214,7 +243,7 @@ function upsertState(
 
 function notificationLink(
   row: SourceRow,
-  source: 'reminder' | 'event' | 'task' | 'ai' | 'feed' | 'docreq'
+  source: 'reminder' | 'event' | 'task' | 'ai' | 'feed' | 'docreq' | 'docdrive'
 ) {
   if (row.card_id) return null;
   if (row.deal_id) return `/deals/${row.deal_id}`;
@@ -327,6 +356,7 @@ router.get('/', (req, res) => {
         }));
 
   const restoreRequests = restoreRequestRows(req, me);
+  const unreadablePersonal = unreadablePersonalRows(req);
 
   const states = new Map(
     (
@@ -345,7 +375,7 @@ router.get('/', (req, res) => {
 
   const append = (
     rows: SourceRow[],
-    source: 'reminder' | 'event' | 'task' | 'ai' | 'feed' | 'docreq'
+    source: 'reminder' | 'event' | 'task' | 'ai' | 'feed' | 'docreq' | 'docdrive'
   ) => {
     for (const row of rows) {
       const key = `${source}-${row.id}`;
@@ -360,7 +390,7 @@ router.get('/', (req, res) => {
           ? crmLink
             ? 'crm'
             : 'system'
-          : source === 'docreq'
+          : source === 'docreq' || source === 'docdrive'
             ? 'system'
             : source === 'feed'
               ? 'feed'
@@ -374,9 +404,9 @@ router.get('/', (req, res) => {
         link: notificationLink(row, source),
         is_read: state ? state.is_read === 1 : previousIsRead === 1,
         snoozed_until: state?.snoozed_until ?? null,
-        can_complete: source !== 'ai' && source !== 'feed' && source !== 'docreq',
+        can_complete: source === 'reminder' || source === 'event' || source === 'task',
         can_undo:
-          source !== 'ai' && source !== 'feed' && source !== 'docreq' && sourceCanUndo === 1,
+          (source === 'reminder' || source === 'event' || source === 'task') && sourceCanUndo === 1,
       });
     }
   };
@@ -387,6 +417,7 @@ router.get('/', (req, res) => {
   append(ai, 'ai');
   append(feed, 'feed');
   append(restoreRequests, 'docreq');
+  append(unreadablePersonal, 'docdrive');
   items.sort((a, b) => {
     if (a.due_at && b.due_at) return a.due_at.localeCompare(b.due_at);
     if (a.due_at) return -1;

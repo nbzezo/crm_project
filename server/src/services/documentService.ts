@@ -9,6 +9,7 @@ import { indexDocument } from './ai/documentIndex.ts';
 import { storedFilePath } from '../lib/storedFile.ts';
 import { requestDriveFileSync } from './backup/driveBackup.ts';
 import { rememberDeletedDocument } from './documentRestoreService.ts';
+import { deletePersonalCopy } from './backup/personalDrive.ts';
 
 export const DOCUMENT_TEMP_DIR = path.join(FILES_DIR, '.tmp');
 fs.mkdirSync(DOCUMENT_TEMP_DIR, { recursive: true });
@@ -210,4 +211,16 @@ export function permanentlyDeleteDocument(
     throw error;
   }
   if (hadFile && fs.existsSync(trashPath)) fs.unlinkSync(trashPath);
+  /* Tai lieu nam tren Drive ca nhan (v79): xoa luon tep CRM da tao o do. */
+  if (document.storage === 'personal') {
+    deletePersonalCopy(db, {
+      personal_drive_user_id: (document.personal_drive_user_id as number | null) ?? null,
+      personal_drive_file_id: (document.personal_drive_file_id as string | null) ?? null,
+    }).catch((error: unknown) =>
+      console.warn(
+        `[personal-drive] Khong xoa duoc ban tren Drive ca nhan cua tai lieu ${id}:`,
+        error
+      )
+    );
+  }
 }

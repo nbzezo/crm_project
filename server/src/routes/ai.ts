@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { PRIORITIES, type PermissionResource } from '@workflow/contracts';
 import { getPicklist } from '../lib/picklists.ts';
 import { TASK_LINK_KEYS, taskLinksSchema } from '@workflow/contracts/schemas';
+import { openDocumentFile } from '../services/backup/personalDrive.ts';
 import { db } from '../db/connection.ts';
 import { accessOf, actorContactId, requirePermission } from '../middleware/currentUser.ts';
 import { assertInScope } from '../lib/scope.ts';
@@ -58,7 +59,6 @@ import {
   indexAllDocuments,
   indexDocument,
   readDocumentText,
-  safeFilePath,
   searchDocumentChunks,
 } from '../services/ai/documentIndex.ts';
 import { describeAiError } from '../services/ai/describeError.ts';
@@ -93,6 +93,16 @@ import {
 import { assertMeetingNoteInScope } from '../lib/meetingNoteScope.ts';
 import { assertDocumentsInScope, documentScope } from '../lib/documentScope.ts';
 import { isRealDate, todayLocal } from '../lib/dates.ts';
+
+/** Doc nguyen tep tai lieu — o may chu hoac tren Drive ca nhan (v79). */
+async function readStoredDocument(document: { id: number; stored_name: string }): Promise<Buffer> {
+  const opened = await openDocumentFile(db, document);
+  try {
+    return await fs.promises.readFile(opened.path);
+  } finally {
+    opened.release();
+  }
+}
 
 const router = Router();
 
@@ -1091,7 +1101,7 @@ router.post('/assist/document/:id', async (req, res) => {
         attachments = [
           {
             mime: document.mime ?? 'application/octet-stream',
-            dataBase64: fs.readFileSync(safeFilePath(document.stored_name)).toString('base64'),
+            dataBase64: await readStoredDocument(document).then((data) => data.toString('base64')),
             fileName: document.file_name,
           },
         ];
@@ -1454,16 +1464,16 @@ router.post('/assist/voice-note/convert', async (req, res) => {
     assertDocumentsInScope(req, [body.document_id], 'read');
     const doc = db
       .prepare(
-        `SELECT stored_name, mime, file_name FROM documents WHERE id = ? AND deleted_at IS NULL`
+        `SELECT id, stored_name, mime, file_name, size FROM documents
+          WHERE id = ? AND deleted_at IS NULL`
       )
       .get(body.document_id) as
-      { stored_name: string; mime: string; file_name: string } | undefined;
+      | { id: number; stored_name: string; mime: string; file_name: string; size: number }
+      | undefined;
     if (!doc) throw new HttpError(404, 'Không tìm thấy tệp ghi âm');
     if (!doc.mime.startsWith('audio/')) throw new HttpError(422, 'Tệp này không phải bản ghi âm');
 
-    const filePath = safeFilePath(doc.stored_name);
-    if (!fs.existsSync(filePath)) throw new HttpError(404, 'Tệp ghi âm không còn trên ổ đĩa');
-    const bytes = fs.statSync(filePath).size;
+    const bytes = doc.size;
     if (bytes > MAX_INLINE_AUDIO_BYTES) {
       throw new HttpError(
         413,
@@ -1471,7 +1481,7 @@ router.post('/assist/voice-note/convert', async (req, res) => {
           `${MAX_INLINE_AUDIO_BYTES / 1024 / 1024}MB cho một lần chuyển. Hãy chia thành nhiều đoạn ngắn hơn.`
       );
     }
-    const dataBase64 = fs.readFileSync(filePath).toString('base64');
+    const dataBase64 = (await readStoredDocument(doc)).toString('base64');
 
     let system: string;
     let prompt: string;

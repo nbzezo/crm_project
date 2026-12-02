@@ -747,6 +747,24 @@ const PROBES: Probe[] = [
   },
   { file: 'documents', method: 'delete', route: '/:id', url: `/api/documents/${documentId}` },
   {
+    file: 'documents',
+    method: 'post',
+    route: '/:id/personal-drive',
+    url: `/api/documents/${documentId}/personal-drive`,
+  },
+  {
+    file: 'documents',
+    method: 'get',
+    route: '/:id/personal-drive/open',
+    url: `/api/documents/${documentId}/personal-drive/open`,
+  },
+  {
+    file: 'documents',
+    method: 'post',
+    route: '/:id/return-to-server',
+    url: `/api/documents/${documentId}/return-to-server`,
+  },
+  {
     file: 'interactions',
     method: 'patch',
     route: '/:id',

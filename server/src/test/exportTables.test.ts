@@ -50,6 +50,10 @@ test('EXPORT_TABLES phu het moi bang du lieu that o schema moi nhat', () => {
     'drive_backup_folders',
     'deleted_documents',
     'document_restore_requests',
+    // v79: refresh token Google Drive CA NHAN cua tung nhan vien va thu muc CRM trong Drive
+    // cua ho — bi mat rieng tung nguoi, khong phai du lieu nghiep vu.
+    'user_drive_accounts',
+    'user_drive_folders',
     // Danh ba dien thoai/Gmail RIENG cua tung nhan vien (v50) va refresh token Google
     // cua ho. Dua vao ban xuat se mo no cho nguoi co quyen `data.export` — pha vo
     // dung ranh gioi rieng tu. Phan da dua vao CRM nam o `contacts`, van duoc xuat.

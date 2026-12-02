@@ -11,6 +11,8 @@ declare module 'express-session' {
     driveOAuthState?: string;
     /** Nhu tren, cho luong ket noi danh ba Google cua tung nhan vien (routes/myContacts.ts). */
     contactsOAuthState?: string;
+    /** Nhu tren, cho luong ket noi Google Drive ca nhan (routes/personalDrive.ts, v79). */
+    personalDriveOAuthState?: string;
   }
 }
 

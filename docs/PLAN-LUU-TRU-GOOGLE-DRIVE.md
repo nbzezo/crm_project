@@ -1,7 +1,7 @@
 # Phương án: Lưu trữ tài liệu trên Google Drive
 
 Trạng thái: **đã chốt với người dùng ngày 2026-12-02**. Đợt 1 đã triển khai trong **1.48.0**
-(migration v78); Đợt 2 chưa làm.
+(migration v78); Đợt 2 đã triển khai trong **1.49.0** (migration v79).
 Chia hai đợt, mỗi đợt một bản phát hành.
 
 ---
@@ -54,7 +54,7 @@ Chia hai đợt, mỗi đợt một bản phát hành.
 
 ## 4. Đợt 2 — Drive cá nhân
 
-- Mỗi người dùng kết nối Google riêng trong Cài đặt → Tài khoản (bảng token mã hóa, khai báo
+- Mỗi người dùng kết nối Google riêng trong menu tài khoản → Tài khoản (bảng token mã hóa, khai báo
   `NON_BUSINESS`).
 - Nút "Chuyển lên Drive của tôi" / "Đưa về máy chủ"; chuyển hàng loạt trong Thư viện tài liệu.
 - Mọi chỗ đọc tệp (tải về, ZIP, link công khai, Bảng tin, chỉ mục AI) qua một hàm chung tự chọn

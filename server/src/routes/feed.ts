@@ -45,6 +45,11 @@ import {
 import { getLinkPreview } from '../services/linkPreview.ts';
 import { storedFilePath } from '../lib/storedFile.ts';
 import { requestDriveFileSync } from '../services/backup/driveBackup.ts';
+import {
+  openDocumentFile,
+  sendOpenedFile,
+  type OpenedFile,
+} from '../services/backup/personalDrive.ts';
 import { isRealDate } from '../lib/dates.ts';
 
 /*
@@ -724,6 +729,12 @@ function copyDocumentToGroup(documentId: number, groupId: number, ownerContactId
     string,
     unknown
   >;
+  if (doc.storage === 'personal') {
+    throw new HttpError(
+      409,
+      'Tài liệu đang nằm trên Google Drive của bạn — đưa về máy chủ trước khi chép vào nhóm'
+    );
+  }
   const ext = path.extname(String(doc.stored_name));
   const storedName = `${Date.now()}-${Math.round(Math.random() * 1e6)}${ext}`;
   fs.copyFileSync(storedFilePath(String(doc.stored_name)), path.join(FILES_DIR, storedName));
@@ -1389,7 +1400,7 @@ router.post('/groups/:id/files', upload.single('file'), (req, res) => {
  * Tai xuong / xem tep dinh kem QUA BAI VIET. Tep ca nhan (mode view) chi mo duoc
  * theo duong nay; tep trong kho thi phai con thay duoc theo quyen cua chinh tep.
  */
-router.get('/attachments/:id/download', (req, res) => {
+router.get('/attachments/:id/download', async (req, res, next) => {
   const attachment = db
     .prepare(
       `SELECT a.*, d.stored_name, d.file_name, d.mime, d.deleted_at AS doc_deleted
@@ -1414,15 +1425,24 @@ router.get('/attachments/:id/download', (req, res) => {
   ) {
     throw new HttpError(404, 'Không tìm thấy tệp');
   }
-  const filePath = storedFilePath(attachment.stored_name);
-  if (!fs.existsSync(filePath)) throw new HttpError(404, 'Tệp không còn trên ổ đĩa');
+  let opened: OpenedFile;
+  try {
+    /* Tep co the nam tren Drive ca nhan cua nguoi tai len (v79). */
+    opened = await openDocumentFile(db, {
+      id: attachment.document_id,
+      stored_name: attachment.stored_name,
+    });
+  } catch (error) {
+    next(error);
+    return;
+  }
   res.type(attachment.mime || 'application/octet-stream');
   if (req.query.inline === '1' && /^(image|video|audio)\//.test(attachment.mime ?? '')) {
     res.setHeader('Cache-Control', 'private, max-age=3600');
-    res.sendFile(filePath);
+    sendOpenedFile(res, next, opened);
     return;
   }
-  res.download(filePath, attachment.file_name);
+  sendOpenedFile(res, next, opened, { downloadName: attachment.file_name });
 });
 
 /** Tab Tai lieu cua nhom: moi tep da dinh kem trong bai + tep tai len nhom. */

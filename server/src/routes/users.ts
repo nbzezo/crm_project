@@ -20,6 +20,7 @@ import {
 import { issueToken } from '../services/auth/tokens.ts';
 import { configuredAppBaseUrl, sendMail } from '../services/email/emailService.ts';
 import { inviteEmail } from '../services/email/templates.ts';
+import { reconcileOwner } from '../services/backup/personalDrive.ts';
 
 const router = Router();
 
@@ -236,6 +237,13 @@ router.patch('/:id', (req, res) => {
     contactId: body.contact_id,
     isActive: body.is_active,
   });
+  /* Khoa tai khoan (nghi viec): tai lieu da chia se nam tren Drive ca nhan cua ho ve may
+     chu ngay (tu ban sao luu), khong doi lan quet ke tiep. Tep trong Drive cua ho giu nguyen. */
+  if (body.is_active === false) {
+    reconcileOwner(db, id).catch((error: unknown) =>
+      console.warn('[personal-drive] Khong doi chieu duoc tai lieu cua tai khoan vua khoa:', error)
+    );
+  }
   res.json(getPublicUser(id));
 });
 

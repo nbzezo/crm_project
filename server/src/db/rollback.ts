@@ -19,6 +19,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 
 /** Phien ban quay lui duoc, va tep SQL tuong ung. Them dan khi co ban moi. */
 const ROLLBACKS: Record<number, string> = {
+  79: 'migrate-v79-rollback.sql',
   78: 'migrate-v78-rollback.sql',
   77: 'migrate-v77-rollback.sql',
   76: 'migrate-v76-rollback.sql',

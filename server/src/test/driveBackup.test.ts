@@ -1,6 +1,7 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Server } from 'node:http';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -178,7 +179,13 @@ globalThis.fetch = async (input: string | URL | Request, init?: RequestInit) => 
     assert.ok(session, 'phien tai len khong ton tai');
     const body = Buffer.from(await new Response(init?.body as ReadableStream).arrayBuffer());
     const file = add({ ...session, content: body });
-    return json({ id: file.id, name: file.name, size: String(body.length) });
+    return json({
+      id: file.id,
+      name: file.name,
+      size: String(body.length),
+      md5Checksum: crypto.createHash('md5').update(body).digest('hex'),
+      webViewLink: `https://drive.google.com/file/d/${file.id}/view`,
+    });
   }
 
   /* --- Tep va thu muc --- */
@@ -1002,6 +1009,194 @@ test('v78: quan tri mo duoc ban sao tren Drive, nguoi dung thi khong', async () 
   await signIn(staff.login, 'mat-khau-test-1');
   assert.equal((await call('GET', `/api/drive-backup/documents/${doc.id}/open`)).status, 403);
   await signInAdmin();
+});
+
+/* ---------- v79: Drive ca nhan cua nguoi tai len ---------- */
+
+async function connectPersonal(): Promise<void> {
+  const start = await call('GET', '/api/personal-drive/oauth/start');
+  assert.equal(start.status, 302);
+  const state = new URL(start.location).searchParams.get('state');
+  assert.ok(state, 'phai sang trang dang nhap Google');
+  const back = await call(
+    'GET',
+    `/api/personal-drive/oauth/callback?code=ma-tu-google&state=${state}`
+  );
+  assert.equal(new URL(back.location).searchParams.get('drive'), 'connected');
+}
+
+const documentRow = (id: number) =>
+  db.prepare(`SELECT * FROM documents WHERE id = ?`).get(id) as {
+    storage: string;
+    stored_name: string;
+    personal_drive_file_id: string | null;
+    personal_drive_link: string | null;
+    personal_drive_missing_at: string | null;
+  };
+
+async function downloadText(id: number): Promise<{ status: number; text: string }> {
+  const res = await realFetch(`${baseUrl}/api/documents/${id}/download`, { headers: { cookie } });
+  return { status: res.status, text: await res.text() };
+}
+
+/** Nhan vien moi, tai mot tep len va cho ban sao luu len Drive quan tri. */
+async function staffWithBackedUpDocument(name: string, fileName: string, content: string) {
+  const staff = await staffUser(name);
+  await signIn(staff.login, 'mat-khau-test-1');
+  const id = await uploadDocument(fileName, content);
+  await runDriveFileSync(db);
+  assert.ok(fileByName(storedNameOf(id)), 'tep da co ban sao luu');
+  return { staff, id };
+}
+
+test('v79: chuyen tep cua minh len Drive ca nhan, tai ve van duoc, dua ve may chu', async () => {
+  const { staff, id } = await staffWithBackedUpDocument('Vũ Thị Giang', 'hop-dong.txt', 'HD 2026');
+  const status = (await call('GET', '/api/personal-drive/status')).data;
+  assert.equal(status.available, true);
+  assert.equal(status.connected, false);
+  assert.equal((await call('POST', `/api/documents/${id}/personal-drive`)).status, 400);
+
+  await connectPersonal();
+  await signInAdmin();
+  const missingBefore = (await config()).missing_on_disk;
+  await signIn(staff.login, 'mat-khau-test-1');
+  const moved = await call('POST', `/api/documents/${id}/personal-drive`);
+  assert.equal(moved.status, 200);
+  assert.equal(moved.data.storage, 'personal');
+  assert.equal(moved.data.personal_drive_link, null, 'link Drive ca nhan khong lo qua API');
+  const row = documentRow(id);
+  const open = await call('GET', `/api/documents/${id}/personal-drive/open`);
+  assert.equal(open.location, row.personal_drive_link, 'chu tep mo duoc tren Drive');
+  assert.equal(row.storage, 'personal');
+  assert.match(String(row.personal_drive_link), /drive\.google\.com/);
+  assert.equal(fs.existsSync(path.join(FILES_DIR, row.stored_name)), false, 'xoa ban may chu');
+  const personal = drive.files.get(String(row.personal_drive_file_id));
+  assert.equal(personal?.content.toString(), 'HD 2026');
+  assert.equal(folderPath(personal), 'WorkFlow CRM/_Chưa gắn khách hàng');
+  assert.ok(fileByName(row.stored_name), 'ban sao luu cua quan tri van con');
+
+  assert.deepEqual(await downloadText(id), { status: 200, text: 'HD 2026' });
+  assert.equal(
+    fs.readdirSync(path.join(FILES_DIR, '.tmp')).filter((f) => f.startsWith('open-')).length,
+    0,
+    'khong de lai tep tam'
+  );
+  /* Ban sao tren may chu da xoa nhung KHONG tinh la "tep mat" can khoi phuc. */
+  await signInAdmin();
+  assert.equal(
+    (await call('POST', `/api/documents/${id}/personal-drive`)).status,
+    403,
+    'chi nguoi tai len moi chuyen duoc'
+  );
+  assert.equal(
+    (await call('POST', `/api/documents/${id}/return-to-server`)).status,
+    403,
+    'chu tep con doc duoc Drive thi nguoi khac khong keo ve'
+  );
+  assert.equal(
+    (await call('GET', `/api/documents/${id}/personal-drive/open`)).status,
+    403,
+    'chi chu tep mo duoc tren Drive'
+  );
+  assert.equal((await config()).missing_on_disk, missingBefore);
+
+  await signIn(staff.login, 'mat-khau-test-1');
+  const back = await call('POST', `/api/documents/${id}/return-to-server`);
+  assert.equal(back.status, 200);
+  assert.equal(documentRow(id).storage, 'server');
+  assert.equal(fs.readFileSync(path.join(FILES_DIR, row.stored_name), 'utf8'), 'HD 2026');
+  assert.equal(drive.files.has(String(row.personal_drive_file_id)), false, 'xoa ban Drive ca nhan');
+});
+
+test('v79: tep tren Drive ca nhan mat: rieng tu dung ban sao luu, da chia se ve may chu', async () => {
+  const { staff, id: privateId } = await staffWithBackedUpDocument(
+    'Hoàng Văn Hải',
+    'rieng-tu.txt',
+    'noi dung rieng'
+  );
+  const sharedId = await uploadDocument('chia-se.txt', 'noi dung chia se');
+  await runDriveFileSync(db);
+  await connectPersonal();
+  assert.equal((await call('POST', `/api/documents/${privateId}/personal-drive`)).status, 200);
+  assert.equal((await call('POST', `/api/documents/${sharedId}/personal-drive`)).status, 200);
+  db.prepare(
+    `INSERT INTO share_links (token_hash, entity_type, entity_id) VALUES ('h-v79', 'document', ?)`
+  ).run(sharedId);
+
+  /* Nguoi dung tu xoa tep tren Drive cua ho. */
+  drive.files.delete(String(documentRow(privateId).personal_drive_file_id));
+  drive.files.delete(String(documentRow(sharedId).personal_drive_file_id));
+
+  assert.deepEqual(await downloadText(privateId), { status: 200, text: 'noi dung rieng' });
+  assert.equal(documentRow(privateId).storage, 'personal');
+  assert.ok(documentRow(privateId).personal_drive_missing_at);
+
+  assert.deepEqual(await downloadText(sharedId), { status: 200, text: 'noi dung chia se' });
+  assert.equal(documentRow(sharedId).storage, 'server', 'tai lieu da chia se ve may chu');
+
+  await signInAdmin();
+  const warning = (await notifications()).find((n) => n.key === `docdrive-${privateId}`);
+  assert.equal(warning?.title, 'Tài liệu trên Drive cá nhân không đọc được');
+  assert.match(String(warning?.body), /Hoàng Văn Hải/);
+  assert.equal((await config()).personal_drive_unreadable, 1);
+
+  /* Nguoi co quyen xem dua tai lieu rieng tu ve may chu. */
+  const listed = (await call('GET', `/api/documents?id=${privateId}`)).data as unknown as {
+    personal_unavailable: number;
+  }[];
+  assert.equal(listed[0]?.personal_unavailable, 1);
+  assert.equal((await call('POST', `/api/documents/${privateId}/return-to-server`)).status, 200);
+  assert.equal(documentRow(privateId).storage, 'server');
+  assert.equal(
+    (await notifications()).some((n) => n.key === `docdrive-${privateId}`),
+    false,
+    'het canh bao'
+  );
+  await signIn(staff.login, 'mat-khau-test-1');
+});
+
+test('v79: ngat ket noi hoac bi khoa: tai lieu da chia se ve may chu, rieng tu de nguyen', async () => {
+  const { staff, id: privateId } = await staffWithBackedUpDocument(
+    'Ngô Thị Lan',
+    'ke-hoach.txt',
+    'ke hoach'
+  );
+  const sharedId = await uploadDocument('bao-gia.txt', 'bao gia');
+  await runDriveFileSync(db);
+  await connectPersonal();
+  for (const id of [privateId, sharedId]) {
+    assert.equal((await call('POST', `/api/documents/${id}/personal-drive`)).status, 200);
+  }
+  db.prepare(
+    `INSERT INTO share_links (token_hash, entity_type, entity_id) VALUES ('h-v79-2', 'document', ?)`
+  ).run(sharedId);
+  const personalFile = String(documentRow(privateId).personal_drive_file_id);
+
+  const res = await call('POST', '/api/personal-drive/disconnect');
+  assert.equal(res.status, 200);
+  assert.equal(res.data.connected, false);
+  assert.equal(res.data.returned, 1);
+  assert.equal(documentRow(sharedId).storage, 'server');
+  assert.equal(
+    fs.readFileSync(path.join(FILES_DIR, documentRow(sharedId).stored_name), 'utf8'),
+    'bao gia'
+  );
+  assert.equal(documentRow(privateId).storage, 'personal');
+  assert.ok(drive.files.has(personalFile), 'khong xoa tep trong Drive cua nguoi dung');
+  assert.deepEqual(await downloadText(privateId), { status: 200, text: 'ke hoach' });
+
+  /* Ket noi lai, roi bi khoa tai khoan: tai lieu rieng tu nam yen, xem van duoc. */
+  await connectPersonal();
+  assert.equal(documentRow(privateId).personal_drive_missing_at, null);
+  await signInAdmin();
+  const userId = (
+    db.prepare(`SELECT id FROM users WHERE username = ?`).get(staff.login) as { id: number }
+  ).id;
+  assert.equal((await call('PATCH', `/api/users/${userId}`, { is_active: false })).status, 200);
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  assert.equal(documentRow(privateId).storage, 'personal');
+  assert.ok(documentRow(privateId).personal_drive_missing_at, 'chu tep bi khoa');
+  assert.deepEqual(await downloadText(privateId), { status: 200, text: 'ke hoach' });
 });
 
 test('ngat ket noi: xoa token, thu hoi phia Google, giu thu muc de noi lai', async () => {

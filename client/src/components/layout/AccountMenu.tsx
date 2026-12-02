@@ -8,6 +8,7 @@ import {
   Palette,
   UserCog,
 } from 'lucide-react';
+import { useSearchParams } from 'react-router';
 import { Popover, PopoverItem, usePopover } from '../common/Popover';
 import { Modal } from '../common/Modal';
 import { focusRing } from '../common/ui';
@@ -16,6 +17,7 @@ import { useAuthStore } from '../../stores/authStore';
 import { ThemeOptionItems, useThemeLabel } from './ThemeToggle';
 import { useLockStore } from '../../stores/lockStore';
 import { useMusicStore } from '../../stores/musicStore';
+import { useUiStore } from '../../stores/uiStore';
 
 const AccountSettings = lazy(() =>
   import('../settings/AccountSettings').then((m) => ({ default: m.AccountSettings }))
@@ -62,6 +64,23 @@ export function AccountMenu() {
   useEffect(() => {
     if (!pop.open) setThemeOpen(false);
   }, [pop.open]);
+
+  /* Quay ve tu dang nhap Google Drive ca nhan (`/?account=drive&drive=...`): mo lai hop
+     thoai Tai khoan, bao ket qua mot lan roi xoa tham so khoi URL. */
+  const [params, setParams] = useSearchParams();
+  const pushToast = useUiStore((s) => s.pushToast);
+  useEffect(() => {
+    if (params.get('account') !== 'drive') return;
+    const failure = params.get('drive_error');
+    if (params.get('drive') === 'connected') {
+      pushToast('Đã kết nối Google Drive của bạn.', 'success');
+    }
+    if (failure) pushToast(failure, 'error');
+    const next = new URLSearchParams(params);
+    for (const key of ['account', 'drive', 'drive_error']) next.delete(key);
+    setParams(next, { replace: true });
+    setAccountOpen(true);
+  }, [params, setParams, pushToast]);
 
   const name = user?.full_name ?? user?.username ?? '';
   const email = user?.email ?? null;

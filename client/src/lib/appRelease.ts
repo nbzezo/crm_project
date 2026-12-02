@@ -18,6 +18,19 @@ export const APP_UPDATED_AT = '2026-12-02';
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    version: '1.49.0',
+    date: '2026-12-02',
+    title: 'Lưu tài liệu trên Google Drive của chính bạn',
+    changes: [
+      'Menu tài khoản → Tài khoản có thêm mục "Google Drive của tôi": đăng nhập Google qua trình duyệt để kết nối Drive riêng. Tệp được xếp trong thư mục WorkFlow CRM / Khách hàng (kèm mã số thuế).',
+      'Người tải tệp lên chuyển được tệp của mình lên Drive cá nhân bằng lệnh "Chuyển lên Drive của tôi" trong menu "…", hoặc chọn nhiều tệp rồi chuyển một lượt. CRM kiểm tra kích thước và mã băm khớp rồi mới xóa bản trên máy chủ.',
+      'Tệp trên Drive của bạn có nhãn đám mây trong Thư viện tài liệu và lệnh "Mở trên Google Drive"; chỉ bạn thấy hai thứ này. Đồng nghiệp có quyền vẫn tải về, tải ZIP, xem qua link chia sẻ và Bảng tin như cũ.',
+      'Lệnh "Đưa về máy chủ" đưa tệp từ Drive của bạn trở lại máy chủ. Đổi khách hàng của tài liệu thì tệp tự chuyển sang thư mục khách hàng mới trên Drive.',
+      'Ngắt kết nối Google, bị khóa tài khoản hoặc tệp bị xóa khỏi Drive: tài liệu đã chia sẻ với người khác tự về máy chủ; tài liệu riêng tư vẫn tải về được, và cấp trên hoặc người phụ trách bấm "Khôi phục tài liệu" để đưa hẳn về máy chủ. Tệp trên Drive cá nhân không bị xóa.',
+      'Quản trị viên: Cài đặt → Sao lưu hiện thêm URI chuyển hướng cho Drive cá nhân — cần thêm URI này vào OAuth client trên Google Cloud thì nhân viên mới kết nối được. Tệp trên Drive cá nhân không đọc được sẽ báo trong chuông thông báo.',
+    ],
+  },
+  {
     version: '1.48.0',
     date: '2026-12-02',
     title: 'Sao lưu tài liệu lên Google Drive ngay khi tải lên, yêu cầu khôi phục tài liệu đã xóa',

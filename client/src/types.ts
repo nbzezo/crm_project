@@ -691,6 +691,11 @@ export interface CrmDocument {
   deleted_at: string | null;
   created_at: string;
   updated_at: string | null;
+  owner_contact_id?: number | null;
+  /** 1.49.0: 'personal' = tệp nằm trên Google Drive của người tải lên. */
+  storage?: 'server' | 'personal';
+  /** 1 khi chủ tệp không còn đọc được Drive — người có quyền xem kéo tệp về máy chủ. */
+  personal_unavailable?: number;
 }
 
 export interface Interaction {

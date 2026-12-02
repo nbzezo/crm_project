@@ -49,6 +49,9 @@ interface DriveConfig {
   email_client_available: boolean;
   google_redirect_uri: string;
   app_base_url_set: boolean;
+  personal_redirect_uri: string;
+  personal_drive_documents: number;
+  personal_drive_unreadable: number;
 }
 
 const QUERY_KEY = ['drive-backup', 'config'];
@@ -420,6 +423,28 @@ export function DriveBackupSettings() {
           {saved.app_base_url_set ? null : (
             <p className="mt-1 text-xs text-tr-warning">{t.driveBackup.redirectWarn}</p>
           )}
+        </div>
+
+        <div>
+          <Field
+            label="URI chuyển hướng cho Drive cá nhân của nhân viên"
+            hint="Thêm cả URI này vào cùng OAuth client trên Google Cloud để nhân viên kết nối được Google Drive của riêng họ."
+          >
+            <Input
+              readOnly
+              value={saved.personal_redirect_uri}
+              onFocus={(e) => e.currentTarget.select()}
+            />
+          </Field>
+          <p className="mt-1 text-xs text-tr-subtle">
+            Tài liệu đang nằm trên Drive cá nhân: {saved.personal_drive_documents}
+            {saved.personal_drive_unreadable > 0 ? (
+              <span className="text-tr-warning">
+                {' '}
+                — {saved.personal_drive_unreadable} tệp không đọc được, CRM đang dùng bản sao lưu
+              </span>
+            ) : null}
+          </p>
         </div>
 
         {saved.email_client_available && !saved.has_google_client_secret ? (

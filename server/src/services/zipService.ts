@@ -1,9 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Response } from 'express';
-import { storedFilePath } from '../lib/storedFile.ts';
+import { db } from '../db/connection.ts';
+import { openDocumentFile } from './backup/personalDrive.ts';
 
 export interface ZipDocument {
+  id: number;
   file_name: string;
   stored_name: string;
 }
@@ -82,9 +84,15 @@ export async function sendDocumentsZip(res: Response, documents: ZipDocument[]):
   let offset = 0;
 
   for (const document of documents) {
-    const filePath = storedFilePath(document.stored_name);
-    if (!fs.existsSync(filePath)) continue;
-    const data = await fs.promises.readFile(filePath);
+    /* Tep co the nam tren Drive ca nhan (v79): mo qua mot cho chung. Mat thi bo qua. */
+    const opened = await openDocumentFile(db, document).catch(() => null);
+    if (!opened) continue;
+    let data: Buffer;
+    try {
+      data = await fs.promises.readFile(opened.path);
+    } finally {
+      opened.release();
+    }
     const name = Buffer.from(safeUniqueName(document.file_name, used), 'utf8');
     const checksum = crc32(data);
     const stamp = dosDateTime();

@@ -297,6 +297,14 @@ function reinsertDocument(db: Database, snapshot: Record<string, unknown>): numb
   }
   values.deleted_at = null;
   delete values.updated_at;
+  /* Khoi phuc luon ve MAY CHU (tep lay tu ban sao luu), du luc xoa no nam o Drive ca nhan. */
+  if ('storage' in values) {
+    values.storage = 'server';
+    values.personal_drive_user_id = null;
+    values.personal_drive_file_id = null;
+    values.personal_drive_link = null;
+    values.personal_drive_missing_at = null;
+  }
 
   const names = Object.keys(values);
   const info = db

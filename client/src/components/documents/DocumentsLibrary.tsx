@@ -3,7 +3,11 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { Link, useSearchParams } from 'react-router';
 import {
   ArchiveRestore,
+  Cloud,
   CloudCog,
+  CloudDownload,
+  CloudUpload,
+  ExternalLink,
   Download,
   FilePenLine,
   FileText,
@@ -41,6 +45,8 @@ import type { Contract, CrmDocument, Customer, Deal, Quotation } from '../../typ
 import { pickLabel, pickOptions } from '../../lib/crmConfig';
 import { useScope } from '../../lib/permissions';
 import { DeletedDocumentsSection } from './DeletedDocumentsSection';
+import { useMyContactId } from '../../stores/authStore';
+import { usePersonalDriveStatus } from '../settings/PersonalDriveSettings';
 
 type PendingAction = { type: 'trash' | 'permanent'; ids: number[] } | null;
 
@@ -62,13 +68,22 @@ function fileExt(fileName: string): string {
  */
 function DocumentRowMenu({
   document,
+  isOwner,
+  driveConnected,
   onEdit,
   onTrash,
+  onMoveToDrive,
+  onReturnToServer,
 }: {
   document: CrmDocument;
+  isOwner: boolean;
+  driveConnected: boolean;
   onEdit: () => void;
   onTrash: () => void;
+  onMoveToDrive: () => void;
+  onReturnToServer: () => void;
 }) {
+  const onPersonalDrive = document.storage === 'personal';
   const menu = usePopover();
   const openTaskComposer = useUiStore((state) => state.openTaskComposer);
   /* Ban sao tren Drive chi quan tri sao luu thay (nguoi dung khong biet no ton tai). */
@@ -123,6 +138,40 @@ function DocumentRowMenu({
               draftTitle: `Xử lý tài liệu: ${document.name}`,
             })
           )}
+          {/* Drive ca nhan (1.49.0): chi nguoi tai len mo / chuyen / dua ve. Nguoi khac
+              chi thay "Khoi phuc tai lieu" khi chu tep khong con doc duoc Drive. */}
+          {isOwner &&
+            onPersonalDrive &&
+            item(<ExternalLink size={16} aria-hidden="true" />, 'Mở trên Google Drive', () =>
+              window.open(
+                `/api/documents/${document.id}/personal-drive/open`,
+                '_blank',
+                'noopener,noreferrer'
+              )
+            )}
+          {isOwner &&
+            !onPersonalDrive &&
+            driveConnected &&
+            item(
+              <CloudUpload size={16} aria-hidden="true" />,
+              'Chuyển lên Drive của tôi',
+              onMoveToDrive
+            )}
+          {isOwner &&
+            onPersonalDrive &&
+            item(
+              <CloudDownload size={16} aria-hidden="true" />,
+              'Đưa về máy chủ',
+              onReturnToServer
+            )}
+          {!isOwner &&
+            onPersonalDrive &&
+            Boolean(document.personal_unavailable) &&
+            item(
+              <CloudDownload size={16} aria-hidden="true" />,
+              'Khôi phục tài liệu',
+              onReturnToServer
+            )}
           {backupAdmin &&
             item(<CloudCog size={16} aria-hidden="true" />, 'Mở bản sao lưu trên Drive', () =>
               window.open(
@@ -316,6 +365,55 @@ export function DocumentsLibrary({
     },
   });
 
+  const myContactId = useMyContactId();
+  const personalDrive = usePersonalDriveStatus();
+  const driveConnected = Boolean(personalDrive.data?.available && personalDrive.data.connected);
+  const isOwner = (document: CrmDocument) =>
+    myContactId != null && document.owner_contact_id === myContactId;
+
+  const moveToDrive = useMutation({
+    mutationFn: (ids: number[]) =>
+      api.post<{ moved: number; failed: { id: number; error: string }[] }>(
+        '/api/documents/bulk/personal-drive',
+        { ids }
+      ),
+    onSuccess: ({ moved, failed }) => {
+      setSelected([]);
+      void invalidateDocuments();
+      void queryClient.invalidateQueries({ queryKey: ['personal-drive'] });
+      if (moved > 0) pushToast(`Đã chuyển ${moved} tài liệu lên Google Drive của bạn`, 'success');
+      if (failed.length > 0) {
+        pushToast(
+          `${failed.length} tài liệu không chuyển được: ${failed[0]?.error ?? ''}`,
+          'error'
+        );
+      }
+    },
+  });
+
+  const returnToServer = useMutation({
+    mutationFn: (document: CrmDocument) =>
+      api.post(`/api/documents/${document.id}/return-to-server`),
+    onSuccess: (_data, document) => {
+      void invalidateDocuments();
+      void queryClient.invalidateQueries({ queryKey: ['personal-drive'] });
+      pushToast(
+        isOwner(document) ? 'Đã đưa tài liệu về máy chủ' : 'Đã khôi phục tài liệu về máy chủ',
+        'success'
+      );
+    },
+    onError: (error) =>
+      pushToast(error instanceof Error ? error.message : 'Không đưa được tài liệu về', 'error'),
+  });
+
+  /* Chon nhieu: chi tep cua minh, dang o may chu, moi chuyen len Drive ca nhan duoc. */
+  const movableSelected = driveConnected
+    ? documents
+        .filter((document) => selected.includes(document.id))
+        .filter((document) => isOwner(document) && document.storage !== 'personal')
+        .map((document) => document.id)
+    : [];
+
   const bulkUpdate = useMutation({
     mutationFn: () => {
       const payload: Record<string, unknown> = { ids: selected };
@@ -379,8 +477,12 @@ export function DocumentsLibrary({
         <ShareButton entityType="document" entityId={document.id} label={document.name} />
         <DocumentRowMenu
           document={document}
+          isOwner={isOwner(document)}
+          driveConnected={driveConnected}
           onEdit={() => setEditing(document)}
           onTrash={() => setPendingAction({ type: 'trash', ids: [document.id] })}
+          onMoveToDrive={() => moveToDrive.mutate([document.id])}
+          onReturnToServer={() => returnToServer.mutate(document)}
         />
       </>
     ) : (
@@ -406,6 +508,19 @@ export function DocumentsLibrary({
 
   const extBadge = (document: CrmDocument) => {
     const ext = fileExt(document.file_name);
+    /* Chi chu tep thay tep dang nam tren Drive cua minh (Q11). */
+    if (document.storage === 'personal' && isOwner(document)) {
+      return (
+        <span
+          className="inline-flex shrink-0 items-center gap-1 rounded-compact bg-tr-primary/10 px-1.5 py-0.5 text-xs font-bold text-tr-primary"
+          title="Đang nằm trên Google Drive của bạn"
+        >
+          <Cloud size={12} aria-hidden="true" />
+          {ext || 'Drive'}
+          <span className="sr-only"> — trên Google Drive của bạn</span>
+        </span>
+      );
+    }
     return ext ? (
       <span className="shrink-0 rounded-compact bg-tr-surface px-1.5 py-0.5 text-xs font-bold text-tr-subtle">
         {ext}
@@ -546,6 +661,15 @@ export function DocumentsLibrary({
                 >
                   Áp dụng
                 </Button>
+                {movableSelected.length > 0 && (
+                  <Button
+                    size="sm"
+                    disabled={moveToDrive.isPending}
+                    onClick={() => moveToDrive.mutate(movableSelected)}
+                  >
+                    <CloudUpload size={14} /> Chuyển lên Drive của tôi ({movableSelected.length})
+                  </Button>
+                )}
                 <Button
                   size="sm"
                   variant="danger"
