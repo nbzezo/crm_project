@@ -42,7 +42,15 @@ import { LoadMoreSentinel } from '../common/LoadMoreSentinel';
 import { useTaskCounts, type TaskCounts } from '../../hooks/useTaskCounts';
 import { Popover, usePopover } from '../common/Popover';
 import { PAGE_TITLE_CLASS, PageShell } from '../common/PageShell';
-import { Button, ErrorState, focusRing, Segmented, Select, SkeletonRows } from '../common/ui';
+import {
+  AddButton,
+  Button,
+  ErrorState,
+  focusRing,
+  Segmented,
+  Select,
+  SkeletonRows,
+} from '../common/ui';
 import { parseAssigneeFilter } from '../kanban/BoardFilter';
 import { useAssignees } from './AssigneePicker';
 import { TaskQuickAdd } from './TaskQuickAdd';
@@ -812,16 +820,11 @@ export function TasksWorkspace() {
                     ]}
                   />
                 )}
-                <Button
-                  variant="primary"
+                <AddButton
+                  label="Thêm công việc"
                   aria-expanded={adding}
                   onClick={() => setAdding((value) => !value)}
-                >
-                  {/* Duoi sm chi con bieu tuong: chu "Them cong viec" day nut xuong hang rieng,
-                      ton them mot hang tren man vot vat trong khi da co nut Tao o thanh duoi. */}
-                  <Plus size={16} aria-hidden="true" />
-                  <span className="max-sm:sr-only">Thêm công việc</span>
-                </Button>
+                />
               </div>
             </div>
           </header>

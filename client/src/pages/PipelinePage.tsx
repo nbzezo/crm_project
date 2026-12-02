@@ -25,7 +25,7 @@ import { LayoutGrid, List as ListIcon, Plus } from 'lucide-react';
 import { api } from '../api/client';
 import { DealCardBody, SortableDealCard } from '../components/crm/DealCard';
 import {
-  Button,
+  AddButton,
   ColorBadge,
   EmptyState,
   ErrorState,
@@ -400,9 +400,7 @@ export default function PipelinePage() {
                 },
               ]}
             />
-            <Button variant="primary" onClick={() => setForm({ open: true, deal: null })}>
-              <Plus size={16} /> {t.deal.newDeal}
-            </Button>
+            <AddButton label={t.deal.newDeal} onClick={() => setForm({ open: true, deal: null })} />
           </div>
         }
       />

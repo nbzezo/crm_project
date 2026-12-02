@@ -8,7 +8,7 @@ import type {
   ReactNode,
   SelectHTMLAttributes,
 } from 'react';
-import { AlertCircle, CalendarDays, Inbox } from 'lucide-react';
+import { AlertCircle, CalendarDays, Inbox, Plus } from 'lucide-react';
 import { PRIORITY_COLORS, t } from '../../i18n/vi';
 import type { Priority } from '../../types';
 import { STATUS_COLOR_PLACEHOLDER } from '../../theme/palettes';
@@ -59,6 +59,28 @@ export function Button({
       {...props}
       className={`tr-button tr-button-${variant} inline-flex items-center justify-center gap-1.5 rounded-control font-medium transition-[background-color,color,filter,opacity] duration-150 disabled:cursor-not-allowed disabled:opacity-50 ${SIZES[size]} ${VARIANTS[variant]} ${focusRing} ${className}`}
     />
+  );
+}
+
+/* ---------- AddButton ---------- */
+/**
+ * Nut THEM chinh cua trang (1.47.0) — mot kieu cho moi trang: nut primary trong
+ * `PageHeader` actions, nhan day du tu `sm`, chi "Thêm" tren dien thoai (khong
+ * tran ngang, khong thanh nut to ca hang). Ten truy cap luon la nhan day du.
+ */
+export function AddButton({
+  label,
+  className = '',
+  ...props
+}: Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> & { label: string }) {
+  return (
+    <Button variant="primary" aria-label={label} className={`shrink-0 ${className}`} {...props}>
+      <Plus size={16} aria-hidden="true" />
+      <span className="max-sm:hidden">{label}</span>
+      <span className="sm:hidden" aria-hidden="true">
+        Thêm
+      </span>
+    </Button>
   );
 }
 

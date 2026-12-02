@@ -25,6 +25,7 @@ import {
   FileText,
   Info,
   MoreHorizontal,
+  CalendarRange,
   Plus,
   Settings2,
 } from 'lucide-react';
@@ -45,6 +46,7 @@ import { Badge, type BadgeTone } from '../components/common/Badge';
 import { Tabs } from '../components/common/Tabs';
 import { Popover, PopoverItem, usePopover } from '../components/common/Popover';
 import {
+  AddButton,
   Button,
   EmptyState,
   IconButton,
@@ -254,6 +256,7 @@ export default function RevenuePage() {
   /** Tháng đang mở menu "chuyển trạng thái cả cột". */
   const [bulkMonth, setBulkMonth] = useState<number | null>(null);
   const bulkPopover = usePopover();
+  const moreMenu = usePopover();
 
   /* Bộ lọc nghiệp vụ, dùng chung cho bảng, bảng tổng, KPI và file mẫu nhập. */
   const baseFilters = {
@@ -737,42 +740,29 @@ export default function RevenuePage() {
         description={VIEW_DESCRIPTION[view]}
         align="center"
         actions={
-          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
-            <IconButton
-              label="Thao tác doanh thu"
-              className="order-5 justify-self-start md:hidden"
-              onClick={(event) => {
-                setBulkMonth(null);
-                bulkPopover.show(event);
-              }}
-            >
+          <div className="flex items-center gap-2">
+            {/* Dien thoai: thao tac phu gom vao menu "…", chi con nut Them chinh (1.47.0). */}
+            <div className="flex items-center gap-2 max-md:hidden">
+              <a
+                href="/api/export/revenues.csv"
+                className={`inline-flex items-center gap-1.5 rounded-control px-3 py-1.5 text-sm font-medium text-tr-subtle transition hover:bg-tr-hover ${focusRing}`}
+              >
+                <Download size={16} aria-hidden="true" /> Xuất CSV
+              </a>
+              <Button onClick={() => setImportOpen(true)}>
+                <FileSpreadsheet size={16} aria-hidden="true" /> Nhập Excel
+              </Button>
+              <Button onClick={() => setCatalogOpen(true)}>
+                <Settings2 size={16} aria-hidden="true" /> {t.service.manage}
+              </Button>
+            </div>
+            <IconButton label="Thao tác doanh thu" className="md:hidden" onClick={moreMenu.show}>
               <MoreHorizontal size={16} aria-hidden="true" />
             </IconButton>
-            <a
-              href="/api/export/revenues.csv"
-              className={`order-4 inline-flex items-center gap-1.5 rounded-control px-3 py-1.5 text-sm font-medium text-tr-subtle transition hover:bg-tr-hover sm:order-none ${focusRing}`}
-            >
-              <Download size={16} aria-hidden="true" /> Xuất CSV
-            </a>
-            <Button
-              className="order-2 w-full sm:order-none sm:w-auto"
-              onClick={() => setImportOpen(true)}
-            >
-              <FileSpreadsheet size={16} aria-hidden="true" /> Nhập Excel
-            </Button>
-            <Button
-              className="order-3 w-full sm:order-none sm:w-auto"
-              onClick={() => setCatalogOpen(true)}
-            >
-              <Settings2 size={16} aria-hidden="true" /> {t.service.manage}
-            </Button>
-            <Button
-              variant="primary"
-              className="order-1 col-span-2 w-full sm:order-none sm:col-span-1 sm:w-auto"
+            <AddButton
+              label={t.revenue.newLine}
               onClick={() => setLineForm({ open: true, line: null })}
-            >
-              <Plus size={16} aria-hidden="true" /> {t.revenue.newLine}
-            </Button>
+            />
           </div>
         }
       />
@@ -1293,6 +1283,54 @@ export default function RevenuePage() {
             )}
           </>
         )}
+
+        {/* Menu "…" tren dien thoai: thao tac phu cua trang. */}
+        <Popover
+          open={moreMenu.open}
+          anchor={moreMenu.anchor}
+          onClose={moreMenu.close}
+          title="Thao tác doanh thu"
+          width={240}
+        >
+          <PopoverItem
+            icon={<FileSpreadsheet size={16} aria-hidden="true" />}
+            onClick={() => {
+              moreMenu.close();
+              setImportOpen(true);
+            }}
+          >
+            Nhập Excel
+          </PopoverItem>
+          <PopoverItem
+            icon={<Settings2 size={16} aria-hidden="true" />}
+            onClick={() => {
+              moreMenu.close();
+              setCatalogOpen(true);
+            }}
+          >
+            {t.service.manage}
+          </PopoverItem>
+          <PopoverItem
+            icon={<Download size={16} aria-hidden="true" />}
+            onClick={() => {
+              moreMenu.close();
+              window.location.href = '/api/export/revenues.csv';
+            }}
+          >
+            Xuất CSV
+          </PopoverItem>
+          <PopoverItem
+            icon={<CalendarRange size={16} aria-hidden="true" />}
+            onClick={() => {
+              const anchor = moreMenu.anchor;
+              moreMenu.close();
+              setBulkMonth(null);
+              bulkPopover.showAt(anchor);
+            }}
+          >
+            Chuyển trạng thái theo tháng
+          </PopoverItem>
+        </Popover>
 
         {/* Chuyển trạng thái toàn bộ một tháng */}
         <Popover

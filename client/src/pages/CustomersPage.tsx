@@ -32,6 +32,7 @@ import {
   type CustomerSmartView,
 } from '../components/crm/customerInsights';
 import {
+  AddButton,
   Button,
   ColorBadge,
   EmptyState,
@@ -234,13 +235,7 @@ export default function CustomersPage() {
         title="Khách hàng"
         description="Các tổ chức loại Khách hàng đang tham gia CRM, cơ hội và hoạt động chăm sóc"
         className="mb-5"
-        actions={
-          <Button variant="primary" className="shrink-0" onClick={() => setCreating(true)}>
-            <Plus size={16} aria-hidden="true" />
-            <span className="hidden sm:inline">Thêm khách hàng</span>
-            <span className="sm:hidden">Thêm</span>
-          </Button>
-        }
+        actions={<AddButton label="Thêm khách hàng" onClick={() => setCreating(true)} />}
       />
 
       {isLoading ? (

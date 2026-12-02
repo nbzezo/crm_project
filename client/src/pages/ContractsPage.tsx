@@ -18,6 +18,7 @@ import { LG_QUERY, useMediaQuery } from '../lib/useMediaQuery';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
 import { Popover, PopoverItem } from '../components/common/Popover';
 import {
+  AddButton,
   Button,
   ColorBadge,
   EmptyState,
@@ -158,7 +159,21 @@ export default function ContractsPage() {
 
   return (
     <PageShell>
-      <PageHeader description="Hợp đồng đã ký, giá trị và lịch gia hạn." />
+      <PageHeader
+        description="Hợp đồng đã ký, giá trị và lịch gia hạn."
+        actions={
+          <div className="flex items-center gap-2">
+            <Button
+              aria-label="Tải hợp đồng (AI điền)"
+              onClick={() => setForm({ open: true, upload: true })}
+            >
+              <Sparkles size={16} aria-hidden="true" />
+              <span className="max-sm:hidden">Tải hợp đồng (AI điền)</span>
+            </Button>
+            <AddButton label="Thêm hợp đồng" onClick={() => setForm({ open: true })} />
+          </div>
+        }
+      />
       {/* FR-REN-01: danh sách hợp đồng sắp hết hạn theo 3 mốc — panel gọn, ưu tiên mật độ thông tin.
           Khi KHONG co hop dong nao sap het han, khoi nay thu thanh mot dong chu
           nho thay vi giu nguyen mot the cao ~100px chi de noi "khong co gi":
@@ -252,12 +267,6 @@ export default function ContractsPage() {
             ))}
           </Select>
         </div>
-        <Button className="ml-auto" onClick={() => setForm({ open: true, upload: true })}>
-          <Sparkles size={16} /> Tải hợp đồng (AI điền)
-        </Button>
-        <Button variant="primary" onClick={() => setForm({ open: true })}>
-          <Plus size={16} /> Thêm hợp đồng
-        </Button>
       </div>
 
       {isLoading ? (
