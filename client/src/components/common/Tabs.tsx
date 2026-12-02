@@ -88,7 +88,7 @@ export function Tabs<T extends string>({
       className={
         vertical
           ? `tr-tabs flex flex-col gap-0.5 ${className}`
-          : `tr-tabs tr-scroll flex flex-nowrap gap-1 overflow-x-auto border-b border-tr-border ${className}`
+          : `tr-tabs tr-scroll tr-scroll-x-fade flex flex-nowrap gap-1 overflow-x-auto border-b border-tr-border ${className}`
       }
     >
       {items.map((item, index) => {

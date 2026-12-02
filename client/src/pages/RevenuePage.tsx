@@ -782,7 +782,9 @@ export default function RevenuePage() {
 
       {/* Ba màn hình: Tổng / Mới + Mở rộng / Nền — mỗi màn hình có đường dẫn riêng. */}
       <div className="flex flex-wrap items-center gap-2">
-        <div className="max-w-full overflow-x-auto [&>div]:flex-nowrap">
+        {/* Tren dien thoai 5 nut khong vua mot hang: cuon ngang, mep phai mo dan khi
+            con muc phia sau (tr-scroll-x-fade) de nguoi dung biet con "Doanh thu nền"… */}
+        <div className="tr-scroll tr-scroll-x-fade max-w-full overflow-x-auto [&>div]:flex-nowrap">
           <Segmented
             label="Màn hình doanh thu"
             value={view}
@@ -799,7 +801,8 @@ export default function RevenuePage() {
 
       {/* Thanh lọc: năm, tìm kiếm, bộ lọc nghiệp vụ */}
       <div className="grid grid-cols-2 items-center gap-2 rounded-panel border border-tr-border bg-tr-panel p-2.5 sm:flex sm:flex-wrap">
-        <div className="order-2 w-full sm:order-none sm:w-28">
+        {/* min-w-36: sm:w-28 cu chi du cho "Năm 202" — so cuoi bi mui ten o chon che. */}
+        <div className="order-2 w-full sm:order-none sm:w-auto sm:min-w-36">
           <Select
             value={year}
             onChange={(e) => setYear(Number(e.target.value))}
