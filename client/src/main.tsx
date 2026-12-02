@@ -98,7 +98,7 @@ const router = createBrowserRouter([
       {
         path: 'boards',
         element: <BoardsPage />,
-        handle: { permission: 'boards:read', title: t.nav.boards },
+        handle: { permission: 'boards:read', title: t.nav.boards, visibleHeading: true },
       },
       {
         path: 'boards/:boardId',
@@ -107,6 +107,8 @@ const router = createBrowserRouter([
           permission: 'boards:read',
           title: 'Chi tiết luồng việc',
           mobileChrome: 'no-topbar',
+          /* Chua co h1 nhin thay (nen bang chiem ca trang) — giu h1 an cua App.tsx. */
+          visibleHeading: false,
         },
       },
       {
@@ -132,18 +134,22 @@ const router = createBrowserRouter([
       {
         path: 'pipeline-health',
         element: <PipelineHealthPage />,
-        handle: { permission: 'report.sales:read', title: t.nav.pipelineHealth },
+        handle: {
+          permission: 'report.sales:read',
+          title: t.nav.pipelineHealth,
+          visibleHeading: true,
+        },
       },
       {
         path: 'contracts',
         element: <ContractsPage />,
-        handle: { permission: 'contracts:read', title: t.nav.contracts },
+        handle: { permission: 'contracts:read', title: t.nav.contracts, visibleHeading: true },
       },
       {
         /* Ba màn hình: /revenue (tổng), /revenue/new (Mới + Mở rộng), /revenue/base (Nền). */
         path: 'revenue/:view?',
         element: <RevenuePage />,
-        handle: { permission: 'revenues:read', title: t.nav.revenue },
+        handle: { permission: 'revenues:read', title: t.nav.revenue, visibleHeading: true },
       },
       {
         path: 'documents',
@@ -157,24 +163,24 @@ const router = createBrowserRouter([
       {
         path: 'calendar',
         element: <CalendarPage />,
-        handle: { permission: 'tasks:read', title: t.nav.calendar },
+        handle: { permission: 'tasks:read', title: t.nav.calendar, visibleHeading: false },
       },
       {
         path: 'timeline',
         element: <TimelinePage />,
-        handle: { permission: 'tasks:read', title: t.nav.timeline },
+        handle: { permission: 'tasks:read', title: t.nav.timeline, visibleHeading: true },
       },
       // Bảng tính đã gộp vào trang Công việc — giữ đường dẫn cũ để link cũ không hỏng
       { path: 'table', element: <Navigate to="/tasks" replace /> },
       {
         path: 'reports',
         element: <ReportsPage />,
-        handle: { permission: 'report.tasks:read', title: t.nav.reports },
+        handle: { permission: 'report.tasks:read', title: t.nav.reports, visibleHeading: true },
       },
       {
         path: 'performance',
         element: <PerformancePage />,
-        handle: { permission: 'report.tasks:read', title: t.nav.performance },
+        handle: { permission: 'report.tasks:read', title: t.nav.performance, visibleHeading: true },
       },
       {
         path: 'tasks',
@@ -199,7 +205,7 @@ const router = createBrowserRouter([
       {
         path: 'org-directory',
         element: <OrgDirectoryPage />,
-        handle: { permission: 'contacts:read', title: t.nav.orgDirectory },
+        handle: { permission: 'contacts:read', title: t.nav.orgDirectory, visibleHeading: false },
       },
       {
         /* Moi nguoi dang nhap deu co danh ba rieng — khong dat `permission`. */
@@ -210,18 +216,35 @@ const router = createBrowserRouter([
       {
         path: 'ai',
         element: <AiWorkspacePage />,
-        handle: { permission: 'ai:read', title: t.nav.ai, hideQuickCreate: true },
+        handle: {
+          permission: 'ai:read',
+          title: t.nav.ai,
+          hideQuickCreate: true,
+          visibleHeading: true,
+        },
       },
       /* "Đã chia sẻ" da chuyen vao Cai dat — giu duong dan cu de link cu khong hong. */
       { path: 'shares', element: <Navigate to="/settings?tab=shares" replace /> },
       { path: 'notes', element: <NotesRedirect /> },
-      { path: 'settings', element: <SettingsPage />, handle: { title: t.nav.settings } },
+      {
+        path: 'settings',
+        element: <SettingsPage />,
+        handle: { title: t.nav.settings, visibleHeading: true },
+      },
       /* Huong dan khong khai `permission`: ai dang nhap cung doc duoc, cac bai
          danh cho quan tri bi loc ngay trong trang theo quyen cua nguoi doc. */
-      { path: 'huong-dan', element: <GuidePage />, handle: { title: t.nav.guide } },
+      {
+        path: 'huong-dan',
+        element: <GuidePage />,
+        handle: { title: t.nav.guide, visibleHeading: true },
+      },
       /* URL khong khop: dat lam route con de van nam trong khung app — nguoi dung
          lac duong khong bi mat luon thanh dieu huong de tim duong ra. */
-      { path: '*', element: <NotFoundPage />, handle: { title: 'Không tìm thấy trang' } },
+      {
+        path: '*',
+        element: <NotFoundPage />,
+        handle: { title: 'Không tìm thấy trang', visibleHeading: true },
+      },
     ],
   },
 ]);
