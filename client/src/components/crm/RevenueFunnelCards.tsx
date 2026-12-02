@@ -2,6 +2,7 @@ import { ChevronRight } from 'lucide-react';
 import { REVENUE_STAGE_COLORS, t } from '../../i18n/vi';
 import { formatShare, formatVND, formatVNDShort } from '../../lib/format';
 import type { RevenueStage } from '../../types';
+import { StatTile } from '../common/StatTile';
 
 interface RevenueFunnelTotal {
   amount: number;
@@ -62,26 +63,17 @@ export function RevenueFunnelCards({
     return (
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {stageCards.map((card) => (
-          <div key={card.key} className="rounded-panel border border-tr-border bg-tr-panel p-3">
-            <div className="flex items-center gap-1.5 text-xs font-medium text-tr-subtle">
-              {card.color && (
-                <span
-                  className="inline-block h-2.5 w-2.5 rounded-compact"
-                  style={{ backgroundColor: card.color }}
-                  aria-hidden="true"
-                />
-              )}
-              {card.label}
-            </div>
-            <div className="mt-1 font-semibold tabular-nums text-tr-text">
-              {formatVND(card.value)}
-            </div>
-            {card.key === 'amount' && (
-              <div className="mt-1 text-xs text-tr-muted">
-                {t.revenue.forecast} {formatVNDShort(total.forecast)}
-              </div>
-            )}
-          </div>
+          <StatTile
+            key={card.key}
+            size="sm"
+            label={<SwatchLabel color={card.color}>{card.label}</SwatchLabel>}
+            value={formatVND(card.value)}
+            sub={
+              card.key === 'amount'
+                ? `${t.revenue.forecast} ${formatVNDShort(total.forecast)}`
+                : undefined
+            }
+          />
         ))}
       </div>
     );
@@ -106,9 +98,36 @@ export function RevenueFunnelCards({
           const isAmount = card.key === 'amount';
           const isRemaining = card.key === 'remaining';
           return (
-            <div
+            <StatTile
               key={card.key}
-              className="relative rounded-panel border border-tr-border bg-tr-panel p-3"
+              size="sm"
+              className="relative"
+              title={card.hint}
+              tone={isRemaining ? 'warning' : 'neutral'}
+              label={
+                <SwatchLabel color={card.color} warning={isRemaining}>
+                  {card.label}
+                </SwatchLabel>
+              }
+              value={formatVND(card.value)}
+              sub={
+                isAmount ? (
+                  <>
+                    {variance !== 0 && (
+                      <span
+                        className={`block ${variance > 0 ? 'text-tr-success' : 'text-tr-danger'}`}
+                      >
+                        {variance > 0 ? '↑' : '↓'} {formatVND(Math.abs(variance))} so với kế hoạch
+                      </span>
+                    )}
+                    <span className="block">Kế hoạch: {formatVND(total.forecast)}</span>
+                  </>
+                ) : isRemaining ? (
+                  `${formatShare(remaining, total.amount)} doanh thu chưa thu`
+                ) : (
+                  `${formatShare(card.value, total.amount)} tổng doanh thu`
+                )
+              }
             >
               {i < cards.length - 1 && (
                 <ChevronRight
@@ -117,53 +136,41 @@ export function RevenueFunnelCards({
                   className="pointer-events-none absolute top-1/2 -right-[9px] z-10 hidden -translate-y-1/2 text-tr-muted/40 lg:block"
                 />
               )}
-              <div
-                className="flex items-center gap-1.5 text-xs font-medium text-tr-subtle"
-                title={card.hint}
-              >
-                {isRemaining ? (
-                  <span
-                    className="inline-block h-2.5 w-2.5 rounded-compact bg-tr-warning"
-                    aria-hidden="true"
-                  />
-                ) : (
-                  card.color && (
-                    <span
-                      className="inline-block h-2.5 w-2.5 rounded-compact"
-                      style={{ backgroundColor: card.color }}
-                      aria-hidden="true"
-                    />
-                  )
-                )}
-                {card.label}
-              </div>
-              <div
-                className={`mt-1 text-lg font-semibold tabular-nums ${isRemaining ? 'text-tr-warning' : 'text-tr-text'}`}
-              >
-                {formatVND(card.value)}
-              </div>
-              {isAmount ? (
-                <div className="mt-1 space-y-0.5 text-xs text-tr-muted">
-                  {variance !== 0 && (
-                    <div className={variance > 0 ? 'text-tr-success' : 'text-tr-danger'}>
-                      {variance > 0 ? '↑' : '↓'} {formatVND(Math.abs(variance))} so với kế hoạch
-                    </div>
-                  )}
-                  <div>Kế hoạch: {formatVND(total.forecast)}</div>
-                </div>
-              ) : isRemaining ? (
-                <div className="mt-1 text-xs text-tr-muted">
-                  {formatShare(remaining, total.amount)} doanh thu chưa thu
-                </div>
-              ) : (
-                <div className="mt-1 text-xs text-tr-muted">
-                  {formatShare(card.value, total.amount)} tổng doanh thu
-                </div>
-              )}
-            </div>
+            </StatTile>
           );
         })}
       </div>
     </div>
+  );
+}
+
+/** Nhan o KPI kem o mau giai doan (mau du lieu, giong chu giai bieu do). */
+function SwatchLabel({
+  color,
+  warning = false,
+  children,
+}: {
+  color?: string;
+  warning?: boolean;
+  children: string;
+}) {
+  return (
+    <span className="inline-flex min-w-0 items-center gap-1.5">
+      {warning ? (
+        <span
+          className="inline-block h-2.5 w-2.5 shrink-0 rounded-compact bg-tr-warning"
+          aria-hidden="true"
+        />
+      ) : (
+        color && (
+          <span
+            className="inline-block h-2.5 w-2.5 shrink-0 rounded-compact"
+            style={{ backgroundColor: color }}
+            aria-hidden="true"
+          />
+        )
+      )}
+      <span className="truncate">{children}</span>
+    </span>
   );
 }

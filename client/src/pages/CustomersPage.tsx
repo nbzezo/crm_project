@@ -55,6 +55,7 @@ import { ACCOUNT_STATUS_COLORS, t } from '../i18n/vi';
 import { foldText, formatVND, formatVNDShort } from '../lib/format';
 import type { Customer } from '../types';
 import { StatTile } from '../components/common/StatTile';
+import { CustomerHealthBadge } from '../components/crm/CustomerHealthBadge';
 
 /* Lazy: modal chi tai khi nguoi dung mo. Nhap tinh thi chunk cua no nam
    trong bundle cua trang du phan lon luot xem khong bao gio mo toi. */
@@ -653,7 +654,7 @@ function CustomerTable({
                   </ColorBadge>
                 </td>
                 <td className="px-3 py-3 align-top">
-                  <HealthBadge health={health} />
+                  <CustomerHealthBadge health={health} showReason />
                 </td>
                 <td className="px-3 py-3 text-right align-top">
                   <button
@@ -823,7 +824,7 @@ function CustomerMobileList({
               <div>
                 <p className="text-xs font-semibold text-tr-muted">Sức khỏe</p>
                 <div className="mt-1">
-                  <HealthBadge health={health} />
+                  <CustomerHealthBadge health={health} showReason />
                 </div>
               </div>
               <div>
@@ -912,27 +913,6 @@ function FilterChip({ label, onRemove }: { label: string; onRemove: () => void }
       >
         <X size={14} aria-hidden="true" />
       </button>
-    </span>
-  );
-}
-
-function HealthBadge({ health }: { health: ReturnType<typeof getCustomerHealth> }) {
-  const styles = {
-    good: 'bg-tr-success/10 text-tr-success',
-    attention: 'bg-tr-warning/10 text-tr-warning',
-    risk: 'bg-tr-danger/10 text-tr-danger',
-    new: 'bg-tr-hover text-tr-subtle',
-  };
-  return (
-    <span
-      className={`inline-flex max-w-full flex-col rounded-panel px-2 py-1 text-left ${styles[health.level]}`}
-      title={health.reason}
-    >
-      <span className="text-xs font-semibold">{health.label}</span>
-      {/* Khong dung `opacity-90` o day: muc chu von chi vua du AA tren chinh nen
-          tint 10% cua no, ha them 10% la rot xuong 3,7:1. Phan cap giu bang do
-          dam (semibold vs thuong), khong bang do mo. */}
-      <span className="truncate text-xs">{health.reason}</span>
     </span>
   );
 }

@@ -41,6 +41,7 @@ import { RevenueForecastView } from '../components/crm/RevenueForecastView';
 import { usePermissionCheck } from '../lib/permissions';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
 import { PageHeader, PageShell } from '../components/common/PageShell';
+import { Badge, type BadgeTone } from '../components/common/Badge';
 import { Tabs } from '../components/common/Tabs';
 import { Popover, PopoverItem, usePopover } from '../components/common/Popover';
 import {
@@ -584,7 +585,9 @@ export default function RevenuePage() {
         {line.service_name || <span className="text-tr-muted">— chưa gán —</span>}
       </td>
       <td className="px-3 py-1.5">
-        <StatusChip status={line.status}>{t.serviceStatus[line.status] ?? line.status}</StatusChip>
+        <Badge tone={SERVICE_STATUS_TONE[line.status] ?? 'neutral'} dot>
+          {t.serviceStatus[line.status] ?? line.status}
+        </Badge>
       </td>
       <td
         className="bg-tr-surface px-3 py-1.5 text-right font-semibold tabular-nums text-tr-text"
@@ -1466,27 +1469,13 @@ function recomputeTotals(line: RevenueLine): RevenueLine {
   return { ...line, totals: totalsFromCells(Object.values(line.months)) };
 }
 
-/** Badge trạng thái dùng token semantic để tự đổi theo theme. */
-function StatusChip({ status, children }: { status: ServiceStatus; children: string }) {
-  const classes: Record<ServiceStatus, string> = {
-    using:
-      'border-service-status-using-fg/35 bg-service-status-using-bg text-service-status-using-fg',
-    pending:
-      'border-service-status-pending-fg/35 bg-service-status-pending-bg text-service-status-pending-fg',
-    paused:
-      'border-service-status-paused-fg/35 bg-service-status-paused-bg text-service-status-paused-fg',
-    stopped:
-      'border-service-status-stopped-fg/35 bg-service-status-stopped-bg text-service-status-stopped-fg',
-  };
-  return (
-    <span
-      className={`inline-flex w-fit items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap ${classes[status]}`}
-    >
-      <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
-      {children}
-    </span>
-  );
-}
+/** Trang thai dich vu -> tone y nghia cua `Badge` (1.47.0, thay StatusChip tu dung). */
+const SERVICE_STATUS_TONE: Record<ServiceStatus, BadgeTone> = {
+  using: 'success',
+  pending: 'warning',
+  paused: 'neutral',
+  stopped: 'danger',
+};
 
 function RevenueStageGlyph({ stage }: { stage: RevenueStage }) {
   const Glyph =

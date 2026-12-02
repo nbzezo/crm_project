@@ -21,6 +21,7 @@ import type { Customer, CustomerFull } from '../../types';
 import { Drawer } from '../common/Drawer';
 import { Button, ColorBadge, ErrorState, Skeleton } from '../common/ui';
 import { EntityLabels } from '../labels/EntityLabels';
+import { CustomerHealthBadge } from './CustomerHealthBadge';
 import {
   formatActionDate,
   formatRelativePast,
@@ -177,7 +178,7 @@ function CustomerOverview({ customer }: { customer: CustomerFull }) {
           <h3 id="drawer-customer-overview" className="text-xs font-semibold text-tr-subtle">
             Tổng quan vận hành
           </h3>
-          <HealthPill level={health.level} label={health.label} reason={health.reason} />
+          <CustomerHealthBadge health={health} />
         </div>
         <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
           <Metric label="Cơ hội mở" value={String(customer.open_deal_count ?? 0)} />
@@ -446,32 +447,6 @@ function Metric({
       </p>
       <p className="mt-0.5 truncate text-xs text-tr-muted">{label}</p>
     </div>
-  );
-}
-
-function HealthPill({
-  level,
-  label,
-  reason,
-}: {
-  level: 'good' | 'attention' | 'risk' | 'new';
-  label: string;
-  reason: string;
-}) {
-  const styles = {
-    good: 'bg-tr-success/10 text-tr-success',
-    attention: 'bg-tr-warning/10 text-tr-warning',
-    risk: 'bg-tr-danger/10 text-tr-danger',
-    new: 'bg-tr-hover text-tr-subtle',
-  };
-  return (
-    <span
-      className={`rounded-full px-2 py-1 text-xs font-medium ${styles[level]}`}
-      title={reason}
-      aria-label={`${label}: ${reason}`}
-    >
-      {label}
-    </span>
   );
 }
 
