@@ -13,9 +13,9 @@ import type { CardStatus } from '../../types';
 export const CARD_STATUS_TONE: Record<CardStatus, string> = {
   todo: 'bg-tr-hover text-tr-subtle',
   doing: 'bg-tr-primary/15 text-tr-primary',
-  waiting_customer: 'bg-amber-500/15 text-amber-500',
+  waiting_customer: 'bg-tr-warning/15 text-tr-warning',
   blocked: 'bg-tr-danger/15 text-tr-danger',
-  review: 'bg-violet-500/15 text-violet-400',
+  review: 'bg-tr-accent/15 text-tr-accent',
   done: 'bg-tr-success/15 text-tr-success',
 };
 
@@ -29,9 +29,9 @@ export const CARD_STATUS_TONE: Record<CardStatus, string> = {
 export const CARD_STATUS_TEXT: Record<CardStatus, string> = {
   todo: 'text-tr-subtle',
   doing: 'text-tr-primary',
-  waiting_customer: 'text-amber-500',
+  waiting_customer: 'text-tr-warning',
   blocked: 'text-tr-danger',
-  review: 'text-violet-400',
+  review: 'text-tr-accent',
   done: 'text-tr-success',
 };
 

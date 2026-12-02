@@ -53,7 +53,9 @@ const LAYERED = [{ fg: '--tr-nav-text', over: ['--tr-nav-panel'], base: '--tr-sh
    `contrastInk` (ColorBadge, PrioritySelect, chip Lich), khong bao gio lam muc
    chu tren nen tint cua chinh no. Bai quet axe tren /tasks se bat neu ai do dua
    kieu dung do tro lai. */
-const TINTED = ['--tr-danger', '--tr-success', '--tr-warning', '--tr-primary'];
+/* `--tr-accent` (1.46.1): chip "Đang review" / "Nhà cung cấp" truoc day dung
+   `violet-400`/`amber-500` mac dinh cua Tailwind — 1,8–2,6:1 o theme Sang. */
+const TINTED = ['--tr-danger', '--tr-success', '--tr-warning', '--tr-primary', '--tr-accent'];
 /* Hai muc pha loang that su duoc dung trong ma nguon: `/10` va `/15`. Muc `/15`
    nhat hon nen kho hon o theme toi — phai kiem ca hai. */
 const TINT_ALPHAS = [0.1, 0.15];

@@ -41,6 +41,8 @@
   --color-tr-success: var(--tr-success);
   --color-tr-on-success: var(--tr-on-success);
   --color-tr-warning: var(--tr-warning);
+  /* Tim ngu nghia: "Dang review", to chuc Nha cung cap (1.46.1). */
+  --color-tr-accent: var(--tr-accent);
   --color-tr-hover: var(--tr-hover);
   --color-tr-hover-strong: var(--tr-hover-strong);
   --color-tr-overlay: var(--tr-overlay);
@@ -178,6 +180,7 @@
   --tr-success: #186b3e;
   --tr-on-success: #ffffff;
   --tr-warning: #8a5a08;
+  --tr-accent: #6d3fc0;
   --tr-hover: rgba(48, 48, 47, 0.06);
   --tr-hover-strong: rgba(48, 48, 47, 0.12);
   --tr-overlay: rgba(36, 36, 35, 0.48);
@@ -286,6 +289,7 @@
   --tr-success: #7ee2b8;
   --tr-on-success: #1d2125;
   --tr-warning: #f5cd47;
+  --tr-accent: #c3a6ff;
   --service-status-using-bg: #1c3b2d;
   --service-status-using-fg: #8bdd9f;
   --service-status-pending-bg: #1d3552;
@@ -398,6 +402,7 @@
   --tr-success: #8bdd9f;
   --tr-on-success: #1d1418;
   --tr-warning: #f5c211;
+  --tr-accent: #d4b3ff;
   --tr-hover: rgba(246, 241, 238, 0.07);
   --tr-hover-strong: rgba(246, 241, 238, 0.14);
   --tr-overlay: rgba(20, 8, 14, 0.62);
@@ -470,6 +475,7 @@
   --tr-danger: #f87168;
   --tr-success: #8bdd9f;
   --tr-warning: #f5c211;
+  --tr-accent: #d4b3ff;
   --color-tr-panel: #2c001e;
   --color-tr-text: #f6f1ee;
   --color-tr-subtle: #ddc9d4;
@@ -483,6 +489,7 @@
   --color-tr-danger: #f87168;
   --color-tr-success: #8bdd9f;
   --color-tr-warning: #f5c211;
+  --color-tr-accent: #d4b3ff;
   background-color: #2c001e;
 }
 
@@ -539,6 +546,7 @@
   --tr-success: #1f5e3a;
   --tr-on-success: #ffffff;
   --tr-warning: #6b4e00;
+  --tr-accent: #5b3a99;
   --tr-hover: rgba(17, 17, 17, 0.05);
   --tr-hover-strong: rgba(17, 17, 17, 0.1);
   --tr-overlay: rgba(17, 17, 17, 0.5);
@@ -582,6 +590,7 @@
   --tr-danger: #ff9a8f;
   --tr-success: #8bdd9f;
   --tr-warning: #f5cd47;
+  --tr-accent: #d4b3ff;
   --color-tr-panel: #111111;
   --color-tr-text: #ffffff;
   --color-tr-subtle: #d6d6d3;
@@ -595,6 +604,7 @@
   --color-tr-danger: #ff9a8f;
   --color-tr-success: #8bdd9f;
   --color-tr-warning: #f5cd47;
+  --color-tr-accent: #d4b3ff;
   background-color: #111111;
 }
 
@@ -1076,6 +1086,7 @@ select.tr-field-control {
   --tr-danger: #f0796c;
   --tr-success: #7ee2b8;
   --tr-warning: #f8d65c;
+  --tr-accent: #d4b3ff;
   --color-tr-panel: #30302f;
   --color-tr-text: #f4f2ea;
   --color-tr-subtle: #d5d1c7;
@@ -1089,6 +1100,7 @@ select.tr-field-control {
   --color-tr-danger: #f0796c;
   --color-tr-success: #7ee2b8;
   --color-tr-warning: #f8d65c;
+  --color-tr-accent: #d4b3ff;
   background-color: var(--tr-panel);
 }
 

@@ -107,7 +107,7 @@ function MetricCells({ totals }: { totals: PerfTotals }) {
         <Change totals={totals} />
         {(totals.flow_skipped ?? 0) > 0 && (
           <span
-            className="ml-1 rounded-full bg-amber-500/15 px-1.5 text-xs text-amber-600"
+            className="ml-1 rounded-full bg-tr-warning/15 px-1.5 text-xs text-tr-warning"
             title={`${totals.flow_skipped} việc hoàn thành đã bỏ qua quy trình`}
           >
             {totals.flow_skipped} bỏ QT
