@@ -512,7 +512,10 @@ export function ColorBadge({
   color,
   children,
   small,
+  priority,
 }: {
+  /** Moc cho theme Don sac doi mau uu tien sang bac xam (index.css). */
+  priority?: Priority;
   /** Cac bang mau trang thai la Record<string, string> (trang thai them duoc tu
    *  cau hinh) nen khoa co the thieu — khi do dung mau trung tinh cua bang mau
    *  (STATUS_COLOR_PLACEHOLDER), khong hard-code hex: check-ui-system.mjs chan
@@ -524,7 +527,8 @@ export function ColorBadge({
   const bg = color ?? STATUS_COLOR_PLACEHOLDER;
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full font-medium whitespace-nowrap ${
+      data-priority={priority}
+      className={`tr-color-badge inline-flex items-center gap-1 rounded-full font-medium whitespace-nowrap ${
         small ? 'px-1.5 py-0.5 text-xs' : 'px-2 py-0.5 text-xs'
       }`}
       style={{ backgroundColor: bg, color: contrastInk(bg) }}
@@ -536,7 +540,7 @@ export function ColorBadge({
 
 export function PriorityBadge({ priority, small }: { priority: Priority; small?: boolean }) {
   return (
-    <ColorBadge color={PRIORITY_COLORS[priority]} small={small}>
+    <ColorBadge color={PRIORITY_COLORS[priority]} small={small} priority={priority}>
       {t.priority[priority]}
     </ColorBadge>
   );

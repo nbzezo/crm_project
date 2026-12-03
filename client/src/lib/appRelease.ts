@@ -14,9 +14,25 @@ export interface ReleaseNote {
  * một nguồn. Khi phát hành, cập nhật ngày và thêm ghi chú mới ở đầu danh sách.
  */
 export const APP_VERSION = clientPackage.version;
-export const APP_UPDATED_AT = '2026-12-02';
+export const APP_UPDATED_AT = '2026-12-03';
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  {
+    version: '1.50.0',
+    date: '2026-12-03',
+    title: 'Bốn giao diện kiểu macOS: có chiều sâu màu, đổi giao diện mượt',
+    changes: [
+      'Đổi giao diện trong menu tài khoản giờ chuyển mờ dần trong nửa giây thay vì đổi màu tức thì. Nếu thiết bị đang bật "giảm chuyển động" thì vẫn đổi ngay.',
+      'Đơn sắc: không còn màu nào lọt vào. Mức ưu tiên phân biệt bằng độ đậm (Khẩn cấp đen đặc, Cao xám đậm, Trung bình viền đen, Thấp xám nhạt); quá hạn, lỗi và nút xóa dùng màu đen thay cho đỏ; thanh giai đoạn, kênh tương tác và trạng thái dịch vụ chuyển sang tông xám.',
+      'Đơn sắc có thêm chiều sâu: nền chuyển xám nhẹ, thẻ có bóng nhiều lớp, ô Quá hạn chuyển dần từ than chì sang đen, thanh giai đoạn ở Tổng quan chuyển từ xám tro sang đen.',
+      'Sáng: bỏ nền kem vàng, chuyển sang xám bạc trung tính kiểu macOS; thẻ trắng có bóng mềm hơn.',
+      'Tối: thay tông xanh xám bằng than chì trung tính, chữ phụ sáng hơn và dễ đọc hơn trên dòng đang trỏ chuột.',
+      'Ubuntu: nền phát sáng từ tím aubergine sang cam; thanh giai đoạn ở Tổng quan chuyển dải tím sang cam thay cho màu xanh.',
+      'Nút chính và mục đang chọn ở thanh bên có ánh sáng nhẹ phía trên ở cả bốn giao diện.',
+      'Sửa độ tương phản: chữ số việc trên thẻ Bảng – Luồng việc, giờ của lịch đã xong nằm ở ô hôm nay, và chữ "+N cảnh báo" trên thẻ cơ hội ở giao diện Đơn sắc.',
+      'Bảo mật: cập nhật thư viện làm sạch HTML (dompurify 3.5.1) dùng trong sơ đồ Mermaid của bảng vẽ.',
+    ],
+  },
   {
     version: '1.49.0',
     date: '2026-12-02',

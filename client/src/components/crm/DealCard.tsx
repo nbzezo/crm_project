@@ -151,7 +151,9 @@ export function DealCardBody({
         >
           {signal.text}
           {signal.others.length > 0 && (
-            <span className="ml-1 text-tr-muted">+{signal.others.length} cảnh báo</span>
+            <span className={`ml-1 ${signal.kind === 'veto' ? 'font-normal' : 'text-tr-muted'}`}>
+              +{signal.others.length} cảnh báo
+            </span>
           )}
         </div>
       )}

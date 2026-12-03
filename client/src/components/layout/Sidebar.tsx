@@ -92,7 +92,7 @@ const ITEM_BASE =
 function navItemClass(isActive: boolean, extra = ''): string {
   return `${ITEM_BASE} ${focusRing} min-w-0 ${extra} ${
     isActive
-      ? 'bg-[var(--tr-nav-active-bg)] font-semibold text-[var(--tr-nav-active-text)]'
+      ? 'tr-nav-active bg-[var(--tr-nav-active-bg)] font-semibold text-[var(--tr-nav-active-text)]'
       : 'text-[var(--tr-nav-text)] hover:bg-[var(--tr-nav-hover)]'
   }`;
 }
@@ -457,7 +457,7 @@ function CollapsedNavLink({ item, badge = 0, badgeTone }: { item: NavItem } & Na
       className={({ isActive }) =>
         `relative flex h-11 w-11 items-center justify-center rounded-control transition fine:h-9 fine:w-9 ${focusRing} ${
           isActive
-            ? 'bg-[var(--tr-nav-active-bg)] text-[var(--tr-nav-active-text)]'
+            ? 'tr-nav-active bg-[var(--tr-nav-active-bg)] text-[var(--tr-nav-active-text)]'
             : 'text-[var(--tr-nav-text)] hover:bg-[var(--tr-nav-hover)]'
         }`
       }

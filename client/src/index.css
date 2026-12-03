@@ -142,24 +142,24 @@
   --tr-vvh: 100dvh;
   --tr-keyboard-inset: 0px;
   color-scheme: light;
-  --tr-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%235a5852' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  --tr-page-bg: #a7adb8;
-  --tr-shell-gradient: linear-gradient(120deg, #e5e5e6 0%, #faf8f0 58%, #f3e8b8 100%);
-  --tr-shell-border: rgba(48, 48, 47, 0.08);
+  --tr-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%235d5d66' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --tr-page-bg: #c7cad3;
+  --tr-shell-gradient: linear-gradient(135deg, #e9ecf3 0%, #f4f4f7 55%, #eeebf3 100%);
+  --tr-shell-border: rgba(20, 22, 40, 0.08);
   --tr-shell-shadow: 0 28px 65px rgba(37, 40, 44, 0.24);
   --tr-yellow: #f8d65c;
   --tr-yellow-soft: #f4e9b5;
   --tr-on-yellow: #70540a;
 
   --tr-nav: #30302f;
-  --tr-surface: #efede5;
-  --tr-panel: #fbf9f1;
-  --tr-list: #e9e5d6;
-  --tr-card: #fffdf8;
-  --tr-text: #282827;
-  --tr-subtle: #54524d;
-  --tr-muted: #66635b;
-  --tr-border: rgba(48, 48, 47, 0.14);
+  --tr-surface: #f2f2f5;
+  --tr-panel: #ffffff;
+  --tr-list: #e8e9ef;
+  --tr-card: #ffffff;
+  --tr-text: #1d1d1f;
+  --tr-subtle: #4a4a52;
+  --tr-muted: #5d5d66;
+  --tr-border: rgba(20, 22, 40, 0.13);
   /* Mau nhan giu CUNG MOT HUE o ca hai che do (215, xanh).
      Truoc day che do Sang dung den #30302f con che do Toi dung xanh — doi theme
      la doi luon nhan dien, nguoi dung thay nhu dang dung hai phan mem khac nhau.
@@ -169,7 +169,7 @@
      chu trang tren nut, 5,36:1 tren nen tint /10 va 4,95:1 tren /15. */
   --tr-primary: #0055cc;
   --tr-primary-hover: #004db8;
-  --tr-on-primary: #fbf9f1;
+  --tr-on-primary: #ffffff;
   /* Ba muc ngu nghia duoi day tung truot AA khi lam MAU CHU tren be mat sang
      nhat (`--tr-surface`): success 3,86:1, danger 3,80:1, warning 4,37:1. Loi co
      san, chi lo ra khi bai quet axe duoc mo rong sang ca theme sang. Da ha do
@@ -185,13 +185,17 @@
   --tr-success: #186b3e;
   --tr-on-success: #ffffff;
   --tr-warning: #8a5a08;
-  --tr-hover: rgba(48, 48, 47, 0.06);
-  --tr-hover-strong: rgba(48, 48, 47, 0.12);
+  --tr-hover: rgba(20, 22, 40, 0.05);
+  --tr-hover-strong: rgba(20, 22, 40, 0.1);
   --tr-overlay: rgba(36, 36, 35, 0.48);
-  --tr-card-shadow: 0 1px 2px rgba(37, 40, 44, 0.04), 0 6px 18px rgba(37, 40, 44, 0.06);
-  --tr-popover-shadow: 0 14px 40px rgba(37, 40, 44, 0.14);
-  --tr-scroll-thumb: rgba(48, 48, 47, 0.18);
-  --tr-scroll-thumb-hover: rgba(48, 48, 47, 0.3);
+  --tr-card-shadow:
+    0 0 0 0.5px rgba(20, 22, 40, 0.04), 0 1px 2px rgba(20, 24, 40, 0.06),
+    0 8px 22px -8px rgba(20, 24, 40, 0.16);
+  --tr-popover-shadow:
+    0 0 0 0.5px rgba(20, 22, 40, 0.08), 0 10px 24px rgba(20, 24, 40, 0.12),
+    0 30px 60px -12px rgba(20, 24, 40, 0.22);
+  --tr-scroll-thumb: rgba(20, 22, 40, 0.18);
+  --tr-scroll-thumb-hover: rgba(20, 22, 40, 0.3);
   --tr-badge-done-bg: #dff3e6;
   --tr-badge-done-fg: #17643b;
   --tr-badge-overdue-bg: #f9dcd6;
@@ -228,17 +232,17 @@
   /* Thanh tren cung luon nen toi (--tr-nav) o ca hai che do,
      nen bo mau chu cua no khong duoc doi theo theme.
      Chi khai bao o :root — khoi [data-theme='dark'] khong ghi de. */
-  --tr-navfg: #282827;
-  --tr-navfg-muted: #5f5e59;
-  --tr-navfg-border: rgba(48, 48, 47, 0.14);
+  --tr-navfg: #1d1d1f;
+  --tr-navfg-muted: #5d5d66;
+  --tr-navfg-border: rgba(20, 22, 40, 0.13);
 
   /* Thanh ben trai — sang mau trong che do sang */
-  --tr-nav-panel: rgba(251, 249, 241, 0.42);
-  --tr-nav-text: #54524d;
-  --tr-nav-border: rgba(48, 48, 47, 0.12);
-  --tr-nav-hover: rgba(48, 48, 47, 0.09);
+  --tr-nav-panel: rgba(236, 237, 243, 0.62);
+  --tr-nav-text: #4a4a52;
+  --tr-nav-border: rgba(20, 22, 40, 0.1);
+  --tr-nav-hover: rgba(20, 22, 40, 0.07);
   --tr-nav-active-bg: #0055cc;
-  --tr-nav-active-text: #fbf9f1;
+  --tr-nav-active-text: #ffffff;
 
   /* Lop phu tren anh nen bang Kanban (BoardPage). Nen bang do nguoi dung chon
      nen khong doan truoc duoc do sang — lop nay giu chu trang luon doc duoc. */
@@ -265,28 +269,36 @@
   --cal-type-appointment: #85d3f2;
   --cal-type-deadline: #ff8f73;
   --cal-type-other: #b3bac5;
+  --tr-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0) 40%, rgba(20, 24, 40, 0.025) 100%);
+  --tr-accent-sheen: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(0, 0, 0, 0.06) 100%
+  );
+  --tr-hero: none;
+  --tr-bar-gradient: none;
 }
 
 /* ---------- Che do toi (giong Trello dark) ---------- */
 [data-theme='dark'] {
   color-scheme: dark;
-  --tr-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%238995a3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --tr-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23a3a3ab' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   --tr-page-bg: #0e0e10;
-  --tr-shell-gradient: linear-gradient(120deg, #202022 0%, #19191b 58%, #211f16 100%);
+  --tr-shell-gradient: linear-gradient(135deg, #202127 0%, #19191c 55%, #221e27 100%);
   --tr-shell-border: rgba(255, 255, 255, 0.09);
   --tr-shell-shadow: 0 28px 65px rgba(0, 0, 0, 0.6);
   --tr-yellow: #f8d65c;
   --tr-yellow-soft: #4b4325;
   --tr-on-yellow: #f8d65c;
-  --tr-nav: #1d2125;
-  --tr-surface: #15191e;
-  --tr-panel: #20262d;
-  --tr-list: #10120480;
-  --tr-card: #20262d;
-  --tr-text: #d5dce5;
-  --tr-subtle: #aeb8c4;
-  --tr-muted: #8995a3;
-  --tr-border: #b8c7d624;
+  --tr-nav: #1c1c1f;
+  --tr-surface: #18181b;
+  --tr-panel: #242428;
+  --tr-list: #1d1d20;
+  --tr-card: #242428;
+  --tr-text: #ececef;
+  --tr-subtle: #c2c2c9;
+  --tr-muted: #a3a3ab;
+  --tr-border: rgba(255, 255, 255, 0.12);
   --tr-primary: #5fa2ff;
   --tr-primary-hover: #85b8ff;
   --tr-on-primary: #1d2125;
@@ -303,13 +315,17 @@
   --service-status-paused-fg: #f5cd47;
   --service-status-stopped-bg: #303740;
   --service-status-stopped-fg: #b8c2cf;
-  --tr-hover: #a6c5e212;
-  --tr-hover-strong: #a6c5e224;
+  --tr-hover: rgba(255, 255, 255, 0.06);
+  --tr-hover-strong: rgba(255, 255, 255, 0.12);
   --tr-overlay: #0304048f;
-  --tr-card-shadow: 0 1px 1px #03040442, 0 0 1px #03040447;
-  --tr-popover-shadow: 0 8px 12px #0304045c, 0 0 1px #03040480;
-  --tr-scroll-thumb: #a6c5e229;
-  --tr-scroll-thumb-hover: #a6c5e24f;
+  --tr-card-shadow:
+    0 0 0 0.5px rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.4),
+    0 8px 22px -8px rgba(0, 0, 0, 0.6);
+  --tr-popover-shadow:
+    0 0 0 0.5px rgba(255, 255, 255, 0.08), 0 12px 28px rgba(0, 0, 0, 0.5),
+    0 30px 60px -12px rgba(0, 0, 0, 0.6);
+  --tr-scroll-thumb: rgba(255, 255, 255, 0.16);
+  --tr-scroll-thumb-hover: rgba(255, 255, 255, 0.3);
   --tr-badge-done-bg: #164b35;
   --tr-badge-done-fg: #7ee2b8;
   --tr-badge-overdue-bg: #42221f;
@@ -335,12 +351,12 @@
   --interaction-zalo-fg: #85b8ff;
   --tr-relation-good: #b3df72;
 
-  --tr-nav-panel: #22272b;
-  --tr-nav-text: #b6c2cf;
-  --tr-nav-border: #a6c5e229;
-  --tr-nav-hover: #a6c5e214;
-  --tr-nav-active-bg: #1c2b41;
-  --tr-nav-active-text: #579dff;
+  --tr-nav-panel: #202023;
+  --tr-nav-text: #c2c2c9;
+  --tr-nav-border: rgba(255, 255, 255, 0.1);
+  --tr-nav-hover: rgba(255, 255, 255, 0.07);
+  --tr-nav-active-bg: #243650;
+  --tr-nav-active-text: #8fbfff;
 
   /* Nen toi: nang do sang cua mau loai su kien, muc luon dung mau nen toi. */
   --cal-reminder-bg: #f5cd47;
@@ -361,6 +377,7 @@
   --cal-type-appointment: #9dd9ee;
   --cal-type-deadline: #fd9891;
   --cal-type-other: #9fadbc;
+  --tr-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.035) 0%, rgba(255, 255, 255, 0) 50%);
 }
 
 /* ---------- Ubuntu 26: ngon ngu Yaru. Nen toi tong AM (aubergine #2c001e cua
@@ -384,7 +401,7 @@
   --radius-modal: 14px;
 
   --tr-page-bg: #150a10;
-  --tr-shell-gradient: linear-gradient(120deg, #2c1620 0%, #1f1119 58%, #2a1512 100%);
+  --tr-shell-gradient: linear-gradient(135deg, #43123a 0%, #24111c 42%, #1d1418 68%, #3b1a12 100%);
   --tr-shell-border: rgba(246, 241, 238, 0.1);
   --tr-shell-shadow: 0 28px 65px rgba(0, 0, 0, 0.62);
   --tr-yellow: #f5c211;
@@ -465,6 +482,8 @@
   --cal-type-appointment: #9dd9ee;
   --cal-type-deadline: #ff9d80;
   --cal-type-other: #b0a1a9;
+  --tr-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.035) 0%, rgba(255, 255, 255, 0) 50%);
+  --tr-bar-gradient: linear-gradient(90deg, #7a2a5c 0%, #ff8a5c 100%);
 }
 
 /* Khoi neo cua dashboard: aubergine nguyen chat. Phai lap lai ca `--color-tr-*`
@@ -531,9 +550,9 @@
   --radius-modal: 16px;
 
   --tr-page-bg: #d9d9d6;
-  --tr-shell-gradient: linear-gradient(120deg, #f3f3f1 0%, #f3f3f1 100%);
+  --tr-shell-gradient: radial-gradient(130% 110% at 0% 0%, #ffffff 0%, #f2f2f0 45%, #dfdfdc 100%);
   --tr-shell-border: rgba(17, 17, 17, 0.12);
-  --tr-shell-shadow: none;
+  --tr-shell-shadow: 0 28px 65px rgba(17, 17, 17, 0.18);
 
   --tr-nav: #111111;
   --tr-surface: #f3f3f1;
@@ -547,18 +566,22 @@
   --tr-primary: #111111;
   --tr-primary-hover: #333333;
   --tr-on-primary: #ffffff;
-  --tr-danger: #b3261e;
+  --tr-danger: #111111;
   --tr-on-danger: #ffffff;
-  --tr-success: #1f5e3a;
+  --tr-success: #2b2b2a;
   --tr-on-success: #ffffff;
-  --tr-warning: #6b4e00;
+  --tr-warning: #3d3d3b;
   --tr-hover: rgba(17, 17, 17, 0.05);
   --tr-hover-strong: rgba(17, 17, 17, 0.1);
   --tr-overlay: rgba(17, 17, 17, 0.5);
   /* Nhom bang VIEN 1px chu khong bang bong: dung chinh token bong de moi noi dang
      dung .tr-card-shadow / .tr-bento-card tu co vien, khong phai sua component. */
-  --tr-card-shadow: 0 0 0 1px rgba(17, 17, 17, 0.14);
-  --tr-popover-shadow: 0 0 0 1px rgba(17, 17, 17, 0.14), 0 12px 32px rgba(17, 17, 17, 0.14);
+  --tr-card-shadow:
+    0 0 0 1px rgba(17, 17, 17, 0.12), 0 1px 2px rgba(0, 0, 0, 0.05),
+    0 10px 24px -10px rgba(0, 0, 0, 0.18);
+  --tr-popover-shadow:
+    0 0 0 1px rgba(17, 17, 17, 0.14), 0 12px 28px rgba(0, 0, 0, 0.14),
+    0 32px 64px -12px rgba(0, 0, 0, 0.22);
   --tr-scroll-thumb: rgba(17, 17, 17, 0.2);
   --tr-scroll-thumb-hover: rgba(17, 17, 17, 0.36);
   --tr-badge-done-bg: #e9e9e6;
@@ -579,6 +602,36 @@
   --tr-nav-hover: rgba(17, 17, 17, 0.06);
   --tr-nav-active-bg: #111111;
   --tr-nav-active-text: #ffffff;
+  --tr-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0) 35%, rgba(17, 17, 17, 0.03) 100%);
+  --tr-accent-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(0, 0, 0, 0) 100%);
+  --tr-hero: radial-gradient(140% 140% at 0% 0%, #4a4a48 0%, #0a0a0a 100%);
+  --tr-bar-gradient: linear-gradient(90deg, #c4c4c0 0%, #1a1a1a 100%);
+  --tr-yellow: #111111;
+  --tr-yellow-soft: #e9e9e6;
+  --tr-on-yellow: #111111;
+  --tr-relation-good: #3d3d3b;
+  --interaction-call-bg: #ececea;
+  --interaction-call-fg: #3d3d3b;
+  --interaction-email-bg: #ececea;
+  --interaction-email-fg: #3d3d3b;
+  --interaction-meeting-bg: #ececea;
+  --interaction-meeting-fg: #3d3d3b;
+  --interaction-demo-bg: #ececea;
+  --interaction-demo-fg: #3d3d3b;
+  --interaction-proposal-bg: #ececea;
+  --interaction-proposal-fg: #3d3d3b;
+  --interaction-followup-bg: #ececea;
+  --interaction-followup-fg: #3d3d3b;
+  --interaction-zalo-bg: #ececea;
+  --interaction-zalo-fg: #3d3d3b;
+  --service-status-using-bg: #111111;
+  --service-status-using-fg: #ffffff;
+  --service-status-pending-bg: #ececea;
+  --service-status-pending-fg: #3d3d3b;
+  --service-status-paused-bg: #ececea;
+  --service-status-paused-fg: #3d3d3b;
+  --service-status-stopped-bg: #ececea;
+  --service-status-stopped-fg: #3d3d3b;
 }
 
 /* Khoi neo dashboard: den dac. `--color-tr-*` duoc Tailwind tinh mot lan o :root
@@ -905,8 +958,9 @@
   box-shadow: 0 1.5px 0 #111111;
 }
 
-/* Trang thai rong: net dut den. ErrorState (role=alert) giu vien do — loi la
-   trang thai nguy hiem, --tr-danger van do o theme nay. */
+/* Trang thai rong: net dut den. Tu 1.50.0 --tr-danger cua Don sac cung la den
+   (khong con sac do nao): ErrorState (role=alert) va nut xoa phan biet bang vien
+   lien, chu dam va bieu tuong canh bao, khong bang mau. */
 [data-theme='mono'] .tr-empty-state:not([role='alert']) {
   border-color: #111111;
   border-style: dashed;
@@ -1095,6 +1149,75 @@ select.tr-field-control {
 
 .tr-bento-card {
   box-shadow: var(--tr-card-shadow);
+}
+
+/* ---------- Chieu sau mau (1.50.0, mockup "Bon theme kieu macOS") ----------
+   `--tr-sheen` la mot lop phu BAN TRONG SUOT dat len tren mau nen cua the: no
+   khong thay `background-color`, nen the to tint (bg-tr-danger/10...) van giu mau
+   cua minh, chi duoc them do sau rat nhe o mep duoi (theme sang) hoac mot vien
+   sang o mep tren (theme toi). */
+.tr-bento-card,
+.tr-bento-card-interactive,
+.tr-card-shadow {
+  background-image: var(--tr-sheen);
+}
+
+.tr-button-primary,
+.tr-nav-active {
+  background-image: var(--tr-accent-sheen);
+}
+
+/* Khoi den cua Don sac (the Qua han, the neo toi): gradient tron tu than chi
+   sang den thay cho mau den phang. */
+[data-theme='mono'] .tr-bento-dark,
+[data-theme='mono'] .tr-kpi[data-tone='danger'],
+[data-theme='mono'] .tr-kpi[data-tone='warning'] {
+  background-image: var(--tr-hero);
+}
+
+[data-theme='mono'] .tr-kpi[data-tone='danger']:hover,
+[data-theme='mono'] .tr-kpi[data-tone='warning']:hover {
+  background-image: radial-gradient(140% 140% at 0% 0%, #5c5c5a 0%, #1c1c1c 100%);
+}
+
+/* Thanh giai doan o Tong quan: mau tung giai doan dat inline (STAGE_COLORS, toan
+   tong xanh), nen theme co dai mau rieng phai de bang !important — cung ngoai le
+   co chu dich nhu .tr-stage-stepper o tren. Ubuntu giu xanh/do cho Thang/Thua. */
+[data-theme='mono'] .tr-stage-bar,
+[data-theme='ubuntu'] .tr-stage-bar:not([data-stage='won'], [data-stage='lost']) {
+  background-color: transparent !important;
+  background-image: var(--tr-bar-gradient);
+}
+
+/* Muc uu tien o Don sac: phan biet bang do dam, khong bang sac do. Mau nen dat
+   inline qua ColorBadge (contrastInk) nen cung phai !important. */
+[data-theme='mono'] .tr-color-badge[data-priority='urgent'] {
+  background-color: #111111 !important;
+  color: #ffffff !important;
+}
+
+[data-theme='mono'] .tr-color-badge[data-priority='high'] {
+  background-color: #4a4a48 !important;
+  color: #ffffff !important;
+}
+
+[data-theme='mono'] .tr-color-badge[data-priority='medium'] {
+  background-color: #ffffff !important;
+  color: #111111 !important;
+  box-shadow: inset 0 0 0 1.2px #111111;
+}
+
+[data-theme='mono'] .tr-color-badge[data-priority='low'] {
+  background-color: #e6e6e3 !important;
+  color: #3d3d3b !important;
+}
+
+/* Doi theme: cross-fade toan bo man hinh qua View Transition (themeStore.ts),
+   gom ca nhung phan khong dung token (bieu do, anh nen bang, BlockNote). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* ---------- In / luu PDF (man Trong tam co nut In) ----------
@@ -1408,9 +1531,12 @@ select.tr-field-control {
   color: var(--tr-subtle);
 }
 
-/* Muc 38 — su kien da hoan thanh: mo di + gach nhe, khong chi dua vao mau. */
+/* Muc 38 — su kien da hoan thanh: mo di + gach nhe, khong chi dua vao mau.
+   0,75 chu khong 0,6: gio cua chip (von da opacity-90) tren nen o "hom nay" chi
+   dat 3,96:1 o muc 0,6 — axe bat duoc moi khi co mot lich da xong roi vao hom
+   nay, nen bai quet /calendar luc truot luc khong. O 0,75 dat khoang 5,4:1. */
 .fc-event.cal-done {
-  opacity: 0.6;
+  opacity: 0.75;
 }
 .fc-event.cal-done .fc-event-title {
   text-decoration: line-through;

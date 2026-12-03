@@ -773,7 +773,8 @@ export function PipelineWidget({ data }: { data: DashboardData }) {
                     aria-hidden="true"
                   >
                     <span
-                      className="block h-full rounded-full transition-[width] duration-300"
+                      data-stage={stage}
+                      className="tr-stage-bar block h-full rounded-full transition-[width] duration-300"
                       style={{ width: `${width}%`, backgroundColor: stageColor(stage) }}
                     />
                   </span>

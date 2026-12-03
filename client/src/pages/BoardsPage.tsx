@@ -323,9 +323,9 @@ function BoardTile({
         title={board.customer_name ? `${board.name} · ${board.customer_name}` : board.name}
       >
         <div className="line-clamp-2 pr-6 text-sm font-bold">{board.name}</div>
-        <div className="mt-1 text-xs opacity-90">{board.card_count ?? 0} việc đang mở</div>
+        <div className="mt-1 text-xs">{board.card_count ?? 0} việc đang mở</div>
         {board.customer_name && (
-          <div className="mt-0.5 flex min-w-0 items-center gap-1 pr-6 text-xs opacity-90">
+          <div className="mt-0.5 flex min-w-0 items-center gap-1 pr-6 text-xs">
             <Building2 size={14} className="shrink-0" aria-hidden="true" />
             <span className="line-clamp-2 min-w-0 break-words">{board.customer_name}</span>
           </div>

@@ -35,6 +35,21 @@ function applyTheme(mode: ThemeMode): void {
   document.documentElement.setAttribute('data-theme', resolved);
 }
 
+/**
+ * Doi theme do nguoi dung chon: cross-fade ca man hinh thay vi nhay cung. Dung
+ * View Transition chu khong transition tung token, vi nhieu vung (Recharts,
+ * BlockNote, anh nen bang) to mau khong qua token. Trinh duyet chua ho tro hoac
+ * nguoi dung bat "giam chuyen dong" thi doi ngay nhu truoc.
+ */
+function applyThemeSmoothly(mode: ThemeMode): void {
+  const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  if (reduceMotion || typeof document.startViewTransition !== 'function') {
+    applyTheme(mode);
+    return;
+  }
+  document.startViewTransition(() => applyTheme(mode));
+}
+
 function initialMode(): ThemeMode {
   const saved = storageGet(STORAGE_KEY);
   if (THEME_MODES.includes(saved as ThemeMode)) return saved as ThemeMode;
@@ -55,7 +70,7 @@ export const useThemeStore = create<ThemeState>((set, get) => ({
   mode: initialMode(),
   setMode: (mode) => {
     storageSet(STORAGE_KEY, mode);
-    applyTheme(mode);
+    applyThemeSmoothly(mode);
     set({ mode });
   },
   isDark: () => {

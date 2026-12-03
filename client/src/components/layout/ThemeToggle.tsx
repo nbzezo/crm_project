@@ -14,16 +14,16 @@ const OPTIONS: ThemeOption[] = [
   {
     mode: 'light',
     label: 'Sáng',
-    description: 'Bento sáng mặc định',
+    description: 'Xám bạc kiểu macOS',
     icon: Sun,
-    colors: ['#f2f1ea', '#fbf9f1', '#30302f'],
+    colors: ['#f2f2f5', '#ffffff', '#0055cc'],
   },
   {
     mode: 'dark',
     label: 'Tối',
-    description: 'Trello tối tương phản cao',
+    description: 'Than chì, lớp nổi sáng dần',
     icon: Moon,
-    colors: ['#15191e', '#20262d', '#579dff'],
+    colors: ['#18181b', '#242428', '#5fa2ff'],
   },
   {
     mode: 'ubuntu',
@@ -35,7 +35,7 @@ const OPTIONS: ThemeOption[] = [
   {
     mode: 'mono',
     label: 'Đơn sắc',
-    description: 'Đen trắng, tiêu đề khối, viền mảnh',
+    description: 'Đen trắng, chiều sâu bằng tông xám',
     icon: Contrast,
     colors: ['#f3f3f1', '#ffffff', '#111111'],
   },
@@ -44,7 +44,7 @@ const OPTIONS: ThemeOption[] = [
     label: 'Theo hệ thống',
     description: 'Tự đổi theo thiết bị',
     icon: Monitor,
-    colors: ['#f2f1ea', '#20262d', '#579dff'],
+    colors: ['#f2f2f5', '#242428', '#5fa2ff'],
   },
 ];
 
