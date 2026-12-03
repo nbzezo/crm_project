@@ -3,6 +3,7 @@ import { useLocation } from 'react-router';
 import { Sparkles } from 'lucide-react';
 import { topbarIconBase } from './topbarStyles';
 import { usePermissionCheck } from '../../lib/permissions';
+import { shortcutHint } from '../../lib/platform';
 import { useUiStore } from '../../stores/uiStore';
 
 /* Lazy: khung chat keo theo ca bo hien thi cau tra loi, ma nhieu phien lam
@@ -12,7 +13,7 @@ const AssistantPanel = lazy(() =>
 );
 
 /** Phim tat mo Tro ly — Ctrl/Cmd+K da danh cho Tim kiem, Ctrl/Cmd+Shift+N cho Ghi chu nhanh. */
-export const ASSISTANT_SHORTCUT = 'Ctrl /';
+export const ASSISTANT_SHORTCUT = shortcutHint('/');
 
 function onAiPage(pathname: string) {
   return pathname === '/ai' || pathname.startsWith('/ai/');
@@ -32,7 +33,8 @@ export function useCanOpenAssistant(): boolean {
  *
  * Chi tu md tro len: thanh tren cua dien thoai khong con cho (tieu de trang bi
  * ep con vai pixel). Tren dien thoai loi vao nam trong bang "Tao nhanh", canh
- * "Ghi nhanh" (QuickCreateFab).
+ * "Ghi nhanh" (quickCreate.ts); o moi co man hinh con co lenh "Hỏi trợ lý AI"
+ * trong Ctrl/⌘+K.
  */
 export function AssistantButton() {
   const canOpen = useCanOpenAssistant();

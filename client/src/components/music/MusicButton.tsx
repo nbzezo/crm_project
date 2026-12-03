@@ -19,9 +19,11 @@ export function useNowPlayingLabel(): string | null {
  *
  * Dang phat thi nut doi thanh ba vach song nhac + ten bai (man rong) va co them nut
  * dung nhanh — chuong dien thoai reo thi tat duoc ngay, khong phai mo bang.
- * Dien thoai: nut chi hien khi dang phat; loi vao luc chua phat nam trong menu tai khoan.
+ * Chua phat thi nut AN o moi co man hinh (macOS-hybrid): loi vao nam trong menu "…"
+ * Thêm công cụ (desktop) hoac menu tai khoan (dien thoai). Khi do bang Nhac neo vao
+ * `fallbackAnchor` (nut "…") vi nut nay dang `display:none`, khong co toa do.
  */
-export function MusicButton() {
+export function MusicButton({ fallbackAnchor = null }: { fallbackAnchor?: HTMLElement | null }) {
   const open = useMusicStore((s) => s.panelOpen);
   const setOpen = useMusicStore((s) => s.setPanelOpen);
   const playing = useMusicStore(selectPlaying);
@@ -37,7 +39,7 @@ export function MusicButton() {
 
   return (
     <>
-      <div className={`shrink-0 items-center gap-1 ${playing ? 'flex' : 'hidden md:flex'}`}>
+      <div className={`shrink-0 items-center gap-1 ${playing ? 'flex' : 'hidden'}`}>
         <button
           ref={setAnchor}
           type="button"
@@ -79,7 +81,13 @@ export function MusicButton() {
           </button>
         )}
       </div>
-      <Popover open={open} anchor={anchor} onClose={() => setOpen(false)} title="Nhạc" width={340}>
+      <Popover
+        open={open}
+        anchor={playing ? anchor : (fallbackAnchor ?? anchor)}
+        onClose={() => setOpen(false)}
+        title="Nhạc"
+        width={340}
+      >
         <MusicPanel variant="app" />
       </Popover>
     </>

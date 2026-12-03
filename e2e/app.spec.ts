@@ -115,7 +115,15 @@ test('menu duoc nhom theo luong cong viec va chi keo tha trong che do tuy chinh'
   await expect(container.getByRole('link', { name: 'Cơ hội bán hàng' })).toBeVisible();
   await expect(container.getByRole('link', { name: 'Sức khỏe pipeline' })).toBeVisible();
   await expect(container.getByRole('link', { name: 'Báo cáo' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Ghi nhanh', exact: true })).toBeVisible();
+  /* macOS-hybrid: Ghi nhanh (cung Nhac, Huong dan, Cai dat, Khoa) nam trong menu
+     "…" Thêm công cụ tren thanh tren. */
+  const moreTools = page.getByRole('button', { name: 'Thêm công cụ' });
+  await moreTools.click();
+  await expect(
+    page.getByRole('menu', { name: 'Thêm công cụ' }).getByRole('menuitem', { name: /Ghi nhanh/ })
+  ).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(moreTools).toHaveAttribute('aria-expanded', 'false');
   /* 1.14.0 bo muc Trợ lý AI khoi thanh ben: loi vao la nut ✨ tren thanh tren. */
   await expect(container.getByRole('link', { name: 'Trợ lý AI' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Trợ lý AI', exact: true })).toBeVisible();
@@ -1056,8 +1064,22 @@ function collectPageErrors(page: import('@playwright/test').Page): string[] {
 test('ghi chu nhanh: mo trinh soan thao khong lam vo trang', async ({ page }, testInfo) => {
   const errors = collectPageErrors(page);
 
-  // Nut "Ghi nhanh" o thanh tren co mat ca desktop lan mobile.
-  await page.getByRole('button', { name: 'Ghi nhanh', exact: true }).click();
+  /* Dien thoai: nut "Ghi nhanh" ngay tren thanh tren. Desktop (macOS-hybrid): muc
+     "Ghi nhanh" trong menu "…" Thêm công cụ — mo bang ban phim: mui ten roi Enter. */
+  if (isMobile(testInfo)) {
+    await page.getByRole('button', { name: 'Ghi nhanh', exact: true }).click();
+  } else {
+    const moreTools = page.getByRole('button', { name: 'Thêm công cụ' });
+    await expect(moreTools).toHaveAttribute('aria-haspopup', 'menu');
+    await moreTools.click();
+    const menu = page.getByRole('menu', { name: 'Thêm công cụ' });
+    await expect(menu.getByRole('menuitem').first()).toBeFocused();
+    const quickNotes = menu.getByRole('menuitem', { name: /Ghi nhanh/ });
+    await page.keyboard.press('ArrowDown');
+    await expect(quickNotes).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(menu).toBeHidden();
+  }
   const board = page.getByRole('dialog', { name: 'Ghi chú nhanh' });
   await expect(board).toBeVisible();
 
@@ -1337,8 +1359,11 @@ test('menu Tạo nhanh: nhóm, phím tắt, bàn phím và a11y', async ({ page 
     await expect(sheet).toBeHidden();
     return;
   }
-  const fab = page.getByRole('button', { name: 'Tạo nhanh' });
+  /* macOS-hybrid: nut "Tạo" tren thanh tren thay nut noi (FAB) goc phai duoi —
+     FAB che du lieu cot phai o 1440×900. */
+  const fab = page.locator('header.tr-topbar').getByRole('button', { name: 'Tạo nhanh' });
   await expect(fab).toBeVisible();
+  await expect(fab).toHaveText('Tạo');
   await expect(fab).toHaveAttribute('aria-expanded', 'false');
   await fab.click();
 
@@ -1357,10 +1382,16 @@ test('menu Tạo nhanh: nhóm, phím tắt, bàn phím và a11y', async ({ page 
 
   await expectNoViolations(page, 'menu Tạo nhanh đang mở');
 
+  // Mui ten di qua cac muc; Escape dong va tra focus ve nut.
+  await expect(menu.getByRole('menuitem').first()).toBeFocused();
+  await page.keyboard.press('ArrowUp');
+  await expect(menu.getByRole('menuitem').last()).toBeFocused();
+
   // Escape phai dong duoc — truoc day menu chi la mot <div> khong xu ly ban phim.
   await page.keyboard.press('Escape');
   await expect(menu).toBeHidden();
   await expect(fab).toHaveAttribute('aria-expanded', 'false');
+  await expect(fab).toBeFocused();
 });
 
 test('tạo trang tài liệu từ mẫu và lưu nội dung khi quay lại', async ({ page }, testInfo) => {

@@ -51,7 +51,7 @@ export default function App() {
               title?: string;
               visibleHeading?: boolean;
               permission?: PermissionKey;
-              /** Trang tu co o nhap ghim day man hinh — nut "Tạo nhanh" se de len no. */
+              /** Trang tu co o nhap ghim day man hinh: khong dem cuoi cho nut "Tạo nhanh" cu. */
               hideQuickCreate?: boolean;
               /** Trang cao dung bang khung nhin va tu cuon ben trong (Lich, Bang, Cong
                   viec…): <main> khong them khoang dem cho nut "Tạo nhanh" tren desktop,
@@ -110,11 +110,11 @@ export default function App() {
                ben trong — vd mot bang Kanban con rong — nguoi dung ban phim khong
                cach nao cuon noi dung. Skip-link van hoat dong y nguyen. */
             tabIndex={0}
-            /* Desktop: dem cuoi bang --tr-fab-clearance (cao nut "Tạo nhanh" + le + 16px)
-               de cuon het thi khong con dong du lieu nao nam duoi nut. Trang cao bang
-               khung nhin (`fullHeight`) hoac khong co nut thi khong dem — truoc day
-               56px dem cua thanh tab mobile con sot lai tren desktop, tao mot dai
-               trong va thanh cuon thua o duoi Cong viec / Lich / Bang. */
+            /* Desktop: dem cuoi bang --tr-fab-clearance. Tu khi nut noi "Tạo nhanh"
+               len thanh tren (nut "Tạo"), bien nay co the ve 0 o md+ trong index.css;
+               giu lop o day de mot cho doi duy nhat (index.css) ap cho ca cac trang
+               tu dung bien (Cong viec, Lich, Bang). Trang cao bang khung nhin
+               (`fullHeight`) thi khong dem. */
             className={`relative min-w-0 flex-1 overflow-auto bg-transparent pb-[var(--tr-tabbar-h)] outline-none ${
               pageHandle?.fullHeight || pageHandle?.hideQuickCreate
                 ? 'md:pb-0'
@@ -154,7 +154,7 @@ export default function App() {
       <LockScreen />
       <MusicHost />
       <div className="contents print:hidden">
-        <QuickCreateFab hidden={pageHandle?.hideQuickCreate} />
+        <QuickCreateFab />
         <MobileTabBar />
       </div>
       <Toasts />

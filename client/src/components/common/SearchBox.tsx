@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
-import { Search } from 'lucide-react';
+import { Lock, Palette, Search, type LucideIcon } from 'lucide-react';
 import { api, qs } from '../../api/client';
 import { t } from '../../i18n/vi';
 import { formatVND } from '../../lib/format';
@@ -13,6 +13,63 @@ import { pickLabel, stageLabel } from '../../lib/crmConfig';
 import { usePermissionCheck } from '../../lib/permissions';
 import { searchSettings, visibleSettingsTabs } from '../../lib/settingsNav';
 import { searchGuideMeta, visibleGuideArticles } from '../../lib/guideNav';
+import { normalizeSearchText } from '../../lib/text';
+import { MOD_KEY, shortcutHint } from '../../lib/platform';
+import { useLockStore } from '../../stores/lockStore';
+import { useQuickCreateActions } from '../layout/quickCreate';
+import { useAccountMenuRequest } from '../layout/AccountMenu';
+import { useThemeLabel } from '../layout/ThemeToggle';
+
+/** Mot dong trong nhom "Lệnh" (kieu Spotlight): chay ngay, khong mo trang ket qua. */
+interface PaletteCommand {
+  id: string;
+  label: string;
+  hint?: string;
+  keywords?: string;
+  icon: LucideIcon;
+  shortcut?: string;
+  run: () => void;
+}
+
+/**
+ * Danh sach lenh cua Ctrl/⌘+K. Hanh dong tao lay tu quickCreate.ts — cung nguon
+ * voi nut "Tạo" va tab "Tạo" — nen khong nhan ban logic.
+ */
+function usePaletteCommands(): PaletteCommand[] {
+  const allowed = usePermissionCheck();
+  const lock = useLockStore((s) => s.lock);
+  const requestTheme = useAccountMenuRequest((s) => s.requestTheme);
+  const themeLabel = useThemeLabel();
+  const create = useQuickCreateActions()
+    .filter((action) => !action.permission || allowed(action.permission))
+    .map((action) => ({
+      id: `create:${action.id}`,
+      label: action.command,
+      keywords: `${action.label} ${action.keywords ?? ''}`,
+      icon: action.icon,
+      shortcut: action.shortcut,
+      run: action.run,
+    }));
+  return [
+    ...create,
+    {
+      id: 'lock',
+      label: t.toolbar.lock,
+      keywords: 'lock',
+      icon: Lock,
+      shortcut: shortcutHint('⇧', 'L'),
+      run: lock,
+    },
+    {
+      id: 'theme',
+      label: t.toolbar.changeTheme,
+      hint: `${t.toolbar.currentTheme}: ${themeLabel}`,
+      keywords: 'theme sáng tối dark light màu',
+      icon: Palette,
+      run: requestTheme,
+    },
+  ];
+}
 
 interface SearchResults {
   cards: {
@@ -143,10 +200,20 @@ export function SearchBox() {
   const guideHits = term.trim()
     ? searchGuideMeta(visibleGuideArticles(allowed), term).slice(0, 4)
     : [];
+  /* Nhom "Lệnh": o nhap rong thi hien het (kieu Spotlight); dang go thi chi giu
+     lenh khop nhan/tu khoa, khong phan biet dau, va xep DUOI ket qua du lieu. */
+  const commands = usePaletteCommands();
+  const needle = normalizeSearchText(term.trim());
+  const commandHits = needle
+    ? commands.filter((command) =>
+        normalizeSearchText(`${command.label} ${command.keywords ?? ''}`).includes(needle)
+      )
+    : commands;
   const total =
     (data ? Object.values(data).reduce((n, list) => n + (list?.length ?? 0), 0) : 0) +
     settingsHits.length +
-    guideHits.length;
+    guideHits.length +
+    (needle ? commandHits.length : 0);
 
   return (
     <>
@@ -158,7 +225,7 @@ export function SearchBox() {
         <Search size={16} aria-hidden="true" />
         <span className="flex-1 truncate text-left">{t.search.placeholder}</span>
         <kbd className="hidden rounded-full border border-tr-border bg-tr-list px-2 py-0.5 text-xs text-tr-muted fine:inline">
-          Ctrl K
+          {MOD_KEY} K
         </kbd>
       </button>
 
@@ -467,6 +534,24 @@ export function SearchBox() {
                   ))}
                 </Group>
               )}
+
+              {commandHits.length > 0 && (
+                <Group title={t.toolbar.commands}>
+                  {commandHits.map((command) => (
+                    <Row
+                      key={command.id}
+                      icon={command.icon}
+                      shortcut={command.shortcut}
+                      onClick={() => {
+                        close();
+                        command.run();
+                      }}
+                      primary={command.label}
+                      secondary={command.hint}
+                    />
+                  ))}
+                </Group>
+              )}
             </div>
             {/* Goi y phim: truoc day khong co dau hieu nao cho biet dieu huong
                 duoc bang ban phim, nguoi dung nang phai tu mo. */}
@@ -501,10 +586,15 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
 function Row({
   primary,
   secondary,
+  icon: Icon,
+  shortcut,
   onClick,
 }: {
   primary: string;
   secondary?: string;
+  /** Chi dong Lệnh co icon + phim tat; dong ket qua du lieu giu nguyen hai dong chu. */
+  icon?: LucideIcon;
+  shortcut?: string;
   onClick: () => void;
 }) {
   const [focused, setFocused] = useState(false);
@@ -529,10 +619,24 @@ function Row({
         rows[(next + rows.length) % rows.length]?.focus();
       }}
       onClick={onClick}
-      className="flex min-h-11 w-full flex-col items-start px-4 py-2 text-left transition hover:bg-tr-hover focus-visible:bg-tr-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-tr-primary fine:min-h-0"
+      className="flex min-h-11 w-full items-center gap-3 px-4 py-2 text-left transition hover:bg-tr-hover focus-visible:bg-tr-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-tr-primary fine:min-h-0"
     >
-      <span className="truncate text-sm text-tr-text">{primary}</span>
-      {secondary && <span className="truncate text-xs text-tr-muted">{secondary}</span>}
+      {Icon && (
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-control bg-tr-primary/10 text-tr-primary">
+          <Icon size={16} aria-hidden="true" />
+        </span>
+      )}
+      <span className="flex min-w-0 flex-1 flex-col items-start">
+        <span className="max-w-full truncate text-sm text-tr-text">{primary}</span>
+        {secondary && (
+          <span className="max-w-full truncate text-xs text-tr-muted">{secondary}</span>
+        )}
+      </span>
+      {shortcut && (
+        <kbd className="hidden shrink-0 rounded-compact border border-tr-border px-1.5 py-0.5 text-xs text-tr-muted fine:inline-block">
+          {shortcut}
+        </kbd>
+      )}
     </button>
   );
 }

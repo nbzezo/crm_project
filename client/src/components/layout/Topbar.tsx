@@ -1,19 +1,19 @@
-import { CircleHelp, Menu, NotebookPen, Search, Settings } from 'lucide-react';
-import { Link, NavLink, useLocation } from 'react-router';
+import { useState } from 'react';
+import { Menu, NotebookPen, Search } from 'lucide-react';
+import { Link } from 'react-router';
 import { Logo } from '../common/Logo';
 import { SearchBox } from '../common/SearchBox';
 import { ReminderBell } from './ReminderBell';
 import { AccountMenu } from './AccountMenu';
 import { AssistantButton } from './AssistantLauncher';
 import { MusicButton } from '../music/MusicButton';
-import { LockButton } from '../lock/LockButton';
 import { t } from '../../i18n/vi';
 import { useUiStore } from '../../stores/uiStore';
 import { focusRing } from '../common/ui';
 import { usePermissionCheck } from '../../lib/permissions';
-import { GUIDE_NAV, SETTINGS_NAV, useCanOpenSettings } from './navConfig';
-import { articleForRoute } from '../../lib/guideNav';
-import { topbarIconActive, topbarIconBase, topbarIconButton, topbarIconIdle } from './topbarStyles';
+import { topbarIconButton } from './topbarStyles';
+import { QuickCreateButton } from './QuickCreateButton';
+import { TopbarMoreMenu } from './TopbarMoreMenu';
 
 /** Vach ngan nhom nut tren thanh tren (chi hien tu md). */
 function TopbarDivider() {
@@ -27,8 +27,7 @@ export function Topbar({ title }: { title: string }) {
   const setSearchOpen = useUiStore((s) => s.setSearchOpen);
   const openQuickNotesBoard = useUiStore((s) => s.openQuickNotesBoard);
   const canReadNotes = usePermissionCheck()('notes:read');
-  const canOpenSettings = useCanOpenSettings();
-  const { pathname } = useLocation();
+  const [moreAnchor, setMoreAnchor] = useState<HTMLButtonElement | null>(null);
 
   return (
     <header className="tr-topbar flex h-14 shrink-0 items-center gap-1 border-b border-tr-border/70 bg-transparent px-2.5 sm:gap-2 sm:px-5">
@@ -57,8 +56,10 @@ export function Topbar({ title }: { title: string }) {
       </span>
 
       {/* O tim kiem an tren dien thoai: khong chia flex-1 voi tieu de, keo tieu de bi cat ("Tổng q…"). */}
-      <div className="min-w-0 md:ml-1 md:flex-1">
+      {/* Nut "Tạo" nam sat ben phai o tim kiem (tu md) — thay nut noi o goc phai duoi. */}
+      <div className="min-w-0 md:ml-1 md:flex md:flex-1 md:items-center md:gap-2">
         <SearchBox />
+        <QuickCreateButton />
       </div>
       <button
         type="button"
@@ -69,52 +70,27 @@ export function Topbar({ title }: { title: string }) {
         <Search size={20} aria-hidden="true" />
       </button>
 
-      {/* Ba nhom, ngan bang vach: cong cu lam viec (AI, nhac, ghi chu) | he thong
-          (tro giup, cai dat, khoa) | ca nhan (thong bao, tai khoan). Nut Giao dien
-          nam trong menu tai khoan (1.14.0). */}
+      {/* Thanh tren kieu macOS-hybrid (tu md): Tim kiem [Tạo] | Tro ly AI · "…" |
+          chuong · tai khoan. Nhac, Ghi nhanh, Huong dan, Cai dat va Khoa man hinh
+          gom vao menu "…" Thêm công cụ — truoc day la 8 nut chi-icon. Nhac van hien
+          ngoai thanh khi DANG PHAT (song nhac + nut dung nhanh). Dien thoai giu
+          nguyen: nut Ghi nhanh o day, Khoa/Nhac trong menu tai khoan, Huong dan va
+          Cai dat trong sheet "Thêm". */}
       <TopbarDivider />
       <AssistantButton />
-      <MusicButton />
+      <MusicButton fallbackAnchor={moreAnchor} />
       {canReadNotes && (
         <button
           type="button"
           onClick={() => openQuickNotesBoard()}
           aria-label={t.nav.quickNotes}
           title={t.nav.quickNotes}
-          className={topbarIconButton}
+          className={`md:hidden ${topbarIconButton}`}
         >
           <NotebookPen size={20} aria-hidden="true" />
         </button>
       )}
-      <TopbarDivider />
-      {/* Tro giup theo ngo canh: mo dung bai huong dan cua man hinh dang xem,
-          chu khong phai muc luc — nguoi dang ket o mot man hinh khong muon doc
-          muc luc. */}
-      <NavLink
-        to={`${GUIDE_NAV.to}?bai=${articleForRoute(pathname)}`}
-        aria-label={t.guide.openHelp}
-        title={t.guide.openHelp}
-        className={({ isActive }) =>
-          `hidden md:flex ${topbarIconBase} ${isActive ? topbarIconActive : topbarIconIdle}`
-        }
-      >
-        <CircleHelp size={20} aria-hidden="true" />
-      </NavLink>
-      {canOpenSettings && (
-        <NavLink
-          to={SETTINGS_NAV.to}
-          aria-label={SETTINGS_NAV.label}
-          title={SETTINGS_NAV.label}
-          className={({ isActive }) =>
-            `hidden md:flex ${topbarIconBase} ${isActive ? topbarIconActive : topbarIconIdle}`
-          }
-        >
-          <Settings size={20} aria-hidden="true" />
-        </NavLink>
-      )}
-      {/* Khoa man hinh. Tren dien thoai thanh tren qua hep — nut nam trong menu
-          tai khoan. */}
-      <LockButton className="hidden md:flex" />
+      <TopbarMoreMenu anchorRef={setMoreAnchor} />
       <TopbarDivider />
       <ReminderBell />
       <AccountMenu />

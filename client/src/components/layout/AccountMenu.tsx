@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { create } from 'zustand';
 import {
   ChevronDown,
   Headphones,
@@ -49,6 +50,21 @@ function initials(name: string | null, email: string | null): string {
   return source.slice(0, 2).toLocaleUpperCase('vi');
 }
 
+/**
+ * Lenh "Đổi giao diện…" trong Ctrl/⌘+K mo menu nay voi danh sach Giao dien xoe
+ * san va focus vao giao dien dang dung — mot cho chon giao dien duy nhat, khong
+ * nhan ban danh sach sang bang lenh.
+ */
+export const useAccountMenuRequest = create<{
+  themeRequested: boolean;
+  requestTheme: () => void;
+  clear: () => void;
+}>((set) => ({
+  themeRequested: false,
+  requestTheme: () => set({ themeRequested: true }),
+  clear: () => set({ themeRequested: false }),
+}));
+
 export function AccountMenu() {
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
@@ -64,6 +80,27 @@ export function AccountMenu() {
   useEffect(() => {
     if (!pop.open) setThemeOpen(false);
   }, [pop.open]);
+
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const themeRequested = useAccountMenuRequest((s) => s.themeRequested);
+  const clearRequest = useAccountMenuRequest((s) => s.clear);
+  const focusThemeRef = useRef(false);
+  const { showAt } = pop;
+  useEffect(() => {
+    if (!themeRequested) return;
+    clearRequest();
+    focusThemeRef.current = true;
+    setThemeOpen(true);
+    showAt(buttonRef.current);
+  }, [themeRequested, clearRequest, showAt]);
+  /* Chay sau effect cua Popover (con chay truoc cha) nen ghi de duoc focus mac dinh. */
+  useEffect(() => {
+    if (!pop.open || !themeOpen || !focusThemeRef.current) return;
+    focusThemeRef.current = false;
+    document
+      .querySelector<HTMLElement>('.tr-popover [role="menuitemradio"][aria-checked="true"]')
+      ?.focus();
+  }, [pop.open, themeOpen]);
 
   /* Quay ve tu dang nhap Google Drive ca nhan (`/?account=drive&drive=...`): mo lai hop
      thoai Tai khoan, bao ket qua mot lan roi xoa tham so khoi URL. */
@@ -90,6 +127,7 @@ export function AccountMenu() {
   return (
     <>
       <button
+        ref={buttonRef}
         type="button"
         onClick={pop.toggle}
         aria-label={t.account.menuLabel}
@@ -160,7 +198,7 @@ export function AccountMenu() {
         >
           Khóa màn hình &amp; màn chờ
         </PopoverItem>
-        {/* Man rong da co nut Khoa canh chuong va nut Nhac; dien thoai mo tu day. */}
+        {/* Man rong co Nhac va Khoa trong menu "…" Thêm công cụ; dien thoai mo tu day. */}
         <div className="md:hidden">
           <PopoverItem
             icon={<Headphones size={16} />}
