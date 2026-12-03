@@ -84,8 +84,9 @@ export function TaskCardRow({
           aria-pressed={selectionMode ? selected : Boolean(task.is_done)}
           className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-control ${focusRing}`}
         >
+          {/* Tron = hoan thanh, VUONG = chon hang loat — cung quy uoc voi bang tren desktop. */}
           <span
-            className={`flex h-5 w-5 items-center justify-center rounded-full border-2 ${(selectionMode ? selected : task.is_done) ? 'border-tr-primary bg-tr-primary text-tr-on-primary' : 'border-tr-muted'}`}
+            className={`flex h-5 w-5 items-center justify-center border-2 ${selectionMode ? 'rounded-compact' : 'rounded-full'} ${(selectionMode ? selected : task.is_done) ? 'border-tr-primary bg-tr-primary text-tr-on-primary' : 'border-tr-muted'}`}
           >
             {(selectionMode ? selected : task.is_done) && <Check size={14} aria-hidden="true" />}
           </span>

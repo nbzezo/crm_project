@@ -2,26 +2,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Activity,
-  Archive,
   CalendarDays,
-  CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
   Columns3,
-  Eye,
   Filter,
-  FolderKanban,
   KanbanSquare,
   List,
-  Menu,
   Plus,
   Save,
   Search,
-  Share2,
   SlidersHorizontal,
-  Trash2,
-  UserCheck,
-  UserRound,
 } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { vi } from 'date-fns/locale';
@@ -29,7 +18,6 @@ import { api, qs } from '../../api/client';
 import { PRIORITY_ORDER, t } from '../../i18n/vi';
 import { useTaskStatuses } from '../../lib/taskStatuses';
 import { loadTasksInChunks, mergeTaskDelta, type TaskChunk } from '../../lib/taskDelta';
-import { useAuthStore } from '../../stores/authStore';
 import {
   countActiveTaskFilters,
   emptyTaskFilters,
@@ -39,7 +27,7 @@ import {
 import type { Board, Customer, Priority, Project, TaskRow } from '../../types';
 import { Combobox } from '../common/Combobox';
 import { LoadMoreSentinel } from '../common/LoadMoreSentinel';
-import { useTaskCounts, type TaskCounts } from '../../hooks/useTaskCounts';
+import { useTaskCounts } from '../../hooks/useTaskCounts';
 import { Popover, usePopover } from '../common/Popover';
 import { PAGE_TITLE_CLASS, PageShell } from '../common/PageShell';
 import {
@@ -54,6 +42,7 @@ import {
 import { parseAssigneeFilter } from '../kanban/BoardFilter';
 import { useAssignees } from './AssigneePicker';
 import { TaskQuickAdd } from './TaskQuickAdd';
+import { TaskScopeBar } from './TaskScopeBar';
 import { TaskWorkspaceCalendar } from './TaskWorkspaceCalendar';
 import { TaskWorkspaceKanban } from './TaskWorkspaceKanban';
 import { TaskWorkspaceList } from './TaskWorkspaceList';
@@ -77,7 +66,6 @@ interface WorkspacePreferences {
   sort: TaskSort;
   group: TaskGroup;
   columns: TaskColumnKey[];
-  sidebarCollapsed: boolean;
 }
 
 const DEFAULT_PREFERENCES: WorkspacePreferences = {
@@ -85,7 +73,6 @@ const DEFAULT_PREFERENCES: WorkspacePreferences = {
   sort: 'due_asc',
   group: 'due',
   columns: DEFAULT_TASK_COLUMNS,
-  sidebarCollapsed: false,
 };
 
 function loadPreferences(): WorkspacePreferences {
@@ -93,12 +80,13 @@ function loadPreferences(): WorkspacePreferences {
     const value = JSON.parse(
       localStorage.getItem(PREF_KEY) ?? '{}'
     ) as Partial<WorkspacePreferences>;
+    /* Ban cu con luu `sidebarCollapsed` (cot dieu huong doc, bo tu khi chuyen sang
+       thanh pham vi ngang) — bo qua, lan ghi ke tiep se tu xoa khoa nay. */
     return {
       mode: value.mode ?? DEFAULT_PREFERENCES.mode,
       sort: value.sort ?? DEFAULT_PREFERENCES.sort,
       group: value.group ?? DEFAULT_PREFERENCES.group,
       columns: Array.isArray(value.columns) ? value.columns : DEFAULT_PREFERENCES.columns,
-      sidebarCollapsed: value.sidebarCollapsed ?? false,
     };
   } catch {
     return DEFAULT_PREFERENCES;
@@ -264,147 +252,6 @@ function useWorkspaceTasks(scope: TaskScope) {
       load: loadOlder,
     },
   };
-}
-
-function WorkspaceSidebar({
-  scope,
-  onScope,
-  collapsed,
-  onToggle,
-  counts: serverCounts,
-  boards,
-  savedViews,
-  onApplySavedView,
-  onDeleteSavedView,
-}: {
-  scope: TaskScope;
-  onScope: (scope: TaskScope) => void;
-  collapsed: boolean;
-  onToggle: () => void;
-  counts: TaskCounts | undefined;
-  boards: Board[];
-  savedViews: SavedTaskView[];
-  onApplySavedView: (view: SavedTaskView) => void;
-  onDeleteSavedView: (view: SavedTaskView) => void;
-}) {
-  const userId = useAuthStore((state) => state.user?.id);
-  /* So dem tinh o may chu (/tasks/counts) — truoc day tai TOAN BO viec ve de dem. */
-  const counts: Partial<TaskCounts> = serverCounts ?? {};
-  const items: { key: TaskScope; label: string; icon: React.ReactNode; count?: number }[] = [
-    { key: 'owned', label: 'Đang mở', icon: <UserRound size={16} />, count: counts.owned },
-    { key: 'assigned', label: 'Được giao', icon: <UserCheck size={16} />, count: counts.assigned },
-    { key: 'created', label: 'Tôi đã tạo', icon: <Plus size={16} />, count: counts.created },
-    { key: 'watching', label: 'Đang theo dõi', icon: <Eye size={16} />, count: counts.watching },
-    {
-      key: 'completed',
-      label: 'Hoàn thành',
-      icon: <CheckCircle2 size={16} />,
-      count: counts.completed,
-    },
-    { key: 'activity', label: 'Hoạt động', icon: <Activity size={16} /> },
-    { key: 'all', label: 'Tất cả công việc', icon: <Archive size={16} /> },
-  ];
-
-  const setBoard = useUiStore((state) => state.setTaskFilters);
-  return (
-    <aside
-      className={`max-lg:hidden ${collapsed ? 'w-14' : 'w-full lg:w-56'} shrink-0 border-b border-tr-border bg-tr-surface transition-[width] lg:border-r lg:border-b-0`}
-      aria-label="Điều hướng công việc"
-    >
-      <div className="flex h-14 items-center justify-between border-b border-tr-border px-3">
-        {!collapsed && <span className="text-base font-semibold text-tr-text">Công việc</span>}
-        <button
-          type="button"
-          onClick={onToggle}
-          aria-label={collapsed ? 'Mở rộng điều hướng công việc' : 'Thu gọn điều hướng công việc'}
-          className={`rounded-control p-2 text-tr-muted hover:bg-tr-hover hover:text-tr-text ${focusRing}`}
-        >
-          {collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
-        </button>
-      </div>
-      <div
-        className={`${collapsed ? 'hidden lg:block' : 'block'} tr-scroll max-h-72 overflow-y-auto p-2 lg:max-h-none`}
-      >
-        <nav className="space-y-1">
-          {items.map((item) => (
-            <button
-              key={item.key}
-              type="button"
-              onClick={() => onScope(item.key)}
-              aria-current={scope === item.key ? 'page' : undefined}
-              title={collapsed ? item.label : undefined}
-              className={`flex min-h-10 w-full items-center gap-2 rounded-control px-2 text-sm transition ${focusRing} ${scope === item.key ? 'bg-tr-primary/12 font-medium text-tr-primary' : 'text-tr-subtle hover:bg-tr-hover hover:text-tr-text'} ${collapsed ? 'justify-center' : ''}`}
-            >
-              <span className="shrink-0">{item.icon}</span>
-              {!collapsed && (
-                <>
-                  <span className="min-w-0 flex-1 truncate text-left">{item.label}</span>
-                  {item.count !== undefined && (
-                    <span className="text-xs tabular-nums text-tr-text">{item.count}</span>
-                  )}
-                </>
-              )}
-            </button>
-          ))}
-        </nav>
-
-        {!collapsed && (
-          <>
-            <div className="my-3 border-t border-tr-border" />
-            <h3 className="px-2 text-xs font-semibold text-tr-muted">Truy cập nhanh</h3>
-            <div className="mt-1 space-y-0.5">
-              {savedViews.length === 0 && (
-                <p className="px-2 py-2 text-xs text-tr-muted">Chưa có chế độ xem đã lưu.</p>
-              )}
-              {savedViews.map((view) => (
-                <div
-                  key={view.id}
-                  className="group flex items-center rounded-control hover:bg-tr-hover"
-                >
-                  <button
-                    type="button"
-                    onClick={() => onApplySavedView(view)}
-                    className={`flex min-h-9 min-w-0 flex-1 items-center gap-2 px-2 text-left text-xs text-tr-subtle ${focusRing}`}
-                  >
-                    {view.is_shared ? <Share2 size={14} /> : <Save size={14} />}
-                    <span className="truncate">{view.name}</span>
-                  </button>
-                  {view.owner_user_id === userId && (
-                    <button
-                      type="button"
-                      onClick={() => onDeleteSavedView(view)}
-                      aria-label={`Xóa chế độ xem ${view.name}`}
-                      className={`invisible mr-1 rounded-control p-1 text-tr-muted hover:text-tr-danger group-hover:visible focus:visible ${focusRing}`}
-                    >
-                      <Trash2 size={14} />
-                    </button>
-                  )}
-                </div>
-              ))}
-            </div>
-            <div className="my-3 border-t border-tr-border" />
-            <h3 className="px-2 text-xs font-semibold text-tr-muted">Danh sách công việc</h3>
-            <div className="mt-1 space-y-0.5">
-              {boards.slice(0, 10).map((board) => (
-                <button
-                  key={board.id}
-                  type="button"
-                  onClick={() => {
-                    setBoard({ boardId: board.id });
-                    onScope('all');
-                  }}
-                  className={`flex min-h-9 w-full items-center gap-2 rounded-control px-2 text-xs text-tr-subtle hover:bg-tr-hover hover:text-tr-text ${focusRing}`}
-                >
-                  <FolderKanban size={14} style={{ color: board.color }} />
-                  <span className="truncate">{board.name}</span>
-                </button>
-              ))}
-            </div>
-          </>
-        )}
-      </div>
-    </aside>
-  );
 }
 
 function ActivityFeed() {
@@ -621,7 +468,6 @@ export function TasksWorkspace() {
   const [sort, setSort] = useState<TaskSort>(preferences.sort);
   const [group, setGroup] = useState<TaskGroup>(preferences.group);
   const [columns, setColumns] = useState<TaskColumnKey[]>(preferences.columns);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(preferences.sidebarCollapsed);
   const [adding, setAdding] = useState(false);
   const [savingView, setSavingView] = useState(false);
   const [viewName, setViewName] = useState('');
@@ -663,10 +509,9 @@ export function TasksWorkspace() {
         sort,
         group,
         columns,
-        sidebarCollapsed,
       } satisfies WorkspacePreferences)
     );
-  }, [mode, sort, group, columns, sidebarCollapsed]);
+  }, [mode, sort, group, columns]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -724,18 +569,7 @@ export function TasksWorkspace() {
 
   return (
     <PageShell width="default" spacing="none" className="!p-0">
-      <div className="flex h-[calc(100dvh-3.5rem)] min-h-[640px] flex-col overflow-hidden bg-tr-panel lg:flex-row">
-        <WorkspaceSidebar
-          scope={scope}
-          onScope={applyScope}
-          collapsed={sidebarCollapsed}
-          onToggle={() => setSidebarCollapsed((value) => !value)}
-          counts={counts}
-          boards={boards}
-          savedViews={savedViews}
-          onApplySavedView={applySaved}
-          onDeleteSavedView={(view) => deleteView.mutate(view.id)}
-        />
+      <div className="flex h-[calc(100dvh-3.5rem)] min-h-[640px] flex-col overflow-hidden bg-tr-panel">
         <section
           className="flex min-w-0 flex-1 flex-col overflow-hidden"
           aria-label="Nội dung công việc"
@@ -757,14 +591,6 @@ export function TasksWorkspace() {
                   <option value="activity">Hoạt động công việc</option>
                   <option value="all">Tất cả công việc</option>
                 </select>
-                <button
-                  type="button"
-                  onClick={() => setSidebarCollapsed((value) => !value)}
-                  className={`hidden rounded-control p-2 text-tr-muted hover:bg-tr-hover lg:hidden ${focusRing}`}
-                  aria-label="Mở điều hướng"
-                >
-                  <Menu size={16} />
-                </button>
                 <div className="min-w-0">
                   {/* sr-only (khong phai `hidden`) duoi lg: header mobile da du cho, nhung
                       trang van can mot <h1> cho trinh doc man hinh va dieu huong theo
@@ -828,6 +654,17 @@ export function TasksWorkspace() {
               </div>
             </div>
           </header>
+
+          <TaskScopeBar
+            scope={scope}
+            onScope={applyScope}
+            counts={counts}
+            boards={boards}
+            savedViews={savedViews}
+            onApplySavedView={applySaved}
+            onDeleteSavedView={(view) => deleteView.mutate(view.id)}
+            onSaveCurrentView={scope === 'activity' ? undefined : () => setSavingView(true)}
+          />
 
           {adding && <TaskQuickAdd onClose={() => setAdding(false)} />}
 

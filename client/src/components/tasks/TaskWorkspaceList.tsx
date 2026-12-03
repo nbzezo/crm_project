@@ -1,6 +1,6 @@
 import { Fragment, useCallback, useMemo, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Check, ChevronDown, ChevronRight, Eye, EyeOff, Pencil, Trash2, X } from 'lucide-react';
+import { Check, ChevronDown, ChevronRight, Eye, Pencil, Trash2, X } from 'lucide-react';
 import { format } from 'date-fns';
 import { vi } from 'date-fns/locale';
 import { api, bulkFlowBlockedTitles } from '../../api/client';
@@ -178,6 +178,51 @@ function ProgressCell({ task }: { task: TaskRow }) {
   );
 }
 
+/**
+ * An di cho toi khi re chuot hoac focus vao dong (`group` tren <tr>). Chi ap dung
+ * khi thiet bi CO hover: tren man cam ung khong co cach nao lam no hien ra, nen
+ * phai hien thuong truc. Dung opacity thay `invisible` vi phan tu `visibility:
+ * hidden` bi loai khoi thu tu Tab — ban phim se khong bao gio toi duoc.
+ */
+const revealOnRowHover =
+  'hoverable:opacity-0 hoverable:group-hover:opacity-100 hoverable:group-focus-within:opacity-100 focus-visible:opacity-100';
+
+/**
+ * O "hoan thanh" TRON kieu Reminders — khac han o chon hang loat VUONG ben trai.
+ * Van la <input type="checkbox"> that (ten truy cap, phim Space, trang thai checked).
+ */
+function CompleteCheck({
+  done,
+  title,
+  onChange,
+}: {
+  done: boolean;
+  title: string;
+  onChange: (done: boolean) => void;
+}) {
+  const label = done ? t.tasksWorkspace.markUndone : t.tasksWorkspace.markDone;
+  return (
+    <label
+      className="relative flex h-11 w-9 shrink-0 cursor-pointer items-center justify-center fine:h-8 fine:w-8"
+      title={label}
+    >
+      <input
+        type="checkbox"
+        checked={done}
+        onChange={(event) => onChange(event.target.checked)}
+        aria-label={`${label}: ${title}`}
+        className={`peer h-[18px] w-[18px] cursor-pointer appearance-none rounded-full border-2 border-tr-muted bg-tr-panel transition hover:border-tr-primary checked:border-tr-primary checked:bg-tr-primary ${focusRing}`}
+      />
+      <Check
+        size={12}
+        strokeWidth={3}
+        aria-hidden="true"
+        className="pointer-events-none absolute text-tr-on-primary opacity-0 peer-checked:opacity-100"
+      />
+    </label>
+  );
+}
+
 function BulkBar({
   selected,
   tasks,
@@ -286,6 +331,10 @@ function BulkBar({
   );
 }
 
+/* `max-width` dat thang tren <td> bi bang bo qua o che do auto layout, nen ten
+   khach hang dai van day cot rong ra va lam bang tran ngang. Cat chu o lop ben trong. */
+const CELL_TRUNCATE = 'block max-w-40 truncate';
+
 /** So dong ve them moi lan cuon toi cuoi danh sach. */
 const RENDER_STEP = 300;
 
@@ -367,6 +416,7 @@ export function TaskWorkspaceList({
   }
 
   const has = (column: TaskColumnKey) => columns.includes(column);
+  const selectionActive = selected.size > 0;
   const toggleOne = (id: number) =>
     setSelected((current) => {
       const next = new Set(current);
@@ -452,28 +502,30 @@ export function TaskWorkspaceList({
               <tr className="text-xs font-semibold text-tr-subtle">
                 <th
                   scope="col"
-                  className="sticky left-0 z-30 w-10 border-b border-tr-border bg-tr-surface px-2 py-2"
+                  className="sticky left-0 z-30 w-11 border-b border-tr-border bg-tr-surface p-0"
                 >
-                  <input
-                    type="checkbox"
-                    aria-label="Chọn tất cả công việc"
-                    checked={selected.size === tasks.length && tasks.length > 0}
-                    onChange={(event) =>
-                      setSelected(
-                        event.target.checked ? new Set(tasks.map((task) => task.id)) : new Set()
-                      )
-                    }
-                    className={`h-4 w-4 accent-tr-primary ${focusRing}`}
-                  />
+                  <label className="flex h-11 w-11 cursor-pointer items-center justify-center fine:h-9">
+                    <input
+                      type="checkbox"
+                      aria-label="Chọn tất cả công việc"
+                      checked={selected.size === tasks.length && tasks.length > 0}
+                      onChange={(event) =>
+                        setSelected(
+                          event.target.checked ? new Set(tasks.map((task) => task.id)) : new Set()
+                        )
+                      }
+                      className={`h-4 w-4 cursor-pointer accent-tr-primary ${focusRing}`}
+                    />
+                  </label>
                 </th>
                 <th
                   scope="col"
-                  className="sticky left-10 z-30 min-w-[310px] border-b border-tr-border bg-tr-surface px-2 py-2"
+                  className="sticky left-11 z-30 min-w-64 border-b border-tr-border bg-tr-surface px-2 py-2"
                 >
                   Công việc
                 </th>
                 {has('priority') && (
-                  <th scope="col" className="min-w-28 border-b border-tr-border px-2 py-2">
+                  <th scope="col" className="min-w-24 border-b border-tr-border px-2 py-2">
                     Ưu tiên
                   </th>
                 )}
@@ -483,7 +535,7 @@ export function TaskWorkspaceList({
                   </th>
                 )}
                 {has('dueDate') && (
-                  <th scope="col" className="min-w-36 border-b border-tr-border px-2 py-2">
+                  <th scope="col" className="min-w-32 border-b border-tr-border px-2 py-2">
                     Hạn
                   </th>
                 )}
@@ -498,7 +550,7 @@ export function TaskWorkspaceList({
                   </th>
                 )}
                 {has('customer') && (
-                  <th scope="col" className="min-w-44 border-b border-tr-border px-2 py-2">
+                  <th scope="col" className="min-w-32 border-b border-tr-border px-2 py-2">
                     Khách hàng
                   </th>
                 )}
@@ -513,7 +565,7 @@ export function TaskWorkspaceList({
                   </th>
                 )}
                 {has('progress') && (
-                  <th scope="col" className="min-w-36 border-b border-tr-border px-2 py-2">
+                  <th scope="col" className="min-w-28 border-b border-tr-border px-2 py-2">
                     Tiến độ
                   </th>
                 )}
@@ -572,21 +624,28 @@ export function TaskWorkspaceList({
                         className={`group h-11 hover:bg-tr-hover ${depth > 0 ? 'bg-[color-mix(in_srgb,var(--tr-panel),var(--tr-text)_9%)]' : ''}`}
                       >
                         <td
-                          className={`sticky left-0 z-10 border-b border-tr-border ${depth > 0 ? 'bg-[color-mix(in_srgb,var(--tr-panel),var(--tr-text)_9%)]' : 'bg-tr-panel'} px-2 group-hover:bg-tr-hover`}
+                          className={`sticky left-0 z-10 border-b border-tr-border ${depth > 0 ? 'bg-[color-mix(in_srgb,var(--tr-panel),var(--tr-text)_9%)]' : 'bg-tr-panel'} p-0 group-hover:bg-tr-hover`}
                         >
-                          <input
-                            type="checkbox"
-                            checked={selected.has(task.id)}
-                            onChange={() => toggleOne(task.id)}
-                            aria-label={`Chọn ${task.title}`}
-                            className={`h-4 w-4 accent-tr-primary ${focusRing}`}
-                          />
+                          {/* O chon hang loat (VUONG) chi hien khi re chuot/focus vao dong hoac
+                              khi da chon it nhat mot dong — truoc day no nam sat o "hoan
+                              thanh" va hai o trong y het nhau. `hoverable:`: thiet bi cam ung
+                              khong co hover nen o van hien thuong truc. Dung opacity (khong
+                              `invisible`) de van Tab toi duoc. */}
+                          <label className="flex h-11 w-11 cursor-pointer items-center justify-center">
+                            <input
+                              type="checkbox"
+                              checked={selected.has(task.id)}
+                              onChange={() => toggleOne(task.id)}
+                              aria-label={`${t.tasksWorkspace.selectTask} ${task.title}`}
+                              className={`h-4 w-4 cursor-pointer accent-tr-primary ${focusRing} ${selectionActive ? '' : revealOnRowHover}`}
+                            />
+                          </label>
                         </td>
                         <td
-                          className={`sticky left-10 z-10 border-b border-tr-border ${depth > 0 ? 'border-l-2 border-l-tr-primary/40' : ''} ${depth > 0 ? 'bg-[color-mix(in_srgb,var(--tr-panel),var(--tr-text)_9%)]' : 'bg-tr-panel'} px-2 group-hover:bg-tr-hover`}
+                          className={`sticky left-11 z-10 border-b border-tr-border ${depth > 0 ? 'border-l-2 border-l-tr-primary/40' : ''} ${depth > 0 ? 'bg-[color-mix(in_srgb,var(--tr-panel),var(--tr-text)_9%)]' : 'bg-tr-panel'} pr-1 pl-0 group-hover:bg-tr-hover`}
                         >
                           <div
-                            className="flex min-w-0 items-center gap-1"
+                            className="flex min-w-0 items-center gap-0.5"
                             style={{ paddingLeft: depth * 24 }}
                           >
                             {childCount > 0 ? (
@@ -606,32 +665,12 @@ export function TaskWorkspaceList({
                             ) : (
                               <span className="w-6 shrink-0" aria-hidden="true" />
                             )}
-                            <button
-                              type="button"
-                              onClick={() =>
-                                watchTask.mutate({ id: task.id, watching: !task.is_watching })
+                            <CompleteCheck
+                              done={Boolean(task.is_done)}
+                              title={task.title}
+                              onChange={(is_done) =>
+                                patchTask.mutate({ id: task.id, patch: { is_done } })
                               }
-                              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-control text-tr-muted hover:bg-tr-hover-strong hover:text-tr-primary ${focusRing}`}
-                              aria-label={
-                                task.is_watching
-                                  ? `Bỏ theo dõi ${task.title}`
-                                  : `Theo dõi ${task.title}`
-                              }
-                              title={task.is_watching ? 'Bỏ theo dõi' : 'Theo dõi'}
-                            >
-                              {task.is_watching ? <Eye size={16} /> : <EyeOff size={16} />}
-                            </button>
-                            <input
-                              type="checkbox"
-                              checked={Boolean(task.is_done)}
-                              onChange={(event) =>
-                                patchTask.mutate({
-                                  id: task.id,
-                                  patch: { is_done: event.target.checked },
-                                })
-                              }
-                              aria-label={`${task.is_done ? 'Đánh dấu chưa hoàn thành' : 'Đánh dấu hoàn thành'}: ${task.title}`}
-                              className={`h-4 w-4 shrink-0 accent-tr-primary ${focusRing}`}
                             />
                             {editingId === task.id ? (
                               <input
@@ -663,13 +702,34 @@ export function TaskWorkspaceList({
                                 )}
                               </button>
                             )}
+                            {/* Con mat la nut THEO DOI (nhan thong bao khi viec doi), khong phai
+                                "an/rieng tu". Truoc day moi dong deu hien con mat gach cheo
+                                (= chua theo doi) ma khong giai thich. Gio: dang theo doi thi
+                                hien con mat mau chinh thuong truc; chua thi chi hien khi re
+                                chuot/focus vao dong. */}
+                            <button
+                              type="button"
+                              onClick={() =>
+                                watchTask.mutate({ id: task.id, watching: !task.is_watching })
+                              }
+                              className={`flex h-11 w-9 shrink-0 items-center justify-center rounded-control hover:bg-tr-hover-strong fine:h-7 fine:w-7 ${focusRing} ${task.is_watching ? 'text-tr-primary' : `text-tr-muted hover:text-tr-primary ${revealOnRowHover}`}`}
+                              aria-label={`${task.is_watching ? t.tasksWorkspace.unwatch : t.tasksWorkspace.watch} ${task.title}`}
+                              title={
+                                task.is_watching
+                                  ? t.tasksWorkspace.watchingHint
+                                  : t.tasksWorkspace.watchHint
+                              }
+                            >
+                              <Eye size={16} aria-hidden="true" />
+                            </button>
                             <button
                               type="button"
                               onClick={() => startEdit(task)}
                               aria-label={`Đổi tên ${task.title}`}
-                              className={`invisible rounded-control p-1.5 text-tr-muted hover:bg-tr-hover-strong group-hover:visible focus:visible ${focusRing}`}
+                              title="Đổi tên"
+                              className={`flex h-11 w-9 shrink-0 items-center justify-center rounded-control text-tr-muted hover:bg-tr-hover-strong fine:h-7 fine:w-7 ${focusRing} ${revealOnRowHover}`}
                             >
-                              <Pencil size={14} />
+                              <Pencil size={14} aria-hidden="true" />
                             </button>
                           </div>
                         </td>
@@ -730,20 +790,20 @@ export function TaskWorkspaceList({
                         )}
                         {has('customer') && (
                           <td
-                            className="max-w-48 truncate border-b border-tr-border px-2 text-xs text-tr-subtle"
+                            className="border-b border-tr-border px-2 text-xs text-tr-subtle"
                             title={task.customer_name ?? ''}
                           >
-                            {task.customer_name ?? '—'}
+                            <span className={CELL_TRUNCATE}>{task.customer_name ?? '—'}</span>
                           </td>
                         )}
                         {has('project') && (
-                          <td className="max-w-44 truncate border-b border-tr-border px-2 text-xs text-tr-subtle">
-                            {task.project_name ?? '—'}
+                          <td className="border-b border-tr-border px-2 text-xs text-tr-subtle">
+                            <span className={CELL_TRUNCATE}>{task.project_name ?? '—'}</span>
                           </td>
                         )}
                         {has('board') && (
-                          <td className="max-w-44 truncate border-b border-tr-border px-2 text-xs text-tr-subtle">
-                            {task.board_name}
+                          <td className="border-b border-tr-border px-2 text-xs text-tr-subtle">
+                            <span className={CELL_TRUNCATE}>{task.board_name}</span>
                           </td>
                         )}
                         {has('progress') && (
@@ -762,10 +822,12 @@ export function TaskWorkspaceList({
                           </td>
                         )}
                         {has('source') && (
-                          <td className="max-w-48 truncate border-b border-tr-border px-2 text-xs text-tr-subtle">
-                            {task.project_name
-                              ? `Dự án · ${task.project_name}`
-                              : `Luồng việc · ${task.board_name}`}
+                          <td className="border-b border-tr-border px-2 text-xs text-tr-subtle">
+                            <span className={CELL_TRUNCATE}>
+                              {task.project_name
+                                ? `Dự án · ${task.project_name}`
+                                : `Luồng việc · ${task.board_name}`}
+                            </span>
                           </td>
                         )}
                       </tr>
