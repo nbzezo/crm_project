@@ -252,7 +252,7 @@ export function ContractForm({
     const lines = [
       extraction.summary,
       ...extraction.key_points.map((k) => `• ${k}`),
-      ...extraction.risks.map((k) => `⚠ ${k}`),
+      ...extraction.risks.map((k) => `Rủi ro: ${k}`),
     ].filter(Boolean);
     setForm((f) => ({
       ...f,

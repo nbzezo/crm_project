@@ -1,5 +1,5 @@
-/* Plus Jakarta Sans duoc nap bang <link rel="preconnect"> + <link rel="stylesheet">
-   trong client/index.html, khong dung @import o day — xem ghi chu tai do. */
+/* Inter (font du phong khi may khong co chu he thong, xem --font-sans) duoc nap
+   bang <link> trong client/index.html, khong dung @import o day — xem ghi chu tai do. */
 @import 'tailwindcss';
 
 /* Vung cham thu gon khi con tro CHINH la loai chinh xac (chuot, trackpad, but).
@@ -85,6 +85,11 @@
      `.tr-field-control` ben duoi. */
   --text-sm: 14px;
   --text-sm--line-height: 1.5;
+  /* 1.51.0: 12 -> 13px. Ra soat UI/UX do duoc 12px la co chu CHU DAO cua noi
+     dung (trang Cong viec: 212 doan 12px so voi 64 doan 14px) — dang le chi danh
+     cho nhan phu. 13px la co than chu cua ung dung macOS; van giu duoc bac 13/14. */
+  --text-xs: 13px;
+  --text-xs--line-height: 1.45;
 
   /* ---------- Thang lop phu ----------
      Truoc day cac lop phu toan cuc dung so roi rac: z-30, z-40, z-50, roi
@@ -121,14 +126,19 @@
      Truoc day 14 / 20 / 26px lam gan nhu moi khoi thanh mot vien nang; thang
      moi giu du do mem de nhan biet lop ma khong lam mat dien tich thi giac. */
   --radius-compact: 2px;
-  --radius-control: 8px;
-  --radius-control-inner: 6px;
-  --radius-panel: 12px;
-  --radius-modal: 16px;
+  /* 1.51.0: gan voi control cua macOS 14–15 (6 / 10 / 12). */
+  --radius-control: 6px;
+  --radius-control-inner: 5px;
+  --radius-panel: 10px;
+  --radius-modal: 12px;
 
+  /* 1.51.0: chu he thong truoc (SF Pro tren Mac, Segoe UI Variable tren Windows
+     11, Roboto tren Android) — app trong nhu ung dung cua chinh may do. Inter
+     (nap trong client/index.html) chi duoc tai khi may khong co font nao o tren,
+     vd. Linux. Ca bon deu du dau tieng Viet. */
   --font-sans:
-    'Plus Jakarta Sans', Inter, Manrope, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
-    'Noto Sans', Ubuntu, 'Helvetica Neue', sans-serif;
+    -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Text', 'Segoe UI', Roboto, Inter,
+    'Noto Sans', 'Helvetica Neue', sans-serif;
 }
 
 /* ---------- Che do sang ---------- */
@@ -241,8 +251,8 @@
   --tr-nav-text: #4a4a52;
   --tr-nav-border: rgba(20, 22, 40, 0.1);
   --tr-nav-hover: rgba(20, 22, 40, 0.07);
-  --tr-nav-active-bg: #0055cc;
-  --tr-nav-active-text: #ffffff;
+  --tr-nav-active-bg: #dce6f7;
+  --tr-nav-active-text: #1d1d1f;
 
   /* Lop phu tren anh nen bang Kanban (BoardPage). Nen bang do nguoi dung chon
      nen khong doan truoc duoc do sang — lop nay giu chu trang luon doc duoc. */
@@ -299,8 +309,8 @@
   --tr-subtle: #c2c2c9;
   --tr-muted: #a3a3ab;
   --tr-border: rgba(255, 255, 255, 0.12);
-  --tr-primary: #5fa2ff;
-  --tr-primary-hover: #85b8ff;
+  --tr-primary: #6aafff;
+  --tr-primary-hover: #8cc2ff;
   --tr-on-primary: #1d2125;
   --tr-danger: #f87870;
   --tr-on-danger: #1d2125;
@@ -355,8 +365,8 @@
   --tr-nav-text: #c2c2c9;
   --tr-nav-border: rgba(255, 255, 255, 0.1);
   --tr-nav-hover: rgba(255, 255, 255, 0.07);
-  --tr-nav-active-bg: #243650;
-  --tr-nav-active-text: #8fbfff;
+  --tr-nav-active-bg: #2b3a50;
+  --tr-nav-active-text: #ececef;
 
   /* Nen toi: nang do sang cua mau loai su kien, muc luon dung mau nen toi. */
   --cal-reminder-bg: #f5cd47;
@@ -542,12 +552,12 @@
   color-scheme: light;
   --tr-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%235c5c59' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   --font-sans:
-    'Archivo', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
-    'Helvetica Neue', sans-serif;
+    'Archivo', -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Text', 'Segoe UI', Roboto,
+    Inter, 'Helvetica Neue', sans-serif;
   --radius-compact: 2px;
-  --radius-control: 8px;
-  --radius-panel: 12px;
-  --radius-modal: 16px;
+  --radius-control: 6px;
+  --radius-panel: 10px;
+  --radius-modal: 12px;
 
   --tr-page-bg: #d9d9d6;
   --tr-shell-gradient: radial-gradient(130% 110% at 0% 0%, #ffffff 0%, #f2f2f0 45%, #dfdfdc 100%);
@@ -1079,11 +1089,8 @@ select.tr-field-control {
   }
 }
 
-@media (min-width: 768px) {
-  :root {
-    --tr-fab-clearance: calc(2rem + 56px + 16px);
-  }
-}
+/* 1.51.0: tu md nut "Tạo" nam tren thanh tren, khong con nut noi o goc nen
+   khong can chua cho phia duoi noi dung nua. */
 
 /* Tieu de trang trung ten voi thanh tren cung (PageHeader): duoi md chi con cho
    trinh doc man hinh — thanh tren da hien dung ten do, lap lai la mat mot hang.
@@ -1165,6 +1172,26 @@ select.tr-field-control {
 .tr-button-primary,
 .tr-nav-active {
   background-image: var(--tr-accent-sheen);
+}
+
+/* Muc dang chon o thanh ben kieu "source list" cua macOS (1.51.0): nen tint
+   nhat, chu giu mau thuong, chi bieu tuong mang mau nhan. Don sac va Ubuntu giu
+   kieu rieng (khoi den / chu cam) qua token cua chung. */
+:root:not([data-theme='mono'], [data-theme='ubuntu']) .tr-nav-active svg {
+  color: var(--tr-primary);
+}
+
+/* Nen mo kieu vibrancy cho thanh ben: noi dung shell gradient phia sau nhoe va
+   dam mau hon mot chut, giong NSVisualEffectView. */
+.tr-vibrancy {
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  backdrop-filter: blur(24px) saturate(170%);
+}
+
+/* Theme Sang: o Qua han la dai hong san ho chuyen nhe thay cho tint phang
+   (mockup 1.50.0). Chu --tr-danger tren dau dam nhat cua dai van dat 4,8:1. */
+[data-theme='light'] .tr-kpi[data-tone='danger'] {
+  background-image: linear-gradient(135deg, #ffeeeb 0%, #ffd9d2 100%);
 }
 
 /* Khoi den cua Don sac (the Qua han, the neo toi): gradient tron tu than chi

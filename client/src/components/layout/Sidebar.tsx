@@ -87,7 +87,7 @@ function loadCollapsedGroups(): CollapsedGroups {
 
 /* Muc dieu huong cao 44px tren cam ung, thu gon con 32px tu breakpoint sm. */
 const ITEM_BASE =
-  'flex min-h-[44px] items-center gap-2.5 rounded-control px-3 text-sm transition fine:min-h-0 fine:py-1.5';
+  'flex min-h-[44px] items-center gap-2.5 rounded-control px-3 text-sm transition fine:min-h-7 fine:py-1';
 
 function navItemClass(isActive: boolean, extra = ''): string {
   return `${ITEM_BASE} ${focusRing} min-w-0 ${extra} ${
@@ -410,10 +410,10 @@ function SidebarNav({
         </div>
       </nav>
 
-      <div className="mt-auto flex items-center justify-between gap-2 border-t border-[var(--tr-nav-border)] px-3 pt-2 pb-3">
-        <div className="hidden min-w-0 truncate text-xs text-tr-muted sm:block">
-          {t.search.hint}
-        </div>
+      {/* Chan thanh ben dinh o day khung (sticky) de khong bi cat khi menu dai hon
+          man hinh. Dong goi y "Nhấn Ctrl+K để tìm…" da bo: o tim kiem tren thanh
+          tren da hien phim tat, lap lai o day chi lam chan bi xen o cua so thap. */}
+      <div className="sticky bottom-0 mt-auto flex items-center justify-end gap-2 border-t border-[var(--tr-nav-border)] bg-[var(--tr-nav-panel)] px-3 pt-2 pb-3 backdrop-blur-xl">
         {allowCustomize && (
           <button
             type="button"
@@ -600,14 +600,14 @@ export function Sidebar() {
       <NavDrawer order={navOrder} onOrderChange={updateNavOrder} />
 
       {collapsed ? (
-        <aside className="tr-scroll tr-nav-scroll hidden w-14 shrink-0 flex-col overflow-y-auto border-r border-[var(--tr-nav-border)] bg-[var(--tr-nav-panel)] text-[var(--tr-nav-text)] backdrop-blur-sm md:flex">
+        <aside className="tr-scroll tr-nav-scroll hidden w-14 shrink-0 flex-col overflow-y-auto border-r border-[var(--tr-nav-border)] bg-[var(--tr-nav-panel)] text-[var(--tr-nav-text)] tr-vibrancy md:flex">
           <CollapsedNav order={navOrder} />
           <div className="mt-auto flex justify-center border-t border-[var(--tr-nav-border)] pt-2 pb-3">
             <SidebarToggleButton collapsed onClick={() => updateCollapsed(false)} />
           </div>
         </aside>
       ) : (
-        <aside className="tr-scroll tr-nav-scroll hidden w-56 shrink-0 flex-col overflow-y-auto border-r border-[var(--tr-nav-border)] bg-[var(--tr-nav-panel)] text-[var(--tr-nav-text)] backdrop-blur-sm md:flex">
+        <aside className="tr-scroll tr-nav-scroll hidden w-56 shrink-0 flex-col overflow-y-auto border-r border-[var(--tr-nav-border)] bg-[var(--tr-nav-panel)] text-[var(--tr-nav-text)] tr-vibrancy md:flex">
           <SidebarNav
             order={navOrder}
             onOrderChange={updateNavOrder}

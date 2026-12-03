@@ -215,7 +215,7 @@ export function MusicPanel({ variant }: { variant: 'lock' | 'app' }) {
         <p className={`mt-2 text-xs ${look.note}`}>Không tải được danh sách yêu thích.</p>
       ) : savedLinks.length === 0 ? (
         <p className={`mt-2 text-xs ${look.note}`}>
-          Chưa có link nào. Đang nghe bài hợp ý thì bấm ☆ Lưu yêu thích để nghe lại ở mọi máy.
+          Chưa có link nào. Đang nghe bài hợp ý thì bấm nút Lưu yêu thích để nghe lại ở mọi máy.
         </p>
       ) : (
         <ul className="mt-2 max-h-40 space-y-1 overflow-y-auto" aria-label="Link yêu thích">

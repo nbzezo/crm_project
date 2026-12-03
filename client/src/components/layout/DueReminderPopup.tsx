@@ -165,12 +165,12 @@ export function DueReminderPopup() {
       const [first] = fresh;
       const n =
         fresh.length === 1 && first
-          ? new Notification(`🔔 ${first.title}`, {
+          ? new Notification(first.title, {
               body: first.card_title ?? (first.note || 'Đến giờ nhắc'),
               tag: `due-reminder-${keyOf(first)}`,
               requireInteraction: true,
             })
-          : new Notification(`🔔 ${fresh.length} lời nhắc đến giờ`, {
+          : new Notification(`${fresh.length} lời nhắc đến giờ`, {
               body: fresh.map((r) => `• ${r.title}`).join('\n'),
               tag: `due-reminder-batch-${first ? keyOf(first) : ''}`,
               requireInteraction: true,

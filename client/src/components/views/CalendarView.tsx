@@ -436,6 +436,13 @@ function CalendarGrid({
         /* true = tu tinh theo chieu cao o thay vi cat cung o 4 su kien */
         dayMaxEvents
         moreLinkContent={(arg) => `+${arg.num} ${t.calendar.moreEvents}`}
+        /* FullCalendar ve link "+N" la <a> khong href nhung lai gan aria-expanded —
+           thuoc tinh do chi hop le tren role co trang thai mo/dong (axe:
+           aria-allowed-attr). Link nay mo popover nen dung la mot nut. */
+        moreLinkDidMount={(arg) => {
+          arg.el.setAttribute('role', 'button');
+          if (!arg.el.hasAttribute('tabindex')) arg.el.setAttribute('tabindex', '0');
+        }}
         /* Muc 12 — khung gio mac dinh 06:00–23:00, tu noi ra neu co su kien
            nam ngoai de no khong bien mat. Muc 13 — duong chi gio hien tai. */
         slotMinTime={min}

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Tag } from 'lucide-react';
+import { Check, Tag } from 'lucide-react';
 import { api } from '../../api/client';
 import { Popover, usePopover } from '../common/Popover';
 import { focusRing, Segmented } from '../common/ui';
@@ -100,7 +100,7 @@ export function LabelFilter({
                       {label.group_name ? `${label.group_name} / ` : ''}
                       {label.name}
                     </span>
-                    {active && <span aria-hidden="true">✓</span>}
+                    {active && <Check size={14} className="shrink-0" aria-hidden="true" />}
                   </button>
                 );
               })}

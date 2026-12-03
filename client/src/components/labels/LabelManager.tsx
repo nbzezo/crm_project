@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   AlertTriangle,
+  Check,
   ChevronDown,
   ChevronRight,
   EyeOff,
@@ -499,7 +500,7 @@ function LabelEditor({
                 }`}
                 style={{ backgroundColor: color, color: contrastInk(color) }}
               >
-                {form.color === color ? '✓' : ''}
+                {form.color === color && <Check size={14} aria-hidden="true" />}
               </button>
             ))}
           </div>

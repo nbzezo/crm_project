@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
-import { Download, Eye, FileText, Lock } from 'lucide-react';
+import { Download, Eye, FileText, Lock, Square, SquareCheck } from 'lucide-react';
 import { formatDate, formatDateTime, formatVND } from '../lib/format';
 import { SHARE_ENTITY_LABEL, type ShareEntityType } from '../lib/share';
 import { t } from '../i18n/vi';
@@ -197,13 +197,15 @@ function Blocks({ blocks }: { blocks: PublicBlock[] }) {
               <div key={index}>
                 <p className="flex gap-2">
                   <span aria-hidden="true" className="w-5 shrink-0 text-right text-tr-muted">
-                    {block.type === 'bullet'
-                      ? '•'
-                      : block.type === 'number'
-                        ? `${counter}.`
-                        : block.checked
-                          ? '☑'
-                          : '☐'}
+                    {block.type === 'bullet' ? (
+                      '•'
+                    ) : block.type === 'number' ? (
+                      `${counter}.`
+                    ) : block.checked ? (
+                      <SquareCheck size={16} />
+                    ) : (
+                      <Square size={16} />
+                    )}
                   </span>
                   <span
                     className={

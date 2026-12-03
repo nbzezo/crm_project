@@ -23,7 +23,7 @@ const OPTIONS: ThemeOption[] = [
     label: 'Tối',
     description: 'Than chì, lớp nổi sáng dần',
     icon: Moon,
-    colors: ['#18181b', '#242428', '#5fa2ff'],
+    colors: ['#18181b', '#242428', '#6aafff'],
   },
   {
     mode: 'ubuntu',
@@ -44,7 +44,7 @@ const OPTIONS: ThemeOption[] = [
     label: 'Theo hệ thống',
     description: 'Tự đổi theo thiết bị',
     icon: Monitor,
-    colors: ['#f2f2f5', '#242428', '#5fa2ff'],
+    colors: ['#f2f2f5', '#242428', '#6aafff'],
   },
 ];
 
