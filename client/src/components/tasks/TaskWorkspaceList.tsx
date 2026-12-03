@@ -520,7 +520,7 @@ export function TaskWorkspaceList({
                 </th>
                 <th
                   scope="col"
-                  className="sticky left-11 z-30 min-w-64 border-b border-tr-border bg-tr-surface px-2 py-2"
+                  className="sticky left-11 z-30 w-full min-w-64 border-b border-tr-border bg-tr-surface px-2 py-2"
                 >
                   Công việc
                 </th>
@@ -644,8 +644,11 @@ export function TaskWorkspaceList({
                         <td
                           className={`sticky left-11 z-10 border-b border-tr-border ${depth > 0 ? 'border-l-2 border-l-tr-primary/40' : ''} ${depth > 0 ? 'bg-[color-mix(in_srgb,var(--tr-panel),var(--tr-text)_9%)]' : 'bg-tr-panel'} pr-1 pl-0 group-hover:bg-tr-hover`}
                         >
+                          {/* w-0 + min-w-full: o tieu de khong day be rong toi thieu cua bang
+                              theo do dai chu (truncate van giu min-content = ca dong), nen cot
+                              chi chiem phan con lai va bang khong tran ngang o 1440px. */}
                           <div
-                            className="flex min-w-0 items-center gap-0.5"
+                            className="flex w-0 min-w-full items-center gap-0.5"
                             style={{ paddingLeft: depth * 24 }}
                           >
                             {childCount > 0 ? (
@@ -688,7 +691,7 @@ export function TaskWorkspaceList({
                               <button
                                 type="button"
                                 onClick={() => openCard(task.id, 'drawer')}
-                                className={`min-w-0 flex-1 truncate rounded-control px-1 py-1 text-left ${depth > 0 ? 'text-xs' : 'font-medium'} ${task.is_done ? 'text-tr-muted line-through' : 'text-tr-text'} hover:text-tr-primary ${focusRing}`}
+                                className={`line-clamp-2 min-w-0 flex-1 rounded-control px-1 py-1 text-left break-words ${depth > 0 ? 'text-xs' : 'font-medium'} ${task.is_done ? 'text-tr-muted line-through' : 'text-tr-text'} hover:text-tr-primary ${focusRing}`}
                                 title={task.title}
                               >
                                 {task.parent_id ? (

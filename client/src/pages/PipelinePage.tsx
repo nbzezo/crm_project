@@ -488,6 +488,15 @@ export default function PipelinePage() {
                 labelMap={labelMap}
                 onAdd={() => setForm({ open: true, deal: null, stage })}
                 onOpen={(deal) => navigate(`/deals/${deal.id}`)}
+                onMoveStage={(deal, target) =>
+                  move({
+                    dealId: deal.id,
+                    stage: target,
+                    beforeId: null,
+                    afterId: null,
+                    prevStage: deal.stage,
+                  })
+                }
               />
             ))}
           </div>
@@ -685,6 +694,7 @@ function StageColumn({
   labelMap,
   onAdd,
   onOpen,
+  onMoveStage,
 }: {
   stage: Stage;
   /** Cot dang tham gia luot keo: khong thu thanh dai hep du tam thoi trong. */
@@ -697,6 +707,8 @@ function StageColumn({
   labelMap: Record<string, Label[]>;
   onAdd: () => void;
   onOpen: (deal: Deal) => void;
+  /** Menu chuot phai tren the: chuyen giai doan qua cung luong voi stepper. */
+  onMoveStage: (deal: Deal, stage: Stage) => void;
 }) {
   const { setNodeRef, isOver } = useDroppable({
     id: `stage-${stage}`,
@@ -806,6 +818,7 @@ function StageColumn({
               deal={deal}
               labels={labelsOf(labelMap, deal.id)}
               onClick={() => onOpen(deal)}
+              onMoveStage={onMoveStage}
             />
           ))}
         </SortableContext>

@@ -800,7 +800,7 @@ function CustomerTable({
                         <a
                           href={`tel:${customer.phone}`}
                           onClick={(event) => event.stopPropagation()}
-                          className="shrink-0 hover:text-tr-primary hover:underline"
+                          className="inline-flex min-h-6 shrink-0 items-center hover:text-tr-primary hover:underline"
                         >
                           {customer.phone}
                         </a>
