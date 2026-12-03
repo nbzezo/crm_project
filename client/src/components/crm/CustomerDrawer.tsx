@@ -19,6 +19,7 @@ import { ACCOUNT_STATUS_COLORS, t } from '../../i18n/vi';
 import { formatDate, formatDateTime, formatVND, formatVNDShort, isOverdue } from '../../lib/format';
 import type { Customer, CustomerFull } from '../../types';
 import { Drawer } from '../common/Drawer';
+import { InspectorPane } from '../common/InspectorPane';
 import { Button, ColorBadge, ErrorState, Skeleton } from '../common/ui';
 import { EntityLabels } from '../labels/EntityLabels';
 import { CustomerHealthBadge } from './CustomerHealthBadge';
@@ -35,9 +36,11 @@ type Props = {
   onClose: () => void;
   onEdit: (customer: Customer) => void;
   onCreateDeal: (customerId: number) => void;
+  /** Neo thanh khung inspector canh bang thay vi ngan keo modal (man hinh >= 1280px). */
+  docked?: boolean;
 };
 
-export function CustomerDrawer({ customer, onClose, onEdit, onCreateDeal }: Props) {
+export function CustomerDrawer({ customer, onClose, onEdit, onCreateDeal, docked = false }: Props) {
   const {
     data: full,
     isLoading,
@@ -51,116 +54,122 @@ export function CustomerDrawer({ customer, onClose, onEdit, onCreateDeal }: Prop
 
   const displayCustomer = full ?? customer;
 
-  return (
-    <Drawer
-      open={Boolean(customer)}
-      onClose={onClose}
-      width="w-[min(34rem,100vw)]"
-      title={
-        displayCustomer ? (
-          <div className="flex min-w-0 flex-wrap items-center gap-2">
-            <span className="truncate">{displayCustomer.name}</span>
-            <ColorBadge color={ACCOUNT_STATUS_COLORS[displayCustomer.status]} small>
-              {t.accountStatus[displayCustomer.status]}
-            </ColorBadge>
-          </div>
-        ) : (
-          'Hồ sơ khách hàng'
-        )
-      }
-    >
-      {isLoading || !displayCustomer ? (
-        <DrawerSkeleton />
-      ) : error ? (
-        <ErrorState onRetry={() => refetch()} />
-      ) : (
-        <div className="space-y-5">
-          <div className="flex flex-wrap gap-2">
-            <Button variant="primary" onClick={() => onCreateDeal(displayCustomer.id)}>
-              <Plus size={16} aria-hidden="true" /> Thêm cơ hội
-            </Button>
-            <Button onClick={() => onEdit(displayCustomer)}>
-              <Pencil size={16} aria-hidden="true" /> Chỉnh sửa
-            </Button>
-            <Link
-              to={`/customers/${displayCustomer.id}`}
-              className="ml-auto inline-flex min-h-[44px] items-center gap-1.5 rounded-control px-3 py-1.5 text-sm font-medium text-tr-primary transition hover:bg-tr-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tr-primary fine:min-h-[32px]"
-            >
-              Hồ sơ đầy đủ <ArrowUpRight size={14} aria-hidden="true" />
-            </Link>
-          </div>
+  const title = displayCustomer ? (
+    <div className="flex min-w-0 flex-wrap items-center gap-2">
+      <span className="truncate">{displayCustomer.name}</span>
+      <ColorBadge color={ACCOUNT_STATUS_COLORS[displayCustomer.status]} small>
+        {t.accountStatus[displayCustomer.status]}
+      </ColorBadge>
+    </div>
+  ) : (
+    'Hồ sơ khách hàng'
+  );
 
-          <section aria-labelledby="drawer-customer-contact">
-            <div className="flex items-center justify-between gap-3">
-              <h3 id="drawer-customer-contact" className="text-xs font-semibold text-tr-subtle">
-                Thông tin chính
-              </h3>
-              <EntityLabels entityType="customer" entityId={displayCustomer.id} />
-            </div>
-            <div className="mt-2 grid gap-1.5 rounded-panel border border-tr-border bg-tr-surface/60 p-3 text-sm">
-              <InfoLine
-                icon={BriefcaseBusiness}
-                label="Ngành nghề"
-                value={displayCustomer.industry || '—'}
-              />
-              <InfoLine
-                icon={Phone}
-                label="Điện thoại"
-                value={
-                  displayCustomer.phone ? (
-                    <a
-                      className="text-tr-primary hover:underline"
-                      href={`tel:${displayCustomer.phone}`}
-                    >
-                      {displayCustomer.phone}
-                    </a>
-                  ) : (
-                    '—'
-                  )
-                }
-              />
-              <InfoLine
-                icon={Mail}
-                label="Email"
-                value={
-                  displayCustomer.email ? (
-                    <a
-                      className="break-all text-tr-primary hover:underline"
-                      href={`mailto:${displayCustomer.email}`}
-                    >
-                      {displayCustomer.email}
-                    </a>
-                  ) : (
-                    '—'
-                  )
-                }
-              />
-              <InfoLine
-                icon={Globe2}
-                label="Website"
-                value={
-                  displayCustomer.website ? (
-                    <a
-                      className="break-all text-tr-primary hover:underline"
-                      href={absoluteUrl(displayCustomer.website)}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {displayCustomer.website}
-                    </a>
-                  ) : (
-                    '—'
-                  )
-                }
-              />
-              <InfoLine icon={MapPin} label="Địa chỉ" value={displayCustomer.address || '—'} />
-            </div>
-          </section>
-
-          {full && <DrawerContacts customer={full} />}
-          {full && <CustomerOverview customer={full} />}
+  const body =
+    isLoading || !displayCustomer ? (
+      <DrawerSkeleton />
+    ) : error ? (
+      <ErrorState onRetry={() => refetch()} />
+    ) : (
+      <div className="space-y-5">
+        <div className="flex flex-wrap gap-2">
+          <Button variant="primary" onClick={() => onCreateDeal(displayCustomer.id)}>
+            <Plus size={16} aria-hidden="true" /> Thêm cơ hội
+          </Button>
+          <Button onClick={() => onEdit(displayCustomer)}>
+            <Pencil size={16} aria-hidden="true" /> Chỉnh sửa
+          </Button>
+          <Link
+            to={`/customers/${displayCustomer.id}`}
+            className="ml-auto inline-flex min-h-[44px] items-center gap-1.5 rounded-control px-3 py-1.5 text-sm font-medium text-tr-primary transition hover:bg-tr-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tr-primary fine:min-h-[32px]"
+          >
+            Hồ sơ đầy đủ <ArrowUpRight size={14} aria-hidden="true" />
+          </Link>
         </div>
-      )}
+
+        <section aria-labelledby="drawer-customer-contact">
+          <div className="flex items-center justify-between gap-3">
+            <h3 id="drawer-customer-contact" className="text-xs font-semibold text-tr-subtle">
+              Thông tin chính
+            </h3>
+            <EntityLabels entityType="customer" entityId={displayCustomer.id} />
+          </div>
+          <div className="mt-2 grid gap-1.5 rounded-panel border border-tr-border bg-tr-surface/60 p-3 text-sm">
+            <InfoLine
+              icon={BriefcaseBusiness}
+              label="Ngành nghề"
+              value={displayCustomer.industry || '—'}
+            />
+            <InfoLine
+              icon={Phone}
+              label="Điện thoại"
+              value={
+                displayCustomer.phone ? (
+                  <a
+                    className="text-tr-primary hover:underline"
+                    href={`tel:${displayCustomer.phone}`}
+                  >
+                    {displayCustomer.phone}
+                  </a>
+                ) : (
+                  '—'
+                )
+              }
+            />
+            <InfoLine
+              icon={Mail}
+              label="Email"
+              value={
+                displayCustomer.email ? (
+                  <a
+                    className="break-all text-tr-primary hover:underline"
+                    href={`mailto:${displayCustomer.email}`}
+                  >
+                    {displayCustomer.email}
+                  </a>
+                ) : (
+                  '—'
+                )
+              }
+            />
+            <InfoLine
+              icon={Globe2}
+              label="Website"
+              value={
+                displayCustomer.website ? (
+                  <a
+                    className="break-all text-tr-primary hover:underline"
+                    href={absoluteUrl(displayCustomer.website)}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {displayCustomer.website}
+                  </a>
+                ) : (
+                  '—'
+                )
+              }
+            />
+            <InfoLine icon={MapPin} label="Địa chỉ" value={displayCustomer.address || '—'} />
+          </div>
+        </section>
+
+        {full && <DrawerContacts customer={full} />}
+        {full && <CustomerOverview customer={full} />}
+      </div>
+    );
+
+  /* Man hinh rong: cung noi dung nhung neo canh bang (khong modal) — xem InspectorPane. */
+  if (docked)
+    return (
+      <InspectorPane open={Boolean(customer)} onClose={onClose} title={title}>
+        {body}
+      </InspectorPane>
+    );
+
+  return (
+    <Drawer open={Boolean(customer)} onClose={onClose} width="w-[min(34rem,100vw)]" title={title}>
+      {body}
     </Drawer>
   );
 }

@@ -18,6 +18,25 @@ export const APP_UPDATED_AT = '2026-12-03';
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    version: '1.51.0',
+    date: '2026-12-03',
+    title: 'Hoàn thiện giao diện lai macOS: thanh công cụ, Công việc, Kanban, Khách hàng',
+    changes: [
+      'Thanh trên cùng gọn hơn: nút nổi "Tạo nhanh" ở góc màn hình được thay bằng nút "Tạo" cạnh ô tìm kiếm (trên điện thoại vẫn ở thanh tab dưới). Nhạc, Ghi nhanh, Hướng dẫn, Cài đặt và Khóa màn hình gom vào nút "…"; nút nhạc chỉ hiện khi đang phát.',
+      'Ô tìm kiếm ⌘K / Ctrl K có thêm nhóm "Lệnh": tạo cơ hội, khách hàng, công việc, ghi chú, trang tài liệu, hỏi trợ lý AI, khóa màn hình, đổi giao diện. Gợi ý phím tắt hiện ⌘ trên máy Mac và Ctrl trên Windows.',
+      'Công việc: bảng điều hướng bên trái chuyển thành thanh tab ngang phía trên, chế độ xem đã lưu và danh sách Luồng việc nằm trong hai menu thả xuống, bảng không còn tràn ngang ở màn 1440px.',
+      'Công việc: ô đánh dấu hoàn thành là vòng tròn, khác hẳn ô vuông chọn nhiều dòng (ô vuông chỉ hiện khi trỏ chuột vào dòng). Nút theo dõi dùng biểu tượng con mắt kèm chú thích rõ ràng.',
+      'Kanban Cơ hội: cột không có thẻ thu gọn thành dải dọc hẹp, cột có thẻ rộng hơn; khi kéo thẻ các cột hiện lại đầy đủ để thả.',
+      'Doanh thu: bộ lọc có nhãn hiển thị, biểu đồ và bảng trống có hướng dẫn thay vì khung trắng.',
+      'Khách hàng: màn hình rộng (từ 1280px) mở chi tiết khách hàng trong khung bên phải ngay cạnh danh sách. Bấm chuột phải lên thẻ cơ hội hoặc dòng khách hàng để mở menu thao tác nhanh, có cả "Sao chép liên kết".',
+      'Chữ nhỏ tăng lên 13px, bo góc nút và khung theo tỉ lệ macOS, phông chữ dùng phông hệ thống (San Francisco trên Mac, Segoe UI trên Windows).',
+      'Thanh bên kiểu danh sách nguồn macOS: mục đang chọn nền xanh nhạt, biểu tượng màu nhấn, nền mờ trong suốt; dòng gợi ý tìm kiếm ở chân thanh bên được bỏ.',
+      'Sáng: ô Quá hạn ở Tổng quan chuyển nền san hô nhạt. Tối: màu nhấn xanh sáng hơn, dễ đọc hơn.',
+      'Lịch: nút "+N sự kiện" đọc được bằng trình đọc màn hình và bằng bàn phím. Bỏ các ký tự biểu tượng cảm xúc trong giao diện, thay bằng biểu tượng chuẩn.',
+      'Thông báo nổi ở máy tính nằm sát góc phải dưới vì không còn nút nổi che chỗ.',
+    ],
+  },
+  {
     version: '1.50.0',
     date: '2026-12-03',
     title: 'Bốn giao diện kiểu macOS: có chiều sâu màu, đổi giao diện mượt',

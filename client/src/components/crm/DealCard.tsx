@@ -1,13 +1,22 @@
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { STALE_DAYS } from '@workflow/contracts';
-import { Building2, CalendarClock, RefreshCw, User } from 'lucide-react';
+import { Building2, CalendarClock, ExternalLink, Link2, RefreshCw, User } from 'lucide-react';
 import { LabelChips } from '../labels/LabelChips';
+import { ContextMenu, useContextMenu, type ContextMenuEntry } from '../common/ContextMenu';
+import { copyAppLink } from '../../lib/copyLink';
 import { t } from '../../i18n/vi';
 import { QUADRANT_COLORS, QUADRANT_LABELS } from '../../i18n/scoring';
 import { formatDateShort, formatVND, isOverdue, todayStr } from '../../lib/format';
-import type { Deal, Label } from '../../types';
-import { isClosedStage, pickLabel, stageCategory, stageMeta } from '../../lib/crmConfig';
+import type { Deal, Label, Stage } from '../../types';
+import {
+  isClosedStage,
+  pickLabel,
+  stageCategory,
+  stageKeys,
+  stageLabel,
+  stageMeta,
+} from '../../lib/crmConfig';
 
 /**
  * Dưới ngưỡng này thì tuổi giai đoạn chưa nói lên điều gì.
@@ -17,19 +26,61 @@ import { isClosedStage, pickLabel, stageCategory, stageMeta } from '../../lib/cr
  */
 const STAGE_AGE_DAYS = 21;
 
+/**
+ * Muc menu chuot phai cua the co hoi. "Chuyển giai đoạn" chi hien khi noi goi
+ * truyen `onMoveStage` (bang Kanban noi vao useDealStageMove — cung luong cong
+ * BANT / ly do thua / WonDialog nhu keo-tha).
+ */
+export function dealMenuEntries(
+  deal: Deal,
+  onOpen: () => void,
+  onMoveStage?: (deal: Deal, stage: Stage) => void
+): ContextMenuEntry[] {
+  const entries: ContextMenuEntry[] = [
+    { label: t.contextMenu.openDetail, icon: ExternalLink, shortcut: 'Enter', onSelect: onOpen },
+  ];
+  if (onMoveStage)
+    entries.push(
+      { type: 'separator' },
+      {
+        type: 'group',
+        label: t.contextMenu.moveStage,
+        items: stageKeys({ include: deal.stage }).map((stage) => ({
+          label: stageLabel(stage),
+          checked: stage === deal.stage,
+          disabled: stage === deal.stage,
+          onSelect: () => onMoveStage(deal, stage),
+        })),
+      }
+    );
+  entries.push(
+    { type: 'separator' },
+    {
+      label: t.contextMenu.copyLink,
+      icon: Link2,
+      onSelect: () => void copyAppLink(`/deals/${deal.id}`),
+    }
+  );
+  return entries;
+}
+
 export function SortableDealCard({
   deal,
   labels,
   onClick,
+  onMoveStage,
 }: {
   deal: Deal;
   labels?: Label[];
   onClick: () => void;
+  /** Tuy chon: bat muc "Chuyển giai đoạn" trong menu chuot phai. */
+  onMoveStage?: (deal: Deal, stage: Stage) => void;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: `deal-${deal.id}`,
     data: { type: 'deal', dealId: deal.id, stage: deal.stage },
   });
+  const menu = useContextMenu<Deal>();
 
   if (isDragging) {
     return (
@@ -46,21 +97,32 @@ export function SortableDealCard({
   }
 
   return (
-    <div
-      ref={setNodeRef}
-      style={{ transform: CSS.Translate.toString(transform), transition }}
-      {...attributes}
-      {...listeners}
-      onClick={onClick}
-      onKeyDown={(event) => {
-        listeners?.onKeyDown?.(event);
-        if (!event.defaultPrevented && event.key === 'Enter') onClick();
-      }}
-      aria-label={`${deal.title}, ${deal.customer_name ?? 'chưa gán khách hàng'}, ${formatVND(deal.value_vnd)}`}
-      className="rounded-panel focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tr-primary"
-    >
-      <DealCardBody deal={deal} labels={labels} onClick={onClick} />
-    </div>
+    <>
+      <div
+        ref={setNodeRef}
+        style={{ transform: CSS.Translate.toString(transform), transition }}
+        {...attributes}
+        {...listeners}
+        onClick={onClick}
+        onContextMenu={(event) => menu.onContextMenu(event, deal)}
+        onKeyDown={(event) => {
+          // Shift+F10 / phim ContextMenu mo menu truoc khi dnd-kit doc phim.
+          if (menu.onKeyDown(event, deal)) return;
+          listeners?.onKeyDown?.(event);
+          if (!event.defaultPrevented && event.key === 'Enter') onClick();
+        }}
+        aria-label={`${deal.title}, ${deal.customer_name ?? 'chưa gán khách hàng'}, ${formatVND(deal.value_vnd)}`}
+        className="rounded-panel focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tr-primary"
+      >
+        <DealCardBody deal={deal} labels={labels} onClick={onClick} />
+      </div>
+      <ContextMenu
+        state={menu.state}
+        onClose={menu.close}
+        label={t.contextMenu.actionsFor(deal.title)}
+        items={(target) => dealMenuEntries(target, onClick, onMoveStage)}
+      />
+    </>
   );
 }
 

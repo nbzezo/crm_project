@@ -1,13 +1,17 @@
-import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useNavigate } from 'react-router';
 import {
   ArrowDownUp,
+  ArrowUpRight,
   BriefcaseBusiness,
   ChevronRight,
   Clock3,
   Eye,
   Handshake,
+  Link2,
   ListTodo,
+  Pencil,
   Phone,
   Plus,
   Search,
@@ -19,6 +23,12 @@ import {
 import { api } from '../api/client';
 import { LG_QUERY, useMediaQuery } from '../lib/useMediaQuery';
 import { CustomerDrawer } from '../components/crm/CustomerDrawer';
+import {
+  ContextMenu,
+  useContextMenu,
+  type ContextMenuEntry,
+} from '../components/common/ContextMenu';
+import { copyAppLink } from '../lib/copyLink';
 import { Modal } from '../components/common/Modal';
 import { PageHeader, PageShell } from '../components/common/PageShell';
 import {
@@ -69,6 +79,12 @@ const DealForm = lazy(() =>
 
 type SortKey = 'name' | 'attention' | 'last-activity' | 'opportunities' | 'won';
 
+/* Tu 1280px "xem nhanh" neo thanh khung inspector canh bang (khong modal) thay vi
+   ngan keo phu len trang — du cho de bang va khung cung hien. */
+const INSPECTOR_QUERY = '(min-width: 1280px)';
+
+type RowMenu = ReturnType<typeof useContextMenu<Customer>>;
+
 const SMART_VIEWS: { value: CustomerSmartView; label: string }[] = [
   { value: 'all', label: 'Tất cả' },
   { value: 'prospect', label: 'Tiềm năng' },
@@ -96,6 +112,9 @@ const SMART_VIEW_COUNT: Record<
 
 export default function CustomersPage() {
   const isWide = useMediaQuery(LG_QUERY);
+  const docked = useMediaQuery(INSPECTOR_QUERY);
+  const navigate = useNavigate();
+  const rowMenu = useContextMenu<Customer>();
   const queryClient = useQueryClient();
   const [term, setTerm] = useState('');
   const [debounced, setDebounced] = useState('');
@@ -228,6 +247,70 @@ export default function CustomersPage() {
     setCreating(false);
     setEditing(null);
   };
+
+  /* Bam lai dong dang xem (Space/Enter tren dong) thi dong khung xem nhanh. */
+  const toggleCustomer = (customer: Customer) =>
+    setSelectedCustomer((current) => (current?.id === customer.id ? null : customer));
+
+  /* Dong khung inspector: dua focus ve dong vua xem (khung bien mat thi focus dang
+     o trong no se roi ve <body>). Ngan keo modal tu tra focus qua useDialog. */
+  const closeQuickView = () => {
+    if (docked && selectedCustomer) {
+      document
+        .querySelector<HTMLElement>(`tr[data-customer-id="${selectedCustomer.id}"]`)
+        ?.focus({ preventScroll: true });
+    }
+    setSelectedCustomer(null);
+  };
+
+  const customerMenuEntries = (customer: Customer): ContextMenuEntry[] => [
+    {
+      label: t.contextMenu.quickView,
+      icon: Eye,
+      shortcut: isWide ? 'Space' : undefined,
+      onSelect: () => setSelectedCustomer(customer),
+    },
+    {
+      label: t.contextMenu.openProfile,
+      icon: ArrowUpRight,
+      onSelect: () => void navigate(`/customers/${customer.id}`),
+    },
+    {
+      label: t.contextMenu.copyLink,
+      icon: Link2,
+      onSelect: () => void copyAppLink(`/customers/${customer.id}`),
+    },
+    { type: 'separator' },
+    ...(customer.phone
+      ? [
+          {
+            label: t.contextMenu.call,
+            icon: Phone,
+            onSelect: () => window.location.assign(`tel:${customer.phone}`),
+          },
+        ]
+      : []),
+    { label: t.deal.newDeal, icon: Plus, onSelect: () => setDealCustomerId(customer.id) },
+    { label: t.contextMenu.edit, icon: Pencil, onSelect: () => setEditing(customer) },
+    { type: 'separator' },
+    {
+      label: t.contextMenu.deleteCustomer,
+      icon: Trash2,
+      danger: true,
+      onSelect: () => setDeleteTarget(customer),
+    },
+  ];
+
+  const quickView = (
+    <CustomerDrawer
+      customer={selectedCustomer}
+      docked={docked}
+      onClose={closeQuickView}
+      onEdit={setEditing}
+      onCreateDeal={setDealCustomerId}
+    />
+  );
+  const inspectorOpen = docked && selectedCustomer !== null;
 
   return (
     <PageShell width="wide" spacing="none">
@@ -430,62 +513,77 @@ export default function CustomersPage() {
             </div>
           )}
 
-          {customers.length === 0 ? (
-            <EmptyState
-              message={hasFilters ? 'Không tìm thấy khách hàng' : 'Chưa có khách hàng'}
-              hint={
-                hasFilters
-                  ? 'Không có khách hàng nào khớp bộ lọc hiện tại.'
-                  : 'Thêm khách hàng đầu tiên để bắt đầu quản lý cơ hội và hoạt động.'
-              }
-              action={
-                hasFilters ? (
-                  <Button onClick={clearFilters}>Xóa bộ lọc</Button>
-                ) : (
-                  <Button variant="primary" onClick={() => setCreating(true)}>
-                    <Plus size={16} aria-hidden="true" /> Thêm khách hàng
-                  </Button>
-                )
-              }
-            />
-          ) : (
-            <>
-              <div className="mb-2 flex items-center justify-between gap-3 text-xs text-tr-muted">
-                <span>
-                  Hiển thị {customers.length} / {allCustomers.length} khách hàng
-                </span>
-                <span className="hidden sm:inline">
-                  Chọn tên khách hàng để xem nhanh mà không rời danh sách
-                </span>
-              </div>
-              {/* Chi mount MOT bien the. Truoc day ca hai cung render roi mot cai
-                  bi `hidden` che di, nen moi khach hang duoc dung hai lan trong
-                  DOM — chi phi do tang tuyen tinh theo do dai danh sach. */}
-              {isWide ? (
-                <CustomerTable
-                  customers={customers}
-                  labelMap={labelMap}
-                  onSelect={setSelectedCustomer}
-                  onDelete={setDeleteTarget}
+          {/* Khung inspector (>= 1280px) dung canh bang; bang co lai, trang van thao tac duoc. */}
+          <div className={inspectorOpen ? 'flex items-start gap-4' : undefined}>
+            <div className={inspectorOpen ? 'min-w-0 flex-1' : undefined}>
+              {customers.length === 0 ? (
+                <EmptyState
+                  message={hasFilters ? 'Không tìm thấy khách hàng' : 'Chưa có khách hàng'}
+                  hint={
+                    hasFilters
+                      ? 'Không có khách hàng nào khớp bộ lọc hiện tại.'
+                      : 'Thêm khách hàng đầu tiên để bắt đầu quản lý cơ hội và hoạt động.'
+                  }
+                  action={
+                    hasFilters ? (
+                      <Button onClick={clearFilters}>Xóa bộ lọc</Button>
+                    ) : (
+                      <Button variant="primary" onClick={() => setCreating(true)}>
+                        <Plus size={16} aria-hidden="true" /> Thêm khách hàng
+                      </Button>
+                    )
+                  }
                 />
               ) : (
-                <CustomerMobileList
-                  customers={customers}
-                  labelMap={labelMap}
-                  onSelect={setSelectedCustomer}
-                  onDelete={setDeleteTarget}
-                />
+                <>
+                  <div className="mb-2 flex items-center justify-between gap-3 text-xs text-tr-muted">
+                    <span>
+                      Hiển thị {customers.length} / {allCustomers.length} khách hàng
+                    </span>
+                    <span id="customer-table-hint" className="hidden sm:inline">
+                      {docked
+                        ? t.inspector.keyboardHint
+                        : 'Chọn tên khách hàng để xem nhanh mà không rời danh sách'}
+                    </span>
+                  </div>
+                  {/* Chi mount MOT bien the. Truoc day ca hai cung render roi mot cai
+                  bi `hidden` che di, nen moi khach hang duoc dung hai lan trong
+                  DOM — chi phi do tang tuyen tinh theo do dai danh sach. */}
+                  {isWide ? (
+                    <CustomerTable
+                      customers={customers}
+                      labelMap={labelMap}
+                      selectedId={selectedCustomer?.id ?? null}
+                      compact={inspectorOpen}
+                      menu={rowMenu}
+                      onSelect={setSelectedCustomer}
+                      onToggle={toggleCustomer}
+                      onClose={closeQuickView}
+                      onDelete={setDeleteTarget}
+                    />
+                  ) : (
+                    <CustomerMobileList
+                      customers={customers}
+                      labelMap={labelMap}
+                      menu={rowMenu}
+                      onSelect={setSelectedCustomer}
+                      onDelete={setDeleteTarget}
+                    />
+                  )}
+                </>
               )}
-            </>
-          )}
+            </div>
+            {docked && quickView}
+          </div>
         </>
       )}
 
-      <CustomerDrawer
-        customer={selectedCustomer}
-        onClose={() => setSelectedCustomer(null)}
-        onEdit={setEditing}
-        onCreateDeal={setDealCustomerId}
+      {!docked && quickView}
+      <ContextMenu
+        state={rowMenu.state}
+        onClose={rowMenu.close}
+        label={rowMenu.state ? t.contextMenu.actionsFor(rowMenu.state.payload.name) : ''}
+        items={customerMenuEntries}
       />
       <Suspense fallback={null}>
         {(creating || Boolean(editing)) && (
@@ -559,17 +657,73 @@ export default function CustomersPage() {
 function CustomerTable({
   customers,
   labelMap,
+  selectedId,
+  compact,
+  menu,
   onSelect,
+  onToggle,
+  onClose,
   onDelete,
 }: {
   customers: Customer[];
   labelMap: ReturnType<typeof useLabelMap>;
+  /** Khach hang dang mo o khung xem nhanh — dong do duoc to dam + aria-selected. */
+  selectedId: number | null;
+  /** Khung inspector dang mo canh bang: an cac cot da co trong khung cho bang vua cho. */
+  compact: boolean;
+  menu: RowMenu;
   onSelect: (customer: Customer) => void;
+  onToggle: (customer: Customer) => void;
+  onClose: () => void;
   onDelete: (customer: Customer) => void;
 }) {
+  const bodyRef = useRef<HTMLTableSectionElement>(null);
+  /* Roving tabindex: chi MOT dong vao thu tu Tab (dong dang chon, hoac dong dau),
+     mui ten len/xuong di giua cac dong — khong bat Tab qua tung dong. */
+  const tabRowId = customers.some((customer) => customer.id === selectedId)
+    ? selectedId
+    : (customers[0]?.id ?? null);
+
+  const onRowKeyDown = (event: KeyboardEvent<HTMLTableRowElement>, index: number) => {
+    const customer = customers[index];
+    if (!customer) return;
+    if (menu.onKeyDown(event, customer)) return;
+    // Phim tren nut/lien ket ben trong dong giu hanh vi rieng cua chung.
+    if (event.target !== event.currentTarget) return;
+    const moves: Record<string, number> = {
+      ArrowDown: index + 1,
+      ArrowUp: index - 1,
+      Home: 0,
+      End: customers.length - 1,
+    };
+    const target = moves[event.key];
+    if (target !== undefined) {
+      event.preventDefault();
+      const next = Math.max(0, Math.min(customers.length - 1, target));
+      const rows = bodyRef.current?.querySelectorAll<HTMLElement>('tr[data-customer-id]');
+      rows?.[next]?.focus();
+      // Khung xem nhanh dang mo thi di theo dong duoc chon.
+      const nextCustomer = customers[next];
+      if (selectedId !== null && nextCustomer) onSelect(nextCustomer);
+      return;
+    }
+    if (event.key === ' ' || event.key === 'Enter') {
+      event.preventDefault();
+      onToggle(customer);
+      return;
+    }
+    if (event.key === 'Escape' && selectedId === customer.id) {
+      event.preventDefault();
+      onClose();
+    }
+  };
+
   return (
     <div className="tr-scroll overflow-x-auto rounded-modal border border-tr-border bg-tr-panel shadow-sm">
-      <table className="w-full min-w-[62rem] table-fixed text-sm">
+      <table
+        aria-describedby="customer-table-hint"
+        className={`w-full table-fixed text-sm ${compact ? 'min-w-[36rem]' : 'min-w-[62rem]'}`}
+      >
         <caption className="sr-only">Danh sách khách hàng và các tín hiệu cần chăm sóc</caption>
         <thead className="sticky top-0 z-10 bg-tr-surface text-left text-xs text-tr-subtle shadow-[0_1px_0_var(--tr-border)]">
           <tr>
@@ -579,21 +733,27 @@ function CustomerTable({
             <th scope="col" className="w-[9%] px-3 py-3">
               Trạng thái
             </th>
-            <th scope="col" className="w-[11%] px-3 py-3">
-              Sức khỏe
-            </th>
+            {!compact && (
+              <th scope="col" className="w-[11%] px-3 py-3">
+                Sức khỏe
+              </th>
+            )}
             <th scope="col" className="w-[10%] px-3 py-3 text-right">
               Cơ hội
             </th>
             <th scope="col" className="w-[8%] px-3 py-3 text-right">
               Công việc
             </th>
-            <th scope="col" className="w-[11%] px-3 py-3">
-              Tương tác cuối
-            </th>
-            <th scope="col" className="w-[16%] px-3 py-3">
-              Việc tiếp theo
-            </th>
+            {!compact && (
+              <th scope="col" className="w-[11%] px-3 py-3">
+                Tương tác cuối
+              </th>
+            )}
+            {!compact && (
+              <th scope="col" className="w-[16%] px-3 py-3">
+                Việc tiếp theo
+              </th>
+            )}
             <th scope="col" className="w-[9%] px-3 py-3 text-right">
               Đã chốt
             </th>
@@ -602,16 +762,26 @@ function CustomerTable({
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-tr-border">
-          {customers.map((customer) => {
+        <tbody ref={bodyRef} className="divide-y divide-tr-border">
+          {customers.map((customer, index) => {
             const health = getCustomerHealth(customer);
             const nextAction = getNextCustomerAction(customer);
             const stale = isStaleCustomer(customer);
             const labels = labelsOf(labelMap, customer.id);
+            const selected = customer.id === selectedId;
             return (
               <tr
                 key={customer.id}
-                className="group transition-colors hover:bg-tr-hover focus-within:bg-tr-hover"
+                data-customer-id={customer.id}
+                tabIndex={customer.id === tabRowId ? 0 : -1}
+                aria-selected={selected}
+                onKeyDown={(event) => onRowKeyDown(event, index)}
+                onContextMenu={(event) => menu.onContextMenu(event, customer)}
+                className={`group transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-tr-primary ${
+                  selected
+                    ? 'bg-tr-primary/10 shadow-[inset_3px_0_0_var(--tr-primary)]'
+                    : 'hover:bg-tr-hover focus-within:bg-tr-hover'
+                }`}
               >
                 <th scope="row" className="px-4 py-3 text-left font-normal">
                   <button
@@ -648,9 +818,11 @@ function CustomerTable({
                     {t.accountStatus[customer.status]}
                   </ColorBadge>
                 </td>
-                <td className="px-3 py-3 align-top">
-                  <CustomerHealthBadge health={health} showReason />
-                </td>
+                {!compact && (
+                  <td className="px-3 py-3 align-top">
+                    <CustomerHealthBadge health={health} showReason />
+                  </td>
+                )}
                 <td className="px-3 py-3 text-right align-top">
                   <button
                     type="button"
@@ -686,24 +858,28 @@ function CustomerTable({
                     )}
                   </button>
                 </td>
-                <td className="px-3 py-3 align-top">
-                  <span
-                    className={`text-sm ${stale ? 'font-medium text-tr-warning' : 'text-tr-subtle'}`}
-                  >
-                    {formatRelativePast(customer.last_activity_at)}
-                  </span>
-                  {!customer.last_activity_at && (
-                    <span className="mt-0.5 block text-xs text-tr-muted">
-                      Tạo {formatRelativePast(customer.created_at).toLowerCase()}
+                {!compact && (
+                  <td className="px-3 py-3 align-top">
+                    <span
+                      className={`text-sm ${stale ? 'font-medium text-tr-warning' : 'text-tr-subtle'}`}
+                    >
+                      {formatRelativePast(customer.last_activity_at)}
                     </span>
-                  )}
-                </td>
-                <td className="px-3 py-3 align-top">
-                  <NextActionCell
-                    action={nextAction}
-                    hasOpenDeals={(customer.open_deal_count ?? 0) > 0}
-                  />
-                </td>
+                    {!customer.last_activity_at && (
+                      <span className="mt-0.5 block text-xs text-tr-muted">
+                        Tạo {formatRelativePast(customer.created_at).toLowerCase()}
+                      </span>
+                    )}
+                  </td>
+                )}
+                {!compact && (
+                  <td className="px-3 py-3 align-top">
+                    <NextActionCell
+                      action={nextAction}
+                      hasOpenDeals={(customer.open_deal_count ?? 0) > 0}
+                    />
+                  </td>
+                )}
                 <td
                   className="px-3 py-3 text-right align-top font-semibold text-tr-success"
                   title={formatVND(customer.total_won_vnd)}
@@ -754,11 +930,14 @@ function CustomerTable({
 function CustomerMobileList({
   customers,
   labelMap,
+  menu,
   onSelect,
   onDelete,
 }: {
   customers: Customer[];
   labelMap: ReturnType<typeof useLabelMap>;
+  /* Cham giu (Android ban `contextmenu`) mo cung menu; cac nut tren the van du. */
+  menu: RowMenu;
   onSelect: (customer: Customer) => void;
   onDelete: (customer: Customer) => void;
 }) {
@@ -771,6 +950,7 @@ function CustomerMobileList({
         return (
           <article
             key={customer.id}
+            onContextMenu={(event) => menu.onContextMenu(event, customer)}
             className="rounded-panel border border-tr-border bg-tr-panel p-3 shadow-sm"
           >
             <div className="flex items-start gap-3">
