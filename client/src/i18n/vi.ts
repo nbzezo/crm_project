@@ -534,6 +534,20 @@ export const t = {
     guide: 'Nhập doanh thu theo tháng · Bấm trạng thái để cập nhật tiến độ',
     guideFlow: 'Dự kiến → Đối soát → Xuất hóa đơn → Đã thu tiền',
     searchPlaceholder: 'Tìm khách hàng…',
+    /** Biểu đồ doanh thu trống: mọi tháng đều bằng 0 với năm/bộ lọc đang chọn. */
+    chartEmpty: (year: number) => `Chưa có doanh thu năm ${year}`,
+    chartEmptyFiltered: (year: number) => `Không có doanh thu năm ${year} khớp bộ lọc`,
+    chartEmptyHint: 'Nhập từ file Excel hoặc thêm từng dòng doanh thu để biểu đồ có số liệu.',
+    chartEmptyFilteredHint: 'Thử nới hoặc xóa bộ lọc ở thanh trên.',
+    manualAnchor: 'mốc sửa tay',
+    forecastChartEmpty: (year: number) => `Chưa có số liệu dự báo năm ${year}`,
+    forecastChartEmptyHint:
+      'Dự báo cộng doanh thu theo hợp đồng, cơ hội đang mở và chỉ tiêu KPI — năm này chưa có mục nào.',
+    kpiChartEmpty: (year: number) => `Chưa có chỉ tiêu hay doanh thu ghi nhận năm ${year}`,
+    kpiChartEmptyHint:
+      'Đặt chỉ tiêu theo tháng ở bảng bên dưới, hoặc nhập doanh thu Mới / Mở rộng.',
+    baseChartEmpty: (year: number) => `Chưa có doanh thu Nền năm ${year} hay năm trước để so sánh`,
+    targetReached: 'Đạt chỉ tiêu',
   },
   /** Giai đoạn của một khoản doanh thu — chuyển tiếp, không cộng dồn thành nhiều khoản. */
   revenueStage: {
@@ -1024,6 +1038,56 @@ export const t = {
     cards: 'Thẻ công việc',
     customers: 'Khách hàng',
     deals: 'Cơ hội',
+  },
+  tasksWorkspace: {
+    scopeNav: 'Điều hướng công việc',
+    savedViews: 'Chế độ xem đã lưu',
+    noSavedViews: 'Chưa có chế độ xem đã lưu.',
+    saveCurrentView: 'Lưu chế độ xem hiện tại…',
+    deleteSavedView: 'Xóa chế độ xem',
+    sharedView: 'Chia sẻ với đội',
+    boards: 'Luồng việc',
+    boardsTitle: 'Danh sách công việc',
+    noBoards: 'Chưa có luồng việc nào.',
+    selectTask: 'Chọn',
+    deselectTask: 'Bỏ chọn',
+    markDone: 'Đánh dấu hoàn thành',
+    markUndone: 'Đánh dấu chưa hoàn thành',
+    watch: 'Theo dõi',
+    unwatch: 'Bỏ theo dõi',
+    watchHint: 'Theo dõi để nhận thông báo khi việc này thay đổi',
+    watchingHint:
+      'Bạn đang theo dõi việc này và sẽ nhận thông báo khi nó thay đổi. Bấm để bỏ theo dõi.',
+  },
+  /* Thanh tren kieu macOS-hybrid: nut "Tạo", menu "…" va nhom Lệnh trong Ctrl/⌘+K. */
+  toolbar: {
+    create: 'Tạo',
+    quickCreate: 'Tạo nhanh',
+    more: 'Thêm công cụ',
+    moreTitle: 'Công cụ',
+    music: 'Nhạc',
+    lock: 'Khóa màn hình',
+    commands: 'Lệnh',
+    changeTheme: 'Đổi giao diện…',
+    currentTheme: 'Đang dùng',
+  },
+  /* Menu chuot phai (components/common/ContextMenu.tsx) tren dong khach hang va the co hoi. */
+  contextMenu: {
+    actionsFor: (name: string) => `Thao tác cho ${name}`,
+    quickView: 'Xem nhanh',
+    openProfile: 'Mở hồ sơ',
+    openDetail: 'Mở chi tiết',
+    copyLink: 'Sao chép liên kết',
+    linkCopied: 'Đã sao chép liên kết',
+    copyFailed: 'Không sao chép được liên kết',
+    moveStage: 'Chuyển giai đoạn',
+    call: 'Gọi điện',
+    edit: 'Chỉnh sửa',
+    deleteCustomer: 'Xóa khách hàng',
+  },
+  /* Khung xem nhanh neo canh danh sach (components/common/InspectorPane.tsx). */
+  inspector: {
+    keyboardHint: 'Mũi tên lên/xuống để chuyển dòng, Space để mở hoặc đóng xem nhanh',
   },
 };
 

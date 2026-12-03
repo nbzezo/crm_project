@@ -11,9 +11,10 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { TriangleAlert } from 'lucide-react';
+import { Check, TriangleAlert } from 'lucide-react';
 import { api, qs } from '../../api/client';
 import { ChartDataTable } from '../common/ChartDataTable';
+import { RevenueChartEmpty } from './RevenueChartEmpty';
 import { EmptyState, Panel, SkeletonRows, TableHead, focusRing } from '../common/ui';
 import { REVENUE_GROUP_COLORS, t } from '../../i18n/vi';
 import {
@@ -126,6 +127,10 @@ export function RevenueKpiView({
     expansion: m.expansion_vnd,
     base: m.base_growth_vnd,
   }));
+  /* Chưa đặt chỉ tiêu và chưa ghi nhận gì: ô trống thay cho khung trục rỗng. */
+  const chartEmpty = chartData.every(
+    (row) => row.target + row.new + row.expansion + row.base === 0
+  );
 
   const rowsSpec: {
     label: string;
@@ -180,46 +185,60 @@ export function RevenueKpiView({
           </div>
         </div>
 
-        <div className="mt-4 h-52">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={chartData} margin={{ top: 4, right: 8, bottom: 0, left: 8 }}>
-              <CartesianGrid vertical={false} />
-              <XAxis dataKey="name" {...AXIS_PROPS} />
-              <YAxis {...AXIS_PROPS} tickFormatter={(v: number) => formatVNDShort(v)} width={64} />
-              <Tooltip
-                formatter={(value) => formatVND(Number(value))}
-                contentStyle={{
-                  background: 'var(--tr-panel)',
-                  border: '1px solid var(--tr-border)',
-                  fontSize: 12,
-                }}
-              />
-              <Legend wrapperStyle={{ fontSize: 12 }} />
-              <Bar dataKey="new" stackId="kpi" name="Mới" fill={REVENUE_GROUP_COLORS.new} />
-              <Bar
-                dataKey="expansion"
-                stackId="kpi"
-                name="Mở rộng"
-                fill={REVENUE_GROUP_COLORS.expansion}
-              />
-              <Bar
-                dataKey="base"
-                stackId="kpi"
-                name="Mở rộng từ Nền"
-                fill={REVENUE_GROUP_COLORS.base}
-              />
-              <Bar dataKey="target" name="Chỉ tiêu" fill="var(--tr-muted)" fillOpacity={0.55} />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-        <ChartDataTable
-          caption={`KPI doanh thu ${year} theo tháng`}
-          valueLabel="Ghi nhận / chỉ tiêu"
-          rows={chartData.map((row) => ({
-            name: row.name,
-            value: `${formatVNDShort(row.new + row.expansion + row.base)} / ${formatVNDShort(row.target)}`,
-          }))}
-        />
+        {chartEmpty ? (
+          <RevenueChartEmpty
+            className="mt-4 h-52"
+            message={t.revenue.kpiChartEmpty(year)}
+            hint={t.revenue.kpiChartEmptyHint}
+          />
+        ) : (
+          <>
+            <div className="mt-4 h-52">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={chartData} margin={{ top: 4, right: 8, bottom: 0, left: 8 }}>
+                  <CartesianGrid vertical={false} />
+                  <XAxis dataKey="name" {...AXIS_PROPS} />
+                  <YAxis
+                    {...AXIS_PROPS}
+                    tickFormatter={(v: number) => formatVNDShort(v)}
+                    width={64}
+                  />
+                  <Tooltip
+                    formatter={(value) => formatVND(Number(value))}
+                    contentStyle={{
+                      background: 'var(--tr-panel)',
+                      border: '1px solid var(--tr-border)',
+                      fontSize: 12,
+                    }}
+                  />
+                  <Legend wrapperStyle={{ fontSize: 12 }} />
+                  <Bar dataKey="new" stackId="kpi" name="Mới" fill={REVENUE_GROUP_COLORS.new} />
+                  <Bar
+                    dataKey="expansion"
+                    stackId="kpi"
+                    name="Mở rộng"
+                    fill={REVENUE_GROUP_COLORS.expansion}
+                  />
+                  <Bar
+                    dataKey="base"
+                    stackId="kpi"
+                    name="Mở rộng từ Nền"
+                    fill={REVENUE_GROUP_COLORS.base}
+                  />
+                  <Bar dataKey="target" name="Chỉ tiêu" fill="var(--tr-muted)" fillOpacity={0.55} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+            <ChartDataTable
+              caption={`KPI doanh thu ${year} theo tháng`}
+              valueLabel="Ghi nhận / chỉ tiêu"
+              rows={chartData.map((row) => ({
+                name: row.name,
+                value: `${formatVNDShort(row.new + row.expansion + row.base)} / ${formatVNDShort(row.target)}`,
+              }))}
+            />
+          </>
+        )}
 
         <div className="tr-scroll mt-3 overflow-x-auto">
           <table className="w-full text-sm">
@@ -392,13 +411,20 @@ function Stat({
   return <StatTile size="sm" label={label} value={value} sub={hint} tone={tone ?? 'neutral'} />;
 }
 
-/** % đạt kèm dấu ✓ khi đủ chỉ tiêu — không chỉ dựa vào màu. */
+/** % đạt kèm biểu tượng dấu tích khi đủ chỉ tiêu — không chỉ dựa vào màu. */
 function Achievement({ achieved, target }: { achieved: number; target: number }) {
   if (target <= 0) return <span className="text-tr-muted">—</span>;
   const reached = achieved >= target;
   return (
-    <span className={reached ? 'text-tr-success' : 'text-tr-subtle'}>
-      {reached ? '✓ ' : ''}
+    <span
+      className={`inline-flex items-center justify-end gap-0.5 ${reached ? 'text-tr-success' : 'text-tr-subtle'}`}
+    >
+      {reached && (
+        <>
+          <Check size={12} className="shrink-0" aria-hidden="true" />
+          <span className="sr-only">{t.revenue.targetReached}:</span>
+        </>
+      )}
       {formatShare(achieved, target)}
     </span>
   );

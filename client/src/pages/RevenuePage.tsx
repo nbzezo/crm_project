@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useMemo, useState } from 'react';
+import { Suspense, lazy, useCallback, useMemo, useState, type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from 'react-router';
 import {
@@ -26,6 +26,7 @@ import {
   Info,
   MoreHorizontal,
   CalendarRange,
+  Pencil,
   Plus,
   Settings2,
 } from 'lucide-react';
@@ -39,6 +40,7 @@ import { RevenueGroupOverview } from '../components/crm/RevenueGroupOverview';
 import { RevenueBaseComparison } from '../components/crm/RevenueBaseComparison';
 import { RevenueKpiView } from '../components/crm/RevenueKpiView';
 import { RevenueForecastView } from '../components/crm/RevenueForecastView';
+import { RevenueChartEmpty } from '../components/crm/RevenueChartEmpty';
 import { usePermissionCheck } from '../lib/permissions';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
 import { PageHeader, PageShell } from '../components/common/PageShell';
@@ -548,6 +550,35 @@ export default function RevenuePage() {
   })();
 
   const total = funnel(summary?.totals);
+  /* Đã tải xong mà mọi tháng đều 0 (năm chưa nhập, hoặc bộ lọc loại hết): vẽ ô trống
+     có lời giải thích + thao tác, thay cho khung trục 0–4 rỗng của Recharts. */
+  const revenueEmpty =
+    summary !== undefined &&
+    chartData.every((row) => row.forecast + row.reconciled + row.invoiced + row.paid === 0);
+  const chartEmptyState = (withActions: boolean) => (
+    <RevenueChartEmpty
+      message={hasActiveFilters ? t.revenue.chartEmptyFiltered(year) : t.revenue.chartEmpty(year)}
+      hint={hasActiveFilters ? t.revenue.chartEmptyFilteredHint : t.revenue.chartEmptyHint}
+      actions={
+        withActions ? (
+          hasActiveFilters ? (
+            <Button variant="secondary" onClick={clearFilters}>
+              {t.common.clearFilter}
+            </Button>
+          ) : (
+            <>
+              <Button onClick={() => setImportOpen(true)}>
+                <FileSpreadsheet size={16} aria-hidden="true" /> Nhập Excel
+              </Button>
+              <Button variant="primary" onClick={() => setLineForm({ open: true, line: null })}>
+                <Plus size={16} aria-hidden="true" /> {t.revenue.newLine}
+              </Button>
+            </>
+          )
+        ) : undefined
+      }
+    />
+  );
   const yearOptions = years.includes(year) ? years : [year, ...years];
 
   /** Một dòng doanh thu; trong nhóm khách hàng thì ô đầu ghi hợp đồng thay cho tên khách. */
@@ -794,37 +825,52 @@ export default function RevenuePage() {
         )}
 
         {/* Thanh lọc: năm, tìm kiếm, bộ lọc nghiệp vụ */}
-        <div className="grid grid-cols-2 items-center gap-2 rounded-panel border border-tr-border bg-tr-panel p-2.5 sm:flex sm:flex-wrap">
-          {/* min-w-36: sm:w-28 cu chi du cho "Năm 202" — so cuoi bi mui ten o chon che. */}
-          <div className="order-2 w-full sm:order-none sm:w-auto sm:min-w-36">
+        {/* Moi o loc co nhan hien that phia tren (label htmlFor): truoc chi thay gia tri
+            dang chon ("Tất cả", "Mọi AM"…) nen khong biet o do loc cai gi. items-end de
+            o checkbox va nut Xoa bo loc thang hang voi day o nhap, khong voi nhan. */}
+        <div className="grid grid-cols-2 items-end gap-2 rounded-panel border border-tr-border bg-tr-panel p-2.5 sm:flex sm:flex-wrap">
+          {/* min-w-28: du cho "2026" kem mui ten o chon. */}
+          <FilterField
+            id="revenue-filter-year"
+            label={t.revenue.year}
+            className="order-2 w-full sm:order-none sm:w-auto sm:min-w-28"
+          >
             <Select
+              id="revenue-filter-year"
               value={year}
               onChange={(e) => setYear(Number(e.target.value))}
-              aria-label={t.revenue.year}
             >
               {yearOptions.map((y) => (
                 <option key={y} value={y}>
-                  Năm {y}
+                  {y}
                 </option>
               ))}
             </Select>
-          </div>
+          </FilterField>
           {view !== 'forecast' && (
-            <div className="order-1 col-span-2 min-w-0 sm:order-none sm:col-span-1 sm:min-w-[200px] sm:flex-1 sm:max-w-xs">
+            <FilterField
+              id="revenue-filter-customer"
+              label={t.card.customer}
+              className="order-1 col-span-2 min-w-0 sm:order-none sm:col-span-1 sm:min-w-[200px] sm:flex-1 sm:max-w-xs"
+            >
               <Input
+                id="revenue-filter-customer"
                 value={term}
                 onChange={(e) => setTerm(e.target.value)}
                 placeholder={t.revenue.searchPlaceholder}
-                aria-label={t.card.customer}
               />
-            </div>
+            </FilterField>
           )}
           {view !== 'forecast' && (
-            <div className="order-3 w-full sm:order-none sm:w-44">
+            <FilterField
+              id="revenue-filter-service"
+              label={t.revenue.service}
+              className="order-3 w-full sm:order-none sm:w-44"
+            >
               <Select
+                id="revenue-filter-service"
                 value={serviceId}
                 onChange={(e) => setServiceId(e.target.value)}
-                aria-label={t.revenue.service}
               >
                 <option value="">Mọi dịch vụ</option>
                 {services.map((s) => (
@@ -833,14 +879,18 @@ export default function RevenuePage() {
                   </option>
                 ))}
               </Select>
-            </div>
+            </FilterField>
           )}
           {view !== 'forecast' && (
-            <div className="order-4 w-full sm:order-none sm:w-40">
+            <FilterField
+              id="revenue-filter-status"
+              label={t.revenue.status}
+              className="order-4 w-full sm:order-none sm:w-40"
+            >
               <Select
+                id="revenue-filter-status"
                 value={status}
                 onChange={(e) => setStatus(e.target.value)}
-                aria-label={t.revenue.status}
               >
                 <option value="">{t.common.all}</option>
                 {SERVICE_STATUS_ORDER.map((s) => (
@@ -849,10 +899,14 @@ export default function RevenuePage() {
                   </option>
                 ))}
               </Select>
-            </div>
+            </FilterField>
           )}
-          <div className="order-5 w-full sm:order-none sm:w-36">
-            <Select value={am} onChange={(e) => setAm(e.target.value)} aria-label={t.revenue.am}>
+          <FilterField
+            id="revenue-filter-am"
+            label={t.revenue.am}
+            className="order-5 w-full sm:order-none sm:w-36"
+          >
+            <Select id="revenue-filter-am" value={am} onChange={(e) => setAm(e.target.value)}>
               <option value="">Mọi AM</option>
               {ams.map((a) => (
                 <option key={a.id} value={a.id}>
@@ -862,13 +916,17 @@ export default function RevenuePage() {
               ))}
               <option value="none">Chưa gán AM</option>
             </Select>
-          </div>
+          </FilterField>
           {view !== 'forecast' && (
-            <div className="order-5 w-full sm:order-none sm:w-36">
+            <FilterField
+              id="revenue-filter-contract-kind"
+              label={t.revenue.contractKind}
+              className="order-5 w-full sm:order-none sm:w-36"
+            >
               <Select
+                id="revenue-filter-contract-kind"
                 value={contractKind}
                 onChange={(e) => setContractKind(e.target.value)}
-                aria-label={t.revenue.contractKind}
               >
                 <option value="">Mọi loại HĐ</option>
                 {Object.entries(t.contractKind).map(([value, label]) => (
@@ -877,14 +935,18 @@ export default function RevenuePage() {
                   </option>
                 ))}
               </Select>
-            </div>
+            </FilterField>
           )}
           {view !== 'forecast' && (
-            <div className="order-5 w-full sm:order-none sm:w-36">
+            <FilterField
+              id="revenue-filter-contract-term"
+              label={t.revenue.contractTerm}
+              className="order-5 w-full sm:order-none sm:w-36"
+            >
               <Select
+                id="revenue-filter-contract-term"
                 value={contractTerm}
                 onChange={(e) => setContractTerm(e.target.value)}
-                aria-label={t.revenue.contractTerm}
               >
                 <option value="">Mọi thời hạn</option>
                 {Object.entries(t.contractTerm).map(([value, label]) => (
@@ -893,12 +955,12 @@ export default function RevenuePage() {
                   </option>
                 ))}
               </Select>
-            </div>
+            </FilterField>
           )}
           {/* KPI không lọc theo công nợ nên ẩn ô này ở màn KPI. */}
           {!summaryView && (
             <label
-              className="order-5 col-span-2 flex items-center gap-2 text-sm text-tr-text sm:order-none sm:col-span-1"
+              className="order-5 col-span-2 flex min-h-10 items-center gap-2 text-sm text-tr-text sm:order-none sm:col-span-1"
               title={t.revenue.receivableHint}
             >
               <input
@@ -952,7 +1014,12 @@ export default function RevenuePage() {
             />
 
             {view === 'total' && (
-              <RevenueGroupOverview year={year} summary={summary} comparison={comparison} />
+              <RevenueGroupOverview
+                year={year}
+                summary={summary}
+                comparison={comparison}
+                emptyState={chartEmptyState(true)}
+              />
             )}
             {view === 'base' && (
               <RevenueBaseComparison year={year} data={comparison} isLoading={comparisonLoading} />
@@ -981,7 +1048,10 @@ export default function RevenuePage() {
                 </div>
               }
             >
-              {chartOpen && (
+              {/* Man Tong da co o trong (kem thao tac) o bieu do co cau ngay phia tren —
+                  o day chi nhac lai thong diep, khong lap them bo nut. */}
+              {chartOpen && revenueEmpty && chartEmptyState(view !== 'total')}
+              {chartOpen && !revenueEmpty && (
                 <div className="h-48">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart
@@ -1012,7 +1082,7 @@ export default function RevenuePage() {
               )}
               {/* Bieu do cot chong 4 giai doan: khong the doc bang ban phim hay trinh
             doc man hinh neu khong co bang kem theo. */}
-              {chartOpen && (
+              {chartOpen && !revenueEmpty && (
                 <ChartDataTable
                   caption={`Doanh thu ${year} theo tháng — ${chartView === 'monthly' ? 'theo tháng' : 'lũy kế'}`}
                   valueLabel="Tổng"
@@ -1460,7 +1530,7 @@ export default function RevenuePage() {
 
 /**
  * Nhóm của dòng trong năm đang xem — ví dụ "Mới → Nền từ T8/2026". Bấm để sửa
- * mốc phân nhóm; mốc sửa tay có dấu ✎.
+ * mốc phân nhóm; mốc sửa tay có biểu tượng bút chì (chữ ẩn cho trình đọc màn hình).
  */
 function GroupBadge({
   line,
@@ -1497,8 +1567,35 @@ function GroupBadge({
         />
       ))}
       {label}
-      {line.anchor.mode !== 'auto' && <span aria-label="mốc sửa tay"> ✎</span>}
+      {line.anchor.mode !== 'auto' && (
+        <>
+          <Pencil size={12} className="shrink-0" aria-hidden="true" />
+          <span className="sr-only">({t.revenue.manualAnchor})</span>
+        </>
+      )}
     </button>
+  );
+}
+
+/** Ô lọc kèm nhãn hiện thật, gắn với control qua `htmlFor` = `id` của control. */
+function FilterField({
+  id,
+  label,
+  className = '',
+  children,
+}: {
+  id: string;
+  label: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className={className}>
+      <label htmlFor={id} className="mb-1 block truncate text-xs font-medium text-tr-subtle">
+        {label}
+      </label>
+      {children}
+    </div>
   );
 }
 

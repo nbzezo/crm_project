@@ -20,9 +20,10 @@ import {
 import { Download } from 'lucide-react';
 import { api, qs } from '../../api/client';
 import { ChartDataTable } from '../common/ChartDataTable';
+import { RevenueChartEmpty } from './RevenueChartEmpty';
 import { DataFreshness } from '../common/DataFreshness';
 import { EmptyState, Panel, SkeletonRows, TableHead, focusRing } from '../common/ui';
-import { REVENUE_GROUP_COLORS, REVENUE_STAGE_COLORS } from '../../i18n/vi';
+import { REVENUE_GROUP_COLORS, REVENUE_STAGE_COLORS, t } from '../../i18n/vi';
 import { FORECAST_CATEGORY_LABEL, PLAN_STATUS_LABEL } from '../../i18n/forecast';
 import { formatVND, formatVNDShort } from '../../lib/format';
 import { computedAtOf, freshUrl, refreshFresh } from '../../lib/freshFetch';
@@ -90,6 +91,10 @@ export function RevenueForecastView({
     ...Object.fromEntries(LAYERS.map((l) => [l.key, m[l.key]])),
     target: m.kpi_target_vnd,
   }));
+  /* Mọi lớp và chỉ tiêu đều 0: ô trống có lời giải thích thay cho khung trục rỗng. */
+  const chartEmpty = data.months.every(
+    (m) => m.kpi_target_vnd === 0 && LAYERS.every((l) => m[l.key] === 0)
+  );
 
   const rowsSpec: { label: string; key: keyof ForecastFigures; strong?: boolean }[] = [
     { label: 'Thực tế (đã đối soát trở lên)', key: 'actual_vnd' },
@@ -171,36 +176,55 @@ export function RevenueForecastView({
           />
         </div>
 
-        <div className="mt-4 h-56">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={chartData} margin={{ top: 4, right: 8, bottom: 0, left: 8 }}>
-              <CartesianGrid vertical={false} />
-              <XAxis dataKey="name" {...AXIS_PROPS} />
-              <YAxis {...AXIS_PROPS} tickFormatter={(v: number) => formatVNDShort(v)} width={64} />
-              <Tooltip
-                formatter={(value) => formatVND(Number(value))}
-                contentStyle={{
-                  background: 'var(--tr-panel)',
-                  border: '1px solid var(--tr-border)',
-                  fontSize: 12,
-                }}
-              />
-              <Legend wrapperStyle={{ fontSize: 12 }} />
-              {LAYERS.map((l) => (
-                <Bar key={l.key} dataKey={l.key} stackId="f" name={l.label} fill={l.color} />
-              ))}
-              <Bar dataKey="target" name="Chỉ tiêu KPI" fill="var(--tr-muted)" fillOpacity={0.55} />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-        <ChartDataTable
-          caption={`Dự báo doanh thu ${year} theo tháng`}
-          valueLabel="Dự báo / chỉ tiêu"
-          rows={data.months.map((m, i) => ({
-            name: `T${i + 1}`,
-            value: `${formatVNDShort(m.forecast_vnd)} / ${formatVNDShort(m.kpi_target_vnd)}`,
-          }))}
-        />
+        {chartEmpty ? (
+          <RevenueChartEmpty
+            className="mt-4 h-56"
+            message={t.revenue.forecastChartEmpty(year)}
+            hint={t.revenue.forecastChartEmptyHint}
+          />
+        ) : (
+          <>
+            <div className="mt-4 h-56">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={chartData} margin={{ top: 4, right: 8, bottom: 0, left: 8 }}>
+                  <CartesianGrid vertical={false} />
+                  <XAxis dataKey="name" {...AXIS_PROPS} />
+                  <YAxis
+                    {...AXIS_PROPS}
+                    tickFormatter={(v: number) => formatVNDShort(v)}
+                    width={64}
+                  />
+                  <Tooltip
+                    formatter={(value) => formatVND(Number(value))}
+                    contentStyle={{
+                      background: 'var(--tr-panel)',
+                      border: '1px solid var(--tr-border)',
+                      fontSize: 12,
+                    }}
+                  />
+                  <Legend wrapperStyle={{ fontSize: 12 }} />
+                  {LAYERS.map((l) => (
+                    <Bar key={l.key} dataKey={l.key} stackId="f" name={l.label} fill={l.color} />
+                  ))}
+                  <Bar
+                    dataKey="target"
+                    name="Chỉ tiêu KPI"
+                    fill="var(--tr-muted)"
+                    fillOpacity={0.55}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+            <ChartDataTable
+              caption={`Dự báo doanh thu ${year} theo tháng`}
+              valueLabel="Dự báo / chỉ tiêu"
+              rows={data.months.map((m, i) => ({
+                name: `T${i + 1}`,
+                value: `${formatVNDShort(m.forecast_vnd)} / ${formatVNDShort(m.kpi_target_vnd)}`,
+              }))}
+            />
+          </>
+        )}
 
         <div className="tr-scroll mt-3 overflow-x-auto">
           <table className="w-full text-sm">

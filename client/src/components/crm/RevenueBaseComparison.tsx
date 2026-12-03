@@ -11,11 +11,12 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { History } from 'lucide-react';
+import { History, Pencil } from 'lucide-react';
 import { api } from '../../api/client';
 import { ChartDataTable } from '../common/ChartDataTable';
+import { RevenueChartEmpty } from './RevenueChartEmpty';
 import { Button, EmptyState, Panel, Segmented, SkeletonRows, TableHead } from '../common/ui';
-import { REVENUE_GROUP_COLORS } from '../../i18n/vi';
+import { REVENUE_GROUP_COLORS, t } from '../../i18n/vi';
 import { formatVND, formatVNDInput, formatVNDShort, parseVNDInput } from '../../lib/format';
 import { formatPeriod } from '../../lib/revenue';
 import type { RevenueComparisonLine, RevenueComparisonResponse } from '../../types';
@@ -166,6 +167,11 @@ export function RevenueBaseComparison({
     return { name: `T${m}`, actual, projected, reference };
   });
   const referenceLabel = mode === 'avg' ? 'TB tháng năm trước' : 'Cùng kỳ năm trước';
+  /* Đã tải xong mà năm nay lẫn năm trước đều 0: ô trống thay cho khung trục rỗng. */
+  const chartEmpty =
+    !isLoading &&
+    data !== undefined &&
+    chartData.every((row) => row.actual + row.projected + row.reference === 0);
 
   const kpis =
     mode === 'avg'
@@ -268,55 +274,65 @@ export function RevenueBaseComparison({
         </p>
       )}
 
-      <div className="mt-4 h-48">
-        <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={chartData} margin={{ top: 4, right: 8, bottom: 0, left: 8 }}>
-            <CartesianGrid vertical={false} />
-            <XAxis dataKey="name" {...AXIS_PROPS} />
-            <YAxis {...AXIS_PROPS} tickFormatter={(v: number) => formatVNDShort(v)} width={64} />
-            <Tooltip
-              formatter={(value) => formatVND(Number(value))}
-              contentStyle={{
-                background: 'var(--tr-panel)',
-                border: '1px solid var(--tr-border)',
-                fontSize: 12,
-              }}
-            />
-            <Legend wrapperStyle={{ fontSize: 12 }} />
-            <Bar
-              dataKey="actual"
-              stackId="y"
-              name={`Năm ${year}`}
-              fill={REVENUE_GROUP_COLORS.base}
-            />
-            {mode === 'year' && (
-              <Bar
-                dataKey="projected"
-                stackId="y"
-                name="Dự kiến (chưa nhập)"
-                fill={REVENUE_GROUP_COLORS.base}
-                fillOpacity={0.35}
-              />
-            )}
-            {/* Cột năm trước đặt cạnh cột năm nay: Recharts 2 vẽ cột đè lên đường,
+      {chartEmpty ? (
+        <RevenueChartEmpty className="mt-4 h-48" message={t.revenue.baseChartEmpty(year)} />
+      ) : (
+        <>
+          <div className="mt-4 h-48">
+            <ResponsiveContainer width="100%" height="100%">
+              <ComposedChart data={chartData} margin={{ top: 4, right: 8, bottom: 0, left: 8 }}>
+                <CartesianGrid vertical={false} />
+                <XAxis dataKey="name" {...AXIS_PROPS} />
+                <YAxis
+                  {...AXIS_PROPS}
+                  tickFormatter={(v: number) => formatVNDShort(v)}
+                  width={64}
+                />
+                <Tooltip
+                  formatter={(value) => formatVND(Number(value))}
+                  contentStyle={{
+                    background: 'var(--tr-panel)',
+                    border: '1px solid var(--tr-border)',
+                    fontSize: 12,
+                  }}
+                />
+                <Legend wrapperStyle={{ fontSize: 12 }} />
+                <Bar
+                  dataKey="actual"
+                  stackId="y"
+                  name={`Năm ${year}`}
+                  fill={REVENUE_GROUP_COLORS.base}
+                />
+                {mode === 'year' && (
+                  <Bar
+                    dataKey="projected"
+                    stackId="y"
+                    name="Dự kiến (chưa nhập)"
+                    fill={REVENUE_GROUP_COLORS.base}
+                    fillOpacity={0.35}
+                  />
+                )}
+                {/* Cột năm trước đặt cạnh cột năm nay: Recharts 2 vẽ cột đè lên đường,
                 nên một đường so sánh sẽ bị che đúng ở các tháng cao nhất. */}
-            <Bar
-              dataKey="reference"
-              name={referenceLabel}
-              fill="var(--tr-muted)"
-              fillOpacity={0.55}
-            />
-          </ComposedChart>
-        </ResponsiveContainer>
-      </div>
-      <ChartDataTable
-        caption={`Doanh thu nền ${year} so với ${referenceLabel.toLowerCase()}`}
-        valueLabel="Năm nay · năm trước"
-        rows={chartData.map((row) => ({
-          name: row.name,
-          value: `${formatVNDShort(row.actual + row.projected)} · ${formatVNDShort(row.reference)}`,
-        }))}
-      />
+                <Bar
+                  dataKey="reference"
+                  name={referenceLabel}
+                  fill="var(--tr-muted)"
+                  fillOpacity={0.55}
+                />
+              </ComposedChart>
+            </ResponsiveContainer>
+          </div>
+          <ChartDataTable
+            caption={`Doanh thu nền ${year} so với ${referenceLabel.toLowerCase()}`}
+            valueLabel="Năm nay · năm trước"
+            rows={chartData.map((row) => ({
+              name: row.name,
+              value: `${formatVNDShort(row.actual + row.projected)} · ${formatVNDShort(row.reference)}`,
+            }))}
+          />
+        </>
+      )}
 
       {isLoading ? (
         <SkeletonRows rows={4} cols={6} />
@@ -394,10 +410,17 @@ export function RevenueBaseComparison({
                       </div>
                     </td>
                     <td className="px-3 py-1.5 whitespace-nowrap text-tr-subtle">
-                      {line.anchor.mode === 'base'
-                        ? 'Toàn bộ ✎'
-                        : formatPeriod(line.anchor.base_from)}
-                      {line.anchor.mode === 'manual' && ' ✎'}
+                      <span className="inline-flex items-center gap-1">
+                        {line.anchor.mode === 'base'
+                          ? 'Toàn bộ'
+                          : formatPeriod(line.anchor.base_from)}
+                        {line.anchor.mode !== 'auto' && (
+                          <>
+                            <Pencil size={12} className="shrink-0" aria-hidden="true" />
+                            <span className="sr-only">({t.revenue.manualAnchor})</span>
+                          </>
+                        )}
+                      </span>
                     </td>
                     <td className="px-2 py-1">
                       <BaselineInput

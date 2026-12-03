@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import {
   Bar,
@@ -38,10 +39,13 @@ export function RevenueGroupOverview({
   year,
   summary,
   comparison,
+  emptyState,
 }: {
   year: number;
   summary: RevenueSummary | undefined;
   comparison: RevenueComparisonResponse | undefined;
+  /** Hiện thay cho biểu đồ khi đã tải xong mà mọi tháng của mọi nhóm đều 0. */
+  emptyState?: ReactNode;
 }) {
   const groups = summary?.by_group;
   const total = summary?.totals.amount_vnd ?? 0;
@@ -80,6 +84,11 @@ export function RevenueGroupOverview({
       base: groups?.base.months[period] ?? 0,
     };
   });
+
+  const chartEmpty =
+    summary !== undefined &&
+    emptyState !== undefined &&
+    chartData.every((row) => row.new + row.expansion + row.base === 0);
 
   return (
     <Panel title={`Cơ cấu doanh thu theo nhóm — năm ${year}`}>
@@ -130,45 +139,55 @@ export function RevenueGroupOverview({
         </div>
       </div>
 
-      <div className="mt-4 h-48">
-        <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={chartData} margin={{ top: 4, right: 8, bottom: 0, left: 8 }}>
-            <CartesianGrid vertical={false} />
-            <XAxis dataKey="name" {...AXIS_PROPS} />
-            <YAxis {...AXIS_PROPS} tickFormatter={(v: number) => formatVNDShort(v)} width={64} />
-            <Tooltip
-              formatter={(value) => formatVND(Number(value))}
-              contentStyle={{
-                background: 'var(--tr-panel)',
-                border: '1px solid var(--tr-border)',
-                fontSize: 12,
-              }}
-            />
-            <Legend wrapperStyle={{ fontSize: 12 }} />
-            {REVENUE_GROUP_ORDER.map((group) => (
-              <Bar
-                key={group}
-                dataKey={group}
-                stackId="group"
-                name={t.revenueGroup[group]}
-                fill={REVENUE_GROUP_COLORS[group]}
-                stroke="var(--tr-panel)"
-                strokeWidth={1}
-              />
-            ))}
-          </BarChart>
-        </ResponsiveContainer>
-      </div>
-      <ChartDataTable
-        caption={`Doanh thu ${year} theo nhóm và tháng`}
-        valueLabel="Theo nhóm"
-        rows={chartData.map((row) => ({
-          name: row.name,
-          value: REVENUE_GROUP_ORDER.map(
-            (group) => `${t.revenueGroup[group]} ${formatVNDShort(row[group])}`
-          ).join(' · '),
-        }))}
-      />
+      {chartEmpty ? (
+        <div className="mt-4">{emptyState}</div>
+      ) : (
+        <>
+          <div className="mt-4 h-48">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={chartData} margin={{ top: 4, right: 8, bottom: 0, left: 8 }}>
+                <CartesianGrid vertical={false} />
+                <XAxis dataKey="name" {...AXIS_PROPS} />
+                <YAxis
+                  {...AXIS_PROPS}
+                  tickFormatter={(v: number) => formatVNDShort(v)}
+                  width={64}
+                />
+                <Tooltip
+                  formatter={(value) => formatVND(Number(value))}
+                  contentStyle={{
+                    background: 'var(--tr-panel)',
+                    border: '1px solid var(--tr-border)',
+                    fontSize: 12,
+                  }}
+                />
+                <Legend wrapperStyle={{ fontSize: 12 }} />
+                {REVENUE_GROUP_ORDER.map((group) => (
+                  <Bar
+                    key={group}
+                    dataKey={group}
+                    stackId="group"
+                    name={t.revenueGroup[group]}
+                    fill={REVENUE_GROUP_COLORS[group]}
+                    stroke="var(--tr-panel)"
+                    strokeWidth={1}
+                  />
+                ))}
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+          <ChartDataTable
+            caption={`Doanh thu ${year} theo nhóm và tháng`}
+            valueLabel="Theo nhóm"
+            rows={chartData.map((row) => ({
+              name: row.name,
+              value: REVENUE_GROUP_ORDER.map(
+                (group) => `${t.revenueGroup[group]} ${formatVNDShort(row[group])}`
+              ).join(' · '),
+            }))}
+          />
+        </>
+      )}
 
       <div className="tr-scroll mt-3 overflow-x-auto">
         <table className="w-full text-sm">

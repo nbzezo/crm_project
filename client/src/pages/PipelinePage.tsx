@@ -72,6 +72,11 @@ export default function PipelinePage() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [activeDeal, setActiveDeal] = useState<Deal | null>(null);
+  /* Cot da cham toi trong luot keo hien tai (cot nguon + moi cot ma the di qua).
+     Cot trong binh thuong thu thanh dai hep; neu thu lai ngay khi the vua roi di
+     thi ca hang cot nhay sang trai duoi con tro va dich tha bi lech. Giu cac cot
+     nay du rong cho toi khi tha. */
+  const [dragStages, setDragStages] = useState<ReadonlySet<Stage>>(() => new Set());
   const dragSnapshot = useRef<DealsResponse | DealsPagedResponse | null>(null);
   const [loadingStage, setLoadingStage] = useState<Stage | null>(null);
   const [form, setForm] = useState<{ open: boolean; deal?: Deal | null; stage?: Stage }>({
@@ -192,7 +197,10 @@ export default function PipelinePage() {
     if (!dealId || !data) return;
     dragSnapshot.current = cloneDeals(data);
     const found = locateDeal(data, dealId);
-    if (found) setActiveDeal(data.stages[found.stage]?.[found.index] ?? null);
+    if (found) {
+      setActiveDeal(data.stages[found.stage]?.[found.index] ?? null);
+      setDragStages(new Set([found.stage]));
+    }
   }
 
   function targetStageOf(overData: Record<string, unknown> | undefined): Stage | null {
@@ -207,6 +215,7 @@ export default function PipelinePage() {
     const dealId = active.data.current.dealId as number;
     const targetStage = targetStageOf(over.data.current);
     if (!targetStage) return;
+    if (!dragStages.has(targetStage)) setDragStages((prev) => new Set(prev).add(targetStage));
 
     const next = cloneDeals(data);
     const from = locateDeal(next, dealId);
@@ -241,6 +250,7 @@ export default function PipelinePage() {
   function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event;
     setActiveDeal(null);
+    setDragStages(new Set());
     if (!over || !data || active.data.current?.type !== 'deal') {
       restoreDragSnapshot();
       return;
@@ -460,6 +470,7 @@ export default function PipelinePage() {
           onDragEnd={handleDragEnd}
           onDragCancel={() => {
             setActiveDeal(null);
+            setDragStages(new Set());
             restoreDragSnapshot();
           }}
         >
@@ -468,6 +479,7 @@ export default function PipelinePage() {
               <StageColumn
                 key={stage}
                 stage={stage}
+                keepOpen={dragStages.has(stage)}
                 deals={visibleDeals(stage)}
                 totals={data.totals[stage] ?? { count: 0, sum_vnd: 0, weighted_vnd: 0 }}
                 more={pagedBoard ? ((data as DealsPagedResponse).more[stage] ?? 0) : 0}
@@ -664,6 +676,7 @@ function FilterMetric({
 
 function StageColumn({
   stage,
+  keepOpen,
   deals,
   totals,
   more,
@@ -674,6 +687,8 @@ function StageColumn({
   onOpen,
 }: {
   stage: Stage;
+  /** Cot dang tham gia luot keo: khong thu thanh dai hep du tam thoi trong. */
+  keepOpen: boolean;
   deals: Deal[];
   totals: { count: number; sum_vnd: number; weighted_vnd: number };
   more: number;
@@ -683,7 +698,10 @@ function StageColumn({
   onAdd: () => void;
   onOpen: (deal: Deal) => void;
 }) {
-  const { setNodeRef } = useDroppable({ id: `stage-${stage}`, data: { type: 'stage', stage } });
+  const { setNodeRef, isOver } = useDroppable({
+    id: `stage-${stage}`,
+    data: { type: 'stage', stage },
+  });
   const closed = isClosedStage(stage);
   const [expanded, setExpanded] = useState(() => {
     try {
@@ -722,10 +740,52 @@ function StageColumn({
     );
   }
 
+  /* Cot trong (sau bo loc nhan) thu thanh dai doc hep: cot rong 270px chi de noi
+     "0" lam 1440px chi vua 4,5 cot. Van la vung tha (cung setNodeRef): khi keo the
+     vao, handleDragOver chuyen the sang day nen cot tu mo rong du khung. */
+  if (deals.length === 0 && more === 0 && !keepOpen && !isOver) {
+    const name = stageLabel(stage);
+    return (
+      <div
+        ref={setNodeRef}
+        role="group"
+        aria-label={`Cột ${name}, chưa có cơ hội`}
+        title={name}
+        className="flex h-full min-h-[12rem] w-12 shrink-0 flex-col items-center gap-2 rounded-panel bg-tr-list py-2"
+      >
+        <button
+          type="button"
+          onClick={onAdd}
+          aria-label={`${t.deal.newDeal} vào ${name}`}
+          title={`${t.deal.newDeal} vào ${name}`}
+          className={`flex size-11 items-center justify-center rounded-control text-tr-subtle transition hover:bg-tr-hover-strong hover:text-tr-text fine:size-8 ${focusRing}`}
+        >
+          <Plus size={16} aria-hidden="true" />
+        </button>
+        <span
+          className="h-2.5 w-2.5 shrink-0 rounded-full"
+          style={{ backgroundColor: stageColor(stage) }}
+          aria-hidden="true"
+        />
+        <span className="text-xs text-tr-muted" aria-hidden="true">
+          0
+        </span>
+        <span
+          className="min-h-0 truncate text-xs font-semibold text-tr-text [writing-mode:vertical-rl]"
+          aria-hidden="true"
+        >
+          {name}
+        </span>
+      </div>
+    );
+  }
+
   return (
+    /* Cot co the: rong co gian (240–320px) de man rong xep duoc nhieu giai doan
+       hon; khong du cho thi khung ngoai van cuon ngang. */
     <div
       ref={setNodeRef}
-      className="flex max-h-full w-[min(272px,calc(100vw-2rem))] shrink-0 snap-start flex-col rounded-panel bg-tr-list"
+      className="flex max-h-full max-w-80 flex-[1_0_240px] snap-start flex-col rounded-panel bg-tr-list"
     >
       <header className="flex items-center gap-2 px-3 pt-2.5 pb-1.5">
         <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: stageColor(stage) }} />
