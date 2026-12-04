@@ -8,6 +8,7 @@ import { focusFirstMenuItem, handleMenuKeyDown } from '../../lib/menuKeys';
 import { useUiStore } from '../../stores/uiStore';
 import { t } from '../../i18n/vi';
 import { useQuickCreateActions, type QuickCreateAction } from './quickCreate';
+import { useHideOnScroll } from '../../lib/useHideOnScroll';
 
 /**
  * Nut "Tạo" (chinh) tren thanh tren, tu md tro len — thay nut noi 56px o goc
@@ -44,6 +45,11 @@ export function QuickCreateButton({ variant = 'toolbar' }: { variant?: QuickCrea
   });
   const menuOpen = open && isDesktop && opener === variant;
   const fab = variant === 'fab';
+  /* Nut noi tu an khi dang cuon xuong (khong che cot so lieu ben phai), hien lai khi
+     cuon len / dung cuon. Menu dang mo hoac nut dang co focus thi luon hien. */
+  const [focused, setFocused] = useState(false);
+  const scrolledAway = useHideOnScroll(fab && isDesktop);
+  const tucked = scrolledAway && !menuOpen && !focused;
 
   useLayoutEffect(() => {
     if (!menuOpen || !buttonRef.current) return;
@@ -84,9 +90,11 @@ export function QuickCreateButton({ variant = 'toolbar' }: { variant?: QuickCrea
         aria-expanded={menuOpen}
         aria-haspopup="menu"
         title={t.toolbar.quickCreate}
+        onFocus={fab ? () => setFocused(true) : undefined}
+        onBlur={fab ? () => setFocused(false) : undefined}
         className={
           fab
-            ? `fixed right-8 bottom-8 z-nav-overlay hidden h-14 w-14 items-center justify-center rounded-modal bg-gradient-to-br from-tr-primary to-tr-primary-hover text-tr-on-primary shadow-lg shadow-tr-primary/40 transition-all duration-200 hover:scale-105 hover:shadow-xl hover:shadow-tr-primary/50 active:scale-95 md:flex print:hidden ${focusRing}`
+            ? `fixed right-8 bottom-8 z-nav-overlay hidden h-14 w-14 items-center justify-center rounded-modal bg-gradient-to-br from-tr-primary to-tr-primary-hover text-tr-on-primary shadow-lg shadow-tr-primary/40 transition-all duration-200 hover:scale-105 hover:shadow-xl hover:shadow-tr-primary/50 active:scale-95 md:flex print:hidden motion-reduce:transition-none ${tucked ? 'pointer-events-none translate-y-24 opacity-0' : ''} ${focusRing}`
             : `hidden h-11 shrink-0 items-center gap-1.5 rounded-control bg-tr-primary px-3.5 text-sm font-semibold text-tr-on-primary shadow-sm transition hover:bg-tr-primary-hover active:scale-[0.98] fine:h-8 fine:px-3 md:flex ${focusRing}`
         }
       >
