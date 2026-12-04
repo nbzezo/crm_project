@@ -55,10 +55,10 @@ export function Toasts() {
       onBlurCapture={release}
       /* Tu md nang toast len tren nut noi "Tạo nhanh" (56px, right-8 bottom-8) de
          khong che nut. Duoi md nang len tren thanh tab duoi.
-         Duoi md popover la bottom sheet kem lop phu toan man hinh o z-popover;
-         tang z-toast-mobile dat toast TREN lop do de "Hoàn tác" van bam duoc khi
+         Popover (bottom sheet duoi md, khung noi tu md — vd. chuong thong bao) nam o
+         z-popover va co the phu goc toast; z-toast-mobile dat toast TREN lop do de "Hoàn tác" van bam duoc khi
          sheet dang mo (vd. bam "Hoàn thành" trong chuong thong bao). */
-      className="pointer-events-none fixed right-4 bottom-[calc(var(--tr-tabbar-h)+1rem)] z-toast max-md:z-toast-mobile flex w-[min(20rem,calc(100vw-2rem))] flex-col gap-2 md:right-8 md:bottom-28"
+      className="pointer-events-none fixed right-4 bottom-[calc(var(--tr-tabbar-h)+1rem)] z-toast-mobile flex w-[min(20rem,calc(100vw-2rem))] flex-col gap-2 md:right-8 md:bottom-28"
     >
       {toasts.map((toast) => (
         <div
