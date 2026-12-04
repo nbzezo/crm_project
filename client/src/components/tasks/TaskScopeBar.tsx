@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import {
   Activity,
   Archive,
@@ -33,6 +34,12 @@ const BAR_BUTTON = `inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-c
  * ngang khi chat cho); "Truy cập nhanh" va "Danh sách công việc" doi vao hai menu
  * tha xuong o cuoi dai. Duoi lg, pham vi van chon bang <select> o header nen dai
  * nut an di, chi con hai menu.
+ *
+ * 1.52.0: o 1440px (nhat la theme Don sac, font hien thi rong hon) tab cuoi bi cat
+ * sat hai nut menu trong nhu bi nut de len. Dai tab tu cuon trong hop rieng
+ * (`min-w-0 flex-1` + mo dan `tr-scroll-x-fade`), hai nut `shrink-0` sau mot vach
+ * ngan; duoi 2xl tab bo icon va bot dem de vua 1440px; tab dang chon luon duoc
+ * cuon vao tam nhin.
  */
 export function TaskScopeBar({
   scope,
@@ -57,6 +64,7 @@ export function TaskScopeBar({
   const userId = useAuthStore((state) => state.user?.id);
   const boardId = useUiStore((state) => state.taskFilters.boardId);
   const setFilters = useUiStore((state) => state.setTaskFilters);
+  const navRef = useRef<HTMLElement>(null);
   const viewsPopover = usePopover();
   const boardsPopover = usePopover();
   /* So dem tinh o may chu (/tasks/counts) — truoc day tai TOAN BO viec ve de dem. */
@@ -76,11 +84,24 @@ export function TaskScopeBar({
     { key: 'all', label: 'Tất cả công việc', icon: <Archive size={16} /> },
   ];
 
+  /* Doi pham vi (vd tu che do xem da luu) ma tab nam ngoai phan dang hien thi
+     thi cuon dai tab toi no — chi cuon trong dai, khong cuon trang. */
+  useEffect(() => {
+    const nav = navRef.current;
+    const active = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!nav || !active) return;
+    const left = active.offsetLeft - nav.offsetLeft;
+    const right = left + active.offsetWidth;
+    if (left < nav.scrollLeft) nav.scrollLeft = left;
+    else if (right > nav.scrollLeft + nav.clientWidth) nav.scrollLeft = right - nav.clientWidth;
+  }, [scope]);
+
   return (
     <div className="flex shrink-0 items-stretch gap-2 border-b border-tr-border bg-tr-panel px-3 lg:px-5">
       <nav
+        ref={navRef}
         aria-label={t.tasksWorkspace.scopeNav}
-        className="tr-scroll tr-scroll-x-fade flex min-w-0 flex-1 flex-nowrap items-stretch gap-1 overflow-x-auto max-lg:hidden"
+        className="tr-scroll tr-scroll-x-fade relative flex min-w-0 flex-1 flex-nowrap items-stretch gap-0.5 overflow-x-auto max-lg:hidden 2xl:gap-1"
       >
         {items.map((item) => {
           const active = scope === item.key;
@@ -90,13 +111,13 @@ export function TaskScopeBar({
               type="button"
               onClick={() => onScope(item.key)}
               aria-current={active ? 'page' : undefined}
-              className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 border-b-2 px-2.5 text-sm whitespace-nowrap transition ${focusRing} ${
+              className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 border-b-2 px-2 text-sm whitespace-nowrap transition 2xl:px-2.5 ${focusRing} ${
                 active
                   ? 'border-tr-primary font-medium text-tr-primary'
                   : 'border-transparent text-tr-subtle hover:text-tr-text'
               }`}
             >
-              <span className="shrink-0" aria-hidden="true">
+              <span className="hidden shrink-0 2xl:inline" aria-hidden="true">
                 {item.icon}
               </span>
               {item.label}
@@ -115,7 +136,7 @@ export function TaskScopeBar({
         })}
       </nav>
 
-      <div className="flex items-center gap-1 py-1 max-lg:min-w-0 max-lg:flex-1 max-lg:flex-wrap max-lg:justify-end lg:shrink-0">
+      <div className="flex items-center gap-1 py-1 max-lg:min-w-0 max-lg:flex-1 max-lg:flex-wrap max-lg:justify-end lg:shrink-0 lg:border-l lg:border-tr-border lg:pl-2">
         <button
           type="button"
           onClick={viewsPopover.toggle}

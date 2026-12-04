@@ -35,7 +35,9 @@ const THEMES = [
 
 /** Muc chu x be mat can dat AA. */
 const TEXT_TOKENS = ['--tr-text', '--tr-subtle', '--tr-muted'];
-const SOLID_SURFACES = ['--tr-panel', '--tr-surface', '--tr-list'];
+/* `--tr-row-alt`: dong xen ke cua bang kieu NSTableView (1.52.0) — chu thuong,
+   phu, muted deu nam truc tiep tren no. */
+const SOLID_SURFACES = ['--tr-panel', '--tr-surface', '--tr-list', '--tr-row-alt'];
 
 /**
  * Muc chu thanh ben nam tren mot lop panel BAN TRONG SUOT, lop do lai nam tren
@@ -45,6 +47,8 @@ const LAYERED = [
   { fg: '--tr-nav-text', over: ['--tr-nav-panel'], base: '--tr-shell-gradient' },
   /* Badge tone `neutral` (1.47.0): chu phu tren nen hover-strong (rgba) phu len panel. */
   { fg: '--tr-subtle', over: ['--tr-hover-strong'], base: '--tr-panel' },
+  /* So dem xam o thanh ben (1.52.0, kieu source list macOS). */
+  { fg: '--tr-muted', over: ['--tr-nav-panel'], base: '--tr-shell-gradient' },
 ];
 
 /**
@@ -78,6 +82,9 @@ const PAIRS = [
      de cot Kanban (CARD_STATUS_TEXT) nen do ca tren panel. */
   ['--tr-review-fg', '--tr-review-bg'],
   ['--tr-review-fg', '--tr-panel'],
+  /* Dong dang chon cua bang khach hang (1.52.0): moi muc chu trong dong doi sang
+     `--tr-on-row-selected` tren nen dac `--tr-row-selected`. */
+  ['--tr-on-row-selected', '--tr-row-selected'],
 ];
 
 function parseBlocks(css) {
@@ -211,13 +218,18 @@ for (const { name, selector } of THEMES) {
     }
   }
 
+  /* Ca tren dong xen ke cua bang (1.52.0): the "Cần chú ý" /15 tren `--tr-row-alt`
+     #f5f5f7 chi dat 4,43:1 — axe bat tren /customers. */
   for (const token of TINTED) {
     const fg = parseColor(tokenValue(blocks, selector, token));
-    const panel = parseColor(tokenValue(blocks, selector, '--tr-panel'));
-    if (!fg || !panel) continue;
-    for (const alpha of TINT_ALPHAS) {
-      const tint = flatten({ ...fg, a: alpha }, panel);
-      check(name, `${token} trên nền ${token}/${alpha * 100}`, fg, tint);
+    for (const baseToken of ['--tr-panel', '--tr-row-alt']) {
+      const base = parseColor(tokenValue(blocks, selector, baseToken));
+      if (!fg || !base) continue;
+      for (const alpha of TINT_ALPHAS) {
+        const tint = flatten({ ...fg, a: alpha }, base);
+        const where = baseToken === '--tr-panel' ? '' : ` trên ${baseToken}`;
+        check(name, `${token} trên nền ${token}/${alpha * 100}${where}`, fg, tint);
+      }
     }
   }
 

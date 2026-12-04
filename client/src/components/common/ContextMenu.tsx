@@ -7,10 +7,12 @@ import {
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
 } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, type LucideIcon } from 'lucide-react';
 import { useDialog } from './useDialog';
+import { createLongPress } from './longPress';
 
 /**
  * Menu chuot phai dung chung (kieu macOS): mo tai con tro khi `contextmenu`, hoac
@@ -21,6 +23,11 @@ import { useDialog } from './useDialog';
  *    bam), dua ra `onContextMenu`/`onKeyDown` de gan vao phan tu kich hoat. Mot
  *    hook cho ca bang: KHONG can mot menu cho moi dong.
  *  - `<ContextMenu>` ve menu qua portal, tu kep trong khung nhin.
+ *
+ * Cam ung: `bind(payload)` tra ve them cac handler con tro de CHAM GIU 500ms mo
+ * menu (iOS Safari khong ban `contextmenu`), kem `data-touch-menu` de CSS tat
+ * boi chu / callout cua iOS tren phan tu do. Gan `{...menu.bind(x)}` thay cho
+ * `onContextMenu`; `onKeyDown` van goi rieng vi noi goi thuong tu xu ly phim.
  *
  * Esc + tra focus ve phan tu da mo do `useDialog` lo (cung ngan xep voi Modal,
  * nen Esc chi dong lop tren cung). Mo bang chuot thi phan tu kich hoat duoc focus
@@ -122,8 +129,29 @@ export function useContextMenu<T>() {
     []
   );
 
+  /* Phan tu + du lieu cua lan cham dang dem gio; bo dem dung chung cho ca bang. */
+  const pressTarget = useRef<{ element: HTMLElement; payload: T } | null>(null);
+  const [longPress] = useState(() =>
+    createLongPress({
+      onLongPress: (point) => {
+        const target = pressTarget.current;
+        if (!target) return;
+        // Bo vung boi chu iOS co the da bat dau truoc khi CSS kip chan.
+        window.getSelection()?.removeAllRanges();
+        openFor(target.element, target.payload, point);
+      },
+    })
+  );
+
   const onContextMenu = useCallback(
     (event: ReactMouseEvent<HTMLElement>, payload: T) => {
+      /* Android ban `contextmenu` khi cham giu: neu bo dem da mo menu thi chi
+         chan menu trinh duyet, khong mo lan hai. */
+      if (longPress.takeContextMenu()) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
       /* Nhuong menu cua trinh duyet khi bam phai vao lien ket/o nhap (mo tab moi,
          sao chep dia chi, dan…) hoac vao doan chu dang boi den (sao chep). */
       const target = event.target instanceof Element ? event.target : null;
@@ -142,7 +170,7 @@ export function useContextMenu<T>() {
         fromKeyboard ? undefined : { x: event.clientX, y: event.clientY }
       );
     },
-    [openFor]
+    [openFor, longPress]
   );
 
   /** Tra ve true neu da mo menu (da preventDefault) — noi goi bo qua xu ly phim con lai. */
@@ -159,7 +187,45 @@ export function useContextMenu<T>() {
 
   const close = useCallback(() => setState(null), []);
 
-  return { state, onContextMenu, onKeyDown, close };
+  /** Cac handler chuot phai + cham giu cho mot phan tu (dong bang, the…). */
+  const bind = useCallback(
+    (payload: T) => ({
+      'data-touch-menu': '',
+      onContextMenu: (event: ReactMouseEvent<HTMLElement>) => onContextMenu(event, payload),
+      onPointerDown: (event: ReactPointerEvent<HTMLElement>) => {
+        if (event.pointerType !== 'touch' || !event.isPrimary) return;
+        // Cham giu lien ket / o nhap giu hanh vi cua he dieu hanh, nhu chuot phai.
+        const target = event.target instanceof Element ? event.target : null;
+        if (target?.closest('a[href],input,textarea,select,[contenteditable="true"]')) return;
+        pressTarget.current = { element: event.currentTarget, payload };
+        longPress.start({ x: event.clientX, y: event.clientY });
+      },
+      onPointerMove: (event: ReactPointerEvent<HTMLElement>) => {
+        if (event.pointerType === 'touch') longPress.move({ x: event.clientX, y: event.clientY });
+      },
+      onPointerUp: () => longPress.end(),
+      onPointerCancel: () => longPress.end(),
+      /* Nhac tay sau cham giu van sinh `click` — chan o pha capture de nut/lien
+         ket ben trong (mo chi tiet, goi dien…) khong chay. */
+      onClickCapture: (event: ReactMouseEvent<HTMLElement>) => {
+        if (!longPress.takeClick()) return;
+        event.preventDefault();
+        event.stopPropagation();
+      },
+    }),
+    [onContextMenu, longPress]
+  );
+
+  /* Cuon trang (vd cuon quan tinh) trong luc dang dem gio thi huy. */
+  useEffect(() => {
+    const onScroll = () => {
+      if (longPress.isPending()) longPress.end();
+    };
+    window.addEventListener('scroll', onScroll, true);
+    return () => window.removeEventListener('scroll', onScroll, true);
+  }, [longPress]);
+
+  return { state, onContextMenu, onKeyDown, bind, close };
 }
 
 type FlatItem = { item: ContextMenuItem; index: number };

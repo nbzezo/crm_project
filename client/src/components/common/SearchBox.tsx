@@ -1,7 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
-import { Lock, Palette, Search, type LucideIcon } from 'lucide-react';
+import {
+  ListTodo,
+  Lock,
+  Palette,
+  PanelRight,
+  Search,
+  Sparkles,
+  type LucideIcon,
+} from 'lucide-react';
 import { api, qs } from '../../api/client';
 import { t } from '../../i18n/vi';
 import { formatVND } from '../../lib/format';
@@ -14,11 +22,27 @@ import { usePermissionCheck } from '../../lib/permissions';
 import { searchSettings, visibleSettingsTabs } from '../../lib/settingsNav';
 import { searchGuideMeta, visibleGuideArticles } from '../../lib/guideNav';
 import { normalizeSearchText } from '../../lib/text';
-import { MOD_KEY, shortcutHint } from '../../lib/platform';
+import { IS_APPLE, MOD_KEY, shortcutHint } from '../../lib/platform';
+import { useInspectorStore } from '../../lib/inspector';
 import { useLockStore } from '../../stores/lockStore';
 import { useQuickCreateActions } from '../layout/quickCreate';
 import { useAccountMenuRequest } from '../layout/AccountMenu';
 import { useThemeLabel } from '../layout/ThemeToggle';
+import { useCanOpenAssistant } from '../layout/AssistantLauncher';
+import { useAssistantPrefill } from '../ai/assistantPrefill';
+import {
+  assistantPrefillFor,
+  contextCommandsFor,
+  inspectorCommandLabel,
+  matchContextShortcut,
+  paletteKeyHints,
+  taskComposerFor,
+  topResultEntity,
+  type ContextCommandId,
+  type PaletteEntity,
+} from './paletteContext';
+
+const KEY_HINTS = paletteKeyHints(IS_APPLE);
 
 /** Mot dong trong nhom "Lệnh" (kieu Spotlight): chay ngay, khong mo trang ket qua. */
 interface PaletteCommand {
@@ -40,6 +64,7 @@ function usePaletteCommands(): PaletteCommand[] {
   const lock = useLockStore((s) => s.lock);
   const requestTheme = useAccountMenuRequest((s) => s.requestTheme);
   const themeLabel = useThemeLabel();
+  const inspectorEnabled = useInspectorStore((s) => s.enabled);
   const create = useQuickCreateActions()
     .filter((action) => !action.permission || allowed(action.permission))
     .map((action) => ({
@@ -67,6 +92,15 @@ function usePaletteCommands(): PaletteCommand[] {
       keywords: 'theme sáng tối dark light màu',
       icon: Palette,
       run: requestTheme,
+    },
+    /* Cung cong tac voi phim ⌥⌘I / Ctrl+Alt+I (lib/inspector.ts). */
+    {
+      id: 'inspector',
+      label: inspectorCommandLabel(inspectorEnabled),
+      keywords: 'bật tắt khung chi tiết inspector xem nhanh panel',
+      icon: PanelRight,
+      shortcut: KEY_HINTS.inspector,
+      run: () => useInspectorStore.getState().toggle(),
     },
   ];
 }
@@ -133,6 +167,13 @@ export function SearchBox() {
   const setOpen = useUiStore((s) => s.setSearchOpen);
   const openCard = useUiStore((s) => s.openCard);
   const openQuickNotesBoard = useUiStore((s) => s.openQuickNotesBoard);
+  const openTaskComposer = useUiStore((s) => s.openTaskComposer);
+  const setAssistantPanelOpen = useUiStore((s) => s.setAssistantPanelOpen);
+  const canOpenAssistant = useCanOpenAssistant();
+  const contextHintId = useId();
+  /* Ket qua dang chon: `undefined` = tieu diem o o nhap (lay dong dau, kieu
+     Spotlight); `null` = dang o mot dong khong phai khach hang/co hoi. */
+  const [rowEntity, setRowEntity] = useState<PaletteEntity | null | undefined>(undefined);
   const navigate = useNavigate();
   const [term, setTerm] = useState('');
   const [debounced, setDebounced] = useState('');
@@ -182,6 +223,7 @@ export function SearchBox() {
   const close = () => {
     setOpen(false);
     setTerm('');
+    setRowEntity(undefined);
   };
   const closeRef = useRef(close);
   closeRef.current = close;
@@ -209,6 +251,45 @@ export function SearchBox() {
         normalizeSearchText(`${command.label} ${command.keywords ?? ''}`).includes(needle)
       )
     : commands;
+  /* 1.52.0: lenh theo ngu canh cho khach hang/co hoi dang chon (paletteContext.ts). */
+  const firstCustomer = data?.customers[0];
+  const firstDeal = data?.deals[0];
+  const topEntity = topResultEntity([
+    { count: term.trim() ? 0 : recent.length },
+    { count: settingsHits.length },
+    { count: guideHits.length },
+    { count: data?.cards.length ?? 0 },
+    {
+      count: data?.customers.length ?? 0,
+      first: firstCustomer && { kind: 'customer', id: firstCustomer.id, name: firstCustomer.name },
+    },
+    { count: data?.contacts?.length ?? 0 },
+    {
+      count: data?.deals.length ?? 0,
+      first: firstDeal && { kind: 'deal', id: firstDeal.id, name: firstDeal.title },
+    },
+  ]);
+  const activeEntity = rowEntity === undefined ? topEntity : rowEntity;
+  const contextIds = contextCommandsFor(activeEntity, {
+    createTask: allowed('tasks:create'),
+    askAssistant: canOpenAssistant,
+  });
+  const isTopRow = (kind: PaletteEntity['kind'], id: number) =>
+    rowEntity === undefined && topEntity?.kind === kind && topEntity.id === id;
+  const runContext = (id: ContextCommandId) => {
+    if (!activeEntity) return;
+    const entity = activeEntity;
+    close();
+    if (id === 'createTask') {
+      openTaskComposer(taskComposerFor(entity));
+    } else {
+      const { prompt, context } = assistantPrefillFor(entity);
+      setAssistantPanelOpen(true);
+      useAssistantPrefill.getState().prefill(prompt, context);
+    }
+  };
+  const contextDescribedBy = contextIds.length > 0 ? contextHintId : undefined;
+
   const total =
     (data ? Object.values(data).reduce((n, list) => n + (list?.length ?? 0), 0) : 0) +
     settingsHits.length +
@@ -241,6 +322,22 @@ export function SearchBox() {
             role="dialog"
             aria-modal="true"
             aria-label={t.search.placeholder}
+            onKeyDown={(event) => {
+              /* ⌘↵ / Ctrl+↵ va ⌥↵ / Alt+↵ — chay ca khi tieu diem o o nhap lan o
+                 mot dong. preventDefault de nut dang focus khong "mo" ket qua. */
+              const id = matchContextShortcut({
+                key: event.key,
+                metaKey: event.metaKey,
+                ctrlKey: event.ctrlKey,
+                altKey: event.altKey,
+                shiftKey: event.shiftKey,
+                isComposing: event.nativeEvent.isComposing,
+              });
+              if (!id || !contextIds.includes(id)) return;
+              event.preventDefault();
+              event.stopPropagation();
+              runContext(id);
+            }}
             className="tr-search-dialog tr-anim-pop flex h-[100dvh] w-full max-w-none flex-col overflow-hidden rounded-none bg-tr-panel shadow-2xl sm:h-auto sm:max-w-xl sm:rounded-modal"
           >
             <div className="flex items-center gap-2 border-b border-tr-border px-4 pt-[env(safe-area-inset-top)] sm:pt-0">
@@ -248,7 +345,30 @@ export function SearchBox() {
               <input
                 value={term}
                 onChange={(e) => setTerm(e.target.value)}
+                onFocus={() => setRowEntity(undefined)}
+                aria-describedby={contextDescribedBy}
                 onKeyDown={(event) => {
+                  /* Enter tron mo dong dau (dong dang to sang) — chi khi ket qua da
+                     theo kip chu vua go, tranh mo nham ket qua cua tu cu. */
+                  if (
+                    event.key === 'Enter' &&
+                    !event.ctrlKey &&
+                    !event.metaKey &&
+                    !event.altKey &&
+                    !event.shiftKey &&
+                    !event.nativeEvent.isComposing &&
+                    term.trim() &&
+                    debounced === term
+                  ) {
+                    const first = Array.from(
+                      panelRef.current?.querySelectorAll<HTMLButtonElement>('[role="option"]') ?? []
+                    ).find((row) => row.offsetParent !== null);
+                    if (first) {
+                      event.preventDefault();
+                      first.click();
+                    }
+                    return;
+                  }
                   /* ArrowDown/Up tu o nhap di thang xuong danh sach ket qua.
                      Truoc day chi Tab moi xuong duoc, va cac hang deu bi gan cung
                      `aria-selected={false}` nen trinh doc man hinh khong bao gio
@@ -311,6 +431,7 @@ export function SearchBox() {
                       role="option"
                       aria-selected="false"
                       key={`${item.kind}:${item.id}`}
+                      onFocus={() => setRowEntity(null)}
                       onClick={() => openRecent(item)}
                       className="flex min-h-14 w-full items-center gap-3 px-4 text-left hover:bg-tr-hover"
                     >
@@ -331,6 +452,7 @@ export function SearchBox() {
                   {settingsHits.map((tab) => (
                     <Row
                       key={tab.key}
+                      onFocusRow={() => setRowEntity(null)}
                       onClick={() => {
                         void navigate(`/settings?tab=${tab.key}`);
                         close();
@@ -347,6 +469,7 @@ export function SearchBox() {
                   {guideHits.map((article) => (
                     <Row
                       key={article.slug}
+                      onFocusRow={() => setRowEntity(null)}
                       onClick={() => {
                         void navigate(`/huong-dan?bai=${article.slug}`);
                         close();
@@ -363,6 +486,7 @@ export function SearchBox() {
                   {data.cards.map((c) => (
                     <Row
                       key={c.id}
+                      onFocusRow={() => setRowEntity(null)}
                       onClick={() => {
                         remember({ kind: 'card', id: c.id, title: c.title, meta: c.board_name });
                         openCard(c.id);
@@ -380,6 +504,9 @@ export function SearchBox() {
                   {data.customers.map((c) => (
                     <Row
                       key={c.id}
+                      onFocusRow={() => setRowEntity({ kind: 'customer', id: c.id, name: c.name })}
+                      active={isTopRow('customer', c.id)}
+                      describedBy={contextDescribedBy}
                       onClick={() => {
                         remember({
                           kind: 'path',
@@ -402,6 +529,7 @@ export function SearchBox() {
                   {data.contacts.map((c) => (
                     <Row
                       key={c.id}
+                      onFocusRow={() => setRowEntity(null)}
                       onClick={() => {
                         remember({
                           kind: 'path',
@@ -424,6 +552,9 @@ export function SearchBox() {
                   {data.deals.map((d) => (
                     <Row
                       key={d.id}
+                      onFocusRow={() => setRowEntity({ kind: 'deal', id: d.id, name: d.title })}
+                      active={isTopRow('deal', d.id)}
+                      describedBy={contextDescribedBy}
                       onClick={() => {
                         remember({
                           kind: 'path',
@@ -446,6 +577,7 @@ export function SearchBox() {
                   {data.contracts.map((c) => (
                     <Row
                       key={c.id}
+                      onFocusRow={() => setRowEntity(null)}
                       onClick={() => {
                         remember({
                           kind: 'path',
@@ -470,6 +602,7 @@ export function SearchBox() {
                   {data.documents.map((d) => (
                     <Row
                       key={d.id}
+                      onFocusRow={() => setRowEntity(null)}
                       onClick={() => {
                         remember({
                           kind: 'path',
@@ -496,6 +629,7 @@ export function SearchBox() {
                     return (
                       <Row
                         key={p.id}
+                        onFocusRow={() => setRowEntity(null)}
                         onClick={() => {
                           remember({
                             kind: 'path',
@@ -519,6 +653,7 @@ export function SearchBox() {
                   {data.quickNotes.map((n) => (
                     <Row
                       key={n.id}
+                      onFocusRow={() => setRowEntity(null)}
                       onClick={() => {
                         remember({
                           kind: 'quickNote',
@@ -535,11 +670,30 @@ export function SearchBox() {
                 </Group>
               )}
 
+              {activeEntity && contextIds.length > 0 && (
+                <Group title={t.paletteContext.groupTitle(activeEntity.name)}>
+                  {contextIds.map((id) => (
+                    <Row
+                      key={id}
+                      icon={id === 'createTask' ? ListTodo : Sparkles}
+                      shortcut={id === 'createTask' ? KEY_HINTS.createTask : KEY_HINTS.askAssistant}
+                      onClick={() => runContext(id)}
+                      primary={
+                        id === 'createTask'
+                          ? t.paletteContext.createTask(activeEntity.name)
+                          : t.paletteContext.askAssistant(activeEntity.name)
+                      }
+                    />
+                  ))}
+                </Group>
+              )}
+
               {commandHits.length > 0 && (
                 <Group title={t.toolbar.commands}>
                   {commandHits.map((command) => (
                     <Row
                       key={command.id}
+                      onFocusRow={() => setRowEntity(null)}
                       icon={command.icon}
                       shortcut={command.shortcut}
                       onClick={() => {
@@ -566,6 +720,21 @@ export function SearchBox() {
               <span>
                 <kbd className="rounded-compact border border-tr-border px-1">esc</kbd> đóng
               </span>
+              {contextIds.length > 0 && (
+                <span id={contextHintId}>
+                  {contextIds.map((id, index) => (
+                    <span key={id}>
+                      {index > 0 && ' · '}
+                      <kbd className="rounded-compact border border-tr-border px-1">
+                        {id === 'createTask' ? KEY_HINTS.createTask : KEY_HINTS.askAssistant}
+                      </kbd>{' '}
+                      {id === 'createTask'
+                        ? t.paletteContext.hintCreateTask
+                        : t.paletteContext.hintAskAssistant}
+                    </span>
+                  ))}
+                </span>
+              )}
             </div>
           </div>
         </div>
@@ -589,6 +758,9 @@ function Row({
   icon: Icon,
   shortcut,
   onClick,
+  onFocusRow,
+  active = false,
+  describedBy,
 }: {
   primary: string;
   secondary?: string;
@@ -596,6 +768,12 @@ function Row({
   icon?: LucideIcon;
   shortcut?: string;
   onClick: () => void;
+  /** Bao SearchBox dong nay dang duoc chon (lenh theo ngu canh doc tu day). */
+  onFocusRow?: () => void;
+  /** Dong dau dang "duoc chon" trong khi tieu diem con o o nhap (kieu Spotlight). */
+  active?: boolean;
+  /** Goi y phim cua lenh theo ngu canh, de trinh doc man hinh doc kem. */
+  describedBy?: string;
 }) {
   const [focused, setFocused] = useState(false);
 
@@ -603,8 +781,12 @@ function Row({
     <button
       type="button"
       role="option"
-      aria-selected={focused}
-      onFocus={() => setFocused(true)}
+      aria-selected={focused || active}
+      aria-describedby={describedBy}
+      onFocus={() => {
+        setFocused(true);
+        onFocusRow?.();
+      }}
       onBlur={() => setFocused(false)}
       onKeyDown={(event) => {
         if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
@@ -619,7 +801,7 @@ function Row({
         rows[(next + rows.length) % rows.length]?.focus();
       }}
       onClick={onClick}
-      className="flex min-h-11 w-full items-center gap-3 px-4 py-2 text-left transition hover:bg-tr-hover focus-visible:bg-tr-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-tr-primary fine:min-h-0"
+      className={`flex min-h-11 w-full items-center gap-3 px-4 py-2 text-left transition hover:bg-tr-hover ${active ? 'bg-tr-hover' : ''} focus-visible:bg-tr-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-tr-primary fine:min-h-0`}
     >
       {Icon && (
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-control bg-tr-primary/10 text-tr-primary">

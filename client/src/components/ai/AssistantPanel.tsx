@@ -7,6 +7,7 @@ import { IconButton } from '../common/ui';
 import { useDialog } from '../common/useDialog';
 import { useUiStore } from '../../stores/uiStore';
 import { pageContextOf } from '../../ai/pageContext';
+import { useAssistantPrefill } from './assistantPrefill';
 
 /**
  * Tro ly AI dang bang truot tu canh phai — hoi ngay tai man dang xem.
@@ -25,7 +26,15 @@ export function AssistantPanel() {
   /* Bang dong moi khi doi trang (AssistantLauncher), nen ban ghi trong duong
      dan luc nay chinh la ban ghi nguoi dung dang xem khi mo bang. */
   const { pathname } = useLocation();
-  const pageContext = useMemo(() => pageContextOf(pathname), [pathname]);
+  const pathContext = useMemo(() => pageContextOf(pathname), [pathname]);
+  /* Mo tu "Hỏi trợ lý AI về…" trong Ctrl/⌘+K thi hoi ve ban ghi do, khong phai
+     ban ghi cua trang dang dung. Dong bang la tra ve ngu canh theo trang. */
+  const prefillContext = useAssistantPrefill((s) => s.context);
+  const clearPrefillContext = useAssistantPrefill((s) => s.clearContext);
+  const pageContext = prefillContext ?? pathContext;
+  useEffect(() => {
+    if (!open) clearPrefillContext();
+  }, [open, clearPrefillContext]);
   const panelRef = useRef<HTMLDivElement>(null);
   const close = () => setOpen(false);
 

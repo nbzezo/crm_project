@@ -97,16 +97,28 @@ function navItemClass(isActive: boolean, extra = ''): string {
   }`;
 }
 
+/* So dem kieu "source list" macOS (1.52.0): mac dinh la chu xam nho, can phai,
+   so dong rong; chi `danger` (qua han) con la vien nang mau — o Don sac thanh
+   den/trang qua token --tr-danger. Mau chu muted / tren muc chon: .tr-nav-count. */
 function NavBadge({ count, tone = 'primary' }: { count: number; tone?: 'primary' | 'danger' }) {
   if (count <= 0) return null;
+  const text = count > 99 ? '99+' : count;
+  if (tone === 'danger') {
+    return (
+      <span
+        className="tr-nav-count-danger ml-auto flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full bg-tr-danger px-1 text-xs font-semibold text-tr-on-danger tabular-nums"
+        aria-hidden="true"
+      >
+        {text}
+      </span>
+    );
+  }
   return (
     <span
-      className={`ml-auto flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full px-1 text-xs font-semibold text-tr-on-primary ${
-        tone === 'danger' ? 'bg-tr-danger' : 'bg-tr-primary'
-      }`}
+      className="tr-nav-count ml-auto shrink-0 text-right text-xs font-normal tabular-nums"
       aria-hidden="true"
     >
-      {count > 9 ? '9+' : count}
+      {text}
     </span>
   );
 }
@@ -340,7 +352,7 @@ function SidebarNav({
                     type="button"
                     onClick={() => toggleGroup(group.id)}
                     aria-expanded={!isCollapsed}
-                    className={`flex w-full items-center gap-1.5 rounded-control text-left text-xs font-semibold text-tr-muted transition hover:text-[var(--tr-nav-text)] ${focusRing}`}
+                    className={`flex min-h-6 w-full items-center gap-1.5 rounded-control text-left text-xs font-semibold text-tr-muted transition hover:text-[var(--tr-nav-text)] ${focusRing}`}
                   >
                     <ChevronDown
                       size={14}
@@ -439,10 +451,12 @@ function SidebarNav({
 
 function CollapsedNavLink({ item, badge = 0, badgeTone }: { item: NavItem } & NavBadgeProps) {
   const Icon = item.icon;
+  /* Thu gon khong du cho cho so: cham nho — xam cho so dem thuong (cung tinh than
+     so xam ben mo rong), do (Don sac: den) cho qua han. */
   const badgeDot = badge > 0 && (
     <span
       className={`absolute top-1 right-1 h-2 w-2 rounded-full ${
-        badgeTone === 'danger' ? 'bg-tr-danger' : 'bg-tr-primary'
+        badgeTone === 'danger' ? 'bg-tr-danger' : 'tr-nav-count bg-current'
       }`}
       aria-hidden="true"
     />

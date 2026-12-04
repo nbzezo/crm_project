@@ -1,10 +1,19 @@
-import { Fragment, useCallback, useMemo, useState } from 'react';
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Check, ChevronDown, ChevronRight, Eye, Pencil, Trash2, X } from 'lucide-react';
 import { format } from 'date-fns';
 import { vi } from 'date-fns/locale';
 import { api, bulkFlowBlockedTitles } from '../../api/client';
 import { PRIORITY_ORDER, t } from '../../i18n/vi';
+import { useInspectorMode } from '../../lib/inspector';
 import { invalidateCardViews } from '../../lib/queryKeys';
 import { MD_QUERY, useMediaQuery } from '../../lib/useMediaQuery';
 import { useUiStore } from '../../stores/uiStore';
@@ -18,6 +27,8 @@ import { statusKeyOf, useTaskStatuses, type StatusIndex } from '../../lib/taskSt
 import { TaskCardRow } from './TaskCardRow';
 import { PrioritySelect, SmartDeadline } from './TaskPresentation';
 import type { TaskColumnKey, TaskGroup, TaskSort } from './TaskWorkspaceTypes';
+import { rowMoveIndex, visibleTaskColumns } from './taskRowActions';
+import { useTaskRowActions } from './useTaskRowActions';
 
 interface TaskGroupRows {
   key: string;
@@ -338,8 +349,12 @@ const CELL_TRUNCATE = 'block max-w-40 truncate';
 /** So dong ve them moi lan cuon toi cuoi danh sach. */
 const RENDER_STEP = 300;
 
+/* Nen dong dang mo o khung chi tiet: phai DUC (o dinh `sticky` che chu cuon ngang
+   ben duoi), nen tron mau thay vi bg-tr-primary/10 trong suot. */
+const SELECTED_CELL = 'bg-[color-mix(in_srgb,var(--tr-panel),var(--tr-primary)_10%)]';
+
 export function TaskWorkspaceList({
-  tasks,
+  tasks: sourceTasks,
   columns,
   group,
   sort,
@@ -355,8 +370,24 @@ export function TaskWorkspaceList({
   footer?: React.ReactNode;
 }) {
   const isWide = useMediaQuery(MD_QUERY);
-  const queryClient = useQueryClient();
   const openCard = useUiStore((state) => state.openCard);
+  const closeCard = useUiStore((state) => state.closeCard);
+  const openCardId = useUiStore((state) => state.openCardId);
+  const presentation = useUiStore((state) => state.cardPresentation);
+  /* Che do inspector (>= 1280px, chua tat): bam ten viec mo khung chi tiet neo
+     ben phai (CardModal `docked`, mount o TasksWorkspace) thay vi ngan keo. */
+  const inspector = useInspectorMode();
+  const paneId = inspector && presentation === 'docked' ? openCardId : null;
+  const actions = useTaskRowActions({ inspector });
+  const { pendingDelete, patchTask, watchTask } = actions;
+  const tasks = useMemo(
+    () =>
+      pendingDelete.size > 0
+        ? sourceTasks.filter((task) => !pendingDelete.has(task.id))
+        : sourceTasks,
+    [sourceTasks, pendingDelete]
+  );
+  const bodyRef = useRef<HTMLTableSectionElement>(null);
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set(['done']));
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -394,16 +425,28 @@ export function TaskWorkspaceList({
       return next;
     });
 
-  const patchTask = useMutation({
-    mutationFn: ({ id, patch }: { id: number; patch: Record<string, unknown> }) =>
-      api.patch(`/api/cards/${id}`, patch),
-    onSuccess: () => invalidateCardViews(queryClient),
-  });
-  const watchTask = useMutation({
-    mutationFn: ({ id, watching }: { id: number; watching: boolean }) =>
-      api.put(`/api/cards/${id}/watch`, { watching }),
-    onSuccess: () => invalidateCardViews(queryClient),
-  });
+  /* Thu tu cac dong DANG HIEN (bo nhom thu gon) cho roving tabindex + mui ten. */
+  const flatTasks = useMemo(
+    () =>
+      groups.flatMap((taskGroup) =>
+        collapsed.has(taskGroup.key) ? [] : taskGroup.rows.map((row) => row.task)
+      ),
+    [groups, collapsed]
+  );
+  const focusRow = useCallback((id: number) => {
+    bodyRef.current?.querySelector<HTMLElement>(`tr[data-task-id="${id}"]`)?.focus();
+  }, []);
+
+  /* Dong khung chi tiet: dua focus ve dong vua xem (khung bien mat thi focus dang
+     o trong no roi ve <body>). Chuyen dong bang mui ten khong dong khung nen bo qua. */
+  const lastPaneId = useRef<number | null>(null);
+  useEffect(() => {
+    const previous = lastPaneId.current;
+    lastPaneId.current = paneId;
+    if (previous === null || paneId !== null) return;
+    const active = document.activeElement;
+    if (!active || active === document.body) focusRow(previous);
+  }, [paneId, focusRow]);
 
   if (tasks.length === 0) {
     return (
@@ -415,7 +458,47 @@ export function TaskWorkspaceList({
     );
   }
 
-  const has = (column: TaskColumnKey) => columns.includes(column);
+  /* Khung chi tiet dang mo: an cot phu de bang vua phan con lai, khong cuon ngang. */
+  const shownColumns = visibleTaskColumns(columns, paneId !== null);
+  const has = (column: TaskColumnKey) => shownColumns.includes(column);
+  const tabRowId =
+    paneId !== null && flatTasks.some((task) => task.id === paneId)
+      ? paneId
+      : (flatTasks[0]?.id ?? null);
+
+  const onRowKeyDown = (event: KeyboardEvent<HTMLTableRowElement>, task: TaskRow) => {
+    if (actions.menu.onKeyDown(event, task)) return;
+    // Phim tren nut/o nhap ben trong dong giu hanh vi rieng cua chung.
+    if (event.target !== event.currentTarget) return;
+    if (actions.onShortcut(event, task)) return;
+    const index = flatTasks.findIndex((item) => item.id === task.id);
+    const next = rowMoveIndex(event.key, index, flatTasks.length);
+    if (next !== null) {
+      event.preventDefault();
+      const nextTask = flatTasks[next];
+      if (!nextTask) return;
+      focusRow(nextTask.id);
+      // Khung chi tiet dang mo thi di theo dong duoc chon.
+      if (paneId !== null) openCard(nextTask.id, 'docked');
+      return;
+    }
+    if (event.key === ' ') {
+      event.preventDefault();
+      if (!inspector) openCard(task.id, 'drawer');
+      else if (paneId === task.id) closeCard();
+      else openCard(task.id, 'docked');
+      return;
+    }
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      openCard(task.id, 'drawer');
+      return;
+    }
+    if (event.key === 'Escape' && paneId === task.id) {
+      event.preventDefault();
+      closeCard();
+    }
+  };
   const selectionActive = selected.size > 0;
   const toggleOne = (id: number) =>
     setSelected((current) => {
@@ -485,9 +568,7 @@ export function TaskWorkspaceList({
                         }
                         selected={selected.has(task.id)}
                         onSelect={() => toggleOne(task.id)}
-                        onComplete={() =>
-                          patchTask.mutate({ id: task.id, patch: { is_done: !task.is_done } })
-                        }
+                        onComplete={() => actions.toggleDone(task)}
                         selectionMode={selected.size > 0}
                       />
                     ))}
@@ -497,7 +578,10 @@ export function TaskWorkspaceList({
             ))}
           </div>
         ) : (
-          <table className="min-w-full border-separate border-spacing-0 text-left text-sm">
+          <table
+            aria-describedby="task-table-hint"
+            className="min-w-full border-separate border-spacing-0 text-left text-sm"
+          >
             <thead className="sticky top-0 z-20 bg-tr-surface">
               <tr className="text-xs font-semibold text-tr-subtle">
                 <th
@@ -520,7 +604,7 @@ export function TaskWorkspaceList({
                 </th>
                 <th
                   scope="col"
-                  className="sticky left-11 z-30 w-full min-w-64 border-b border-tr-border bg-tr-surface px-2 py-2"
+                  className={`sticky left-11 z-30 w-full border-b border-tr-border bg-tr-surface px-2 py-2 ${paneId !== null ? 'min-w-52' : 'min-w-64'}`}
                 >
                   Công việc
                 </th>
@@ -540,12 +624,18 @@ export function TaskWorkspaceList({
                   </th>
                 )}
                 {has('assignee') && (
-                  <th scope="col" className="min-w-40 border-b border-tr-border px-2 py-2">
+                  <th
+                    scope="col"
+                    className={`border-b border-tr-border px-2 py-2 ${paneId !== null ? 'min-w-32' : 'min-w-40'}`}
+                  >
                     Người phụ trách
                   </th>
                 )}
                 {has('status') && (
-                  <th scope="col" className="min-w-36 border-b border-tr-border px-2 py-2">
+                  <th
+                    scope="col"
+                    className={`border-b border-tr-border px-2 py-2 ${paneId !== null ? 'min-w-28' : 'min-w-36'}`}
+                  >
                     Trạng thái
                   </th>
                 )}
@@ -586,12 +676,12 @@ export function TaskWorkspaceList({
                 )}
               </tr>
             </thead>
-            <tbody>
+            <tbody ref={bodyRef}>
               {groups.map((taskGroup) => (
                 <Fragment key={taskGroup.key}>
                   <tr>
                     <td
-                      colSpan={columns.length + 2}
+                      colSpan={shownColumns.length + 2}
                       className="border-b border-tr-border bg-tr-surface/95 px-3 py-2"
                     >
                       <button
@@ -618,229 +708,251 @@ export function TaskWorkspaceList({
                     </td>
                   </tr>
                   {!collapsed.has(taskGroup.key) &&
-                    taskGroup.rows.map(({ task, depth, childCount }) => (
-                      <tr
-                        key={task.id}
-                        className={`group h-11 hover:bg-tr-hover ${depth > 0 ? 'bg-[color-mix(in_srgb,var(--tr-panel),var(--tr-text)_9%)]' : ''}`}
-                      >
-                        <td
-                          className={`sticky left-0 z-10 border-b border-tr-border ${depth > 0 ? 'bg-[color-mix(in_srgb,var(--tr-panel),var(--tr-text)_9%)]' : 'bg-tr-panel'} p-0 group-hover:bg-tr-hover`}
+                    taskGroup.rows.map(({ task, depth, childCount }) => {
+                      const rowSelected = task.id === paneId;
+                      const stickyBg = rowSelected
+                        ? SELECTED_CELL
+                        : `${depth > 0 ? 'bg-[color-mix(in_srgb,var(--tr-panel),var(--tr-text)_9%)]' : 'bg-tr-panel'} group-hover:bg-tr-hover`;
+                      return (
+                        <tr
+                          key={task.id}
+                          data-task-id={task.id}
+                          tabIndex={task.id === tabRowId ? 0 : -1}
+                          aria-selected={rowSelected}
+                          onKeyDown={(event) => onRowKeyDown(event, task)}
+                          onContextMenu={(event) => actions.menu.onContextMenu(event, task)}
+                          className={`group h-11 outline-none ${
+                            rowSelected
+                              ? 'bg-tr-primary/10'
+                              : `hover:bg-tr-hover ${depth > 0 ? 'bg-[color-mix(in_srgb,var(--tr-panel),var(--tr-text)_9%)]' : ''}`
+                          }`}
                         >
-                          {/* O chon hang loat (VUONG) chi hien khi re chuot/focus vao dong hoac
+                          {/* Vach chinh ben trai (dong dang xem) + vong focus cua DONG ve tren o
+                            dau: o dinh `sticky` co nen duc nen che outline cua <tr>. */}
+                          <td
+                            className={`sticky left-0 z-10 border-b border-tr-border ${stickyBg} p-0 ${rowSelected ? 'shadow-[inset_3px_0_0_var(--tr-primary)]' : ''} group-focus-visible:shadow-[inset_0_0_0_2px_var(--tr-primary)]`}
+                          >
+                            {/* O chon hang loat (VUONG) chi hien khi re chuot/focus vao dong hoac
                               khi da chon it nhat mot dong — truoc day no nam sat o "hoan
                               thanh" va hai o trong y het nhau. `hoverable:`: thiet bi cam ung
                               khong co hover nen o van hien thuong truc. Dung opacity (khong
                               `invisible`) de van Tab toi duoc. */}
-                          <label className="flex h-11 w-11 cursor-pointer items-center justify-center">
-                            <input
-                              type="checkbox"
-                              checked={selected.has(task.id)}
-                              onChange={() => toggleOne(task.id)}
-                              aria-label={`${t.tasksWorkspace.selectTask} ${task.title}`}
-                              className={`h-4 w-4 cursor-pointer accent-tr-primary ${focusRing} ${selectionActive ? '' : revealOnRowHover}`}
-                            />
-                          </label>
-                        </td>
-                        <td
-                          className={`sticky left-11 z-10 border-b border-tr-border ${depth > 0 ? 'border-l-2 border-l-tr-primary/40' : ''} ${depth > 0 ? 'bg-[color-mix(in_srgb,var(--tr-panel),var(--tr-text)_9%)]' : 'bg-tr-panel'} pr-1 pl-0 group-hover:bg-tr-hover`}
-                        >
-                          {/* w-0 + min-w-full: o tieu de khong day be rong toi thieu cua bang
+                            <label className="flex h-11 w-11 cursor-pointer items-center justify-center">
+                              <input
+                                type="checkbox"
+                                checked={selected.has(task.id)}
+                                onChange={() => toggleOne(task.id)}
+                                aria-label={`${t.tasksWorkspace.selectTask} ${task.title}`}
+                                className={`h-4 w-4 cursor-pointer accent-tr-primary ${focusRing} ${selectionActive ? '' : revealOnRowHover}`}
+                              />
+                            </label>
+                          </td>
+                          <td
+                            className={`sticky left-11 z-10 border-b border-tr-border ${depth > 0 ? 'border-l-2 border-l-tr-primary/40' : ''} ${stickyBg} pr-1 pl-0 group-focus-visible:shadow-[inset_0_2px_0_var(--tr-primary),inset_0_-2px_0_var(--tr-primary)]`}
+                          >
+                            {/* w-0 + min-w-full: o tieu de khong day be rong toi thieu cua bang
                               theo do dai chu (truncate van giu min-content = ca dong), nen cot
                               chi chiem phan con lai va bang khong tran ngang o 1440px. */}
-                          <div
-                            className="flex w-0 min-w-full items-center gap-0.5"
-                            style={{ paddingLeft: depth * 24 }}
-                          >
-                            {childCount > 0 ? (
-                              <button
-                                type="button"
-                                onClick={() => toggleParent(task.id)}
-                                aria-expanded={!collapsedParents.has(task.id)}
-                                aria-label={`${collapsedParents.has(task.id) ? 'Mở' : 'Thu gọn'} việc con của ${task.title}`}
-                                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-control text-tr-muted hover:bg-tr-hover-strong ${focusRing}`}
-                              >
-                                {collapsedParents.has(task.id) ? (
-                                  <ChevronRight size={14} />
-                                ) : (
-                                  <ChevronDown size={14} />
-                                )}
-                              </button>
-                            ) : (
-                              <span className="w-6 shrink-0" aria-hidden="true" />
-                            )}
-                            <CompleteCheck
-                              done={Boolean(task.is_done)}
-                              title={task.title}
-                              onChange={(is_done) =>
-                                patchTask.mutate({ id: task.id, patch: { is_done } })
-                              }
-                            />
-                            {editingId === task.id ? (
-                              <input
-                                autoFocus
-                                value={titleDraft}
-                                onChange={(event) => setTitleDraft(event.target.value)}
-                                onBlur={() => commitEdit(task)}
-                                onKeyDown={(event) => {
-                                  if (event.key === 'Enter') event.currentTarget.blur();
-                                  if (event.key === 'Escape') setEditingId(null);
-                                }}
-                                className="h-8 min-w-0 flex-1 rounded-control border-2 border-tr-primary bg-tr-panel px-2 outline-none"
-                              />
-                            ) : (
-                              <button
-                                type="button"
-                                onClick={() => openCard(task.id, 'drawer')}
-                                className={`line-clamp-2 min-w-0 flex-1 rounded-control px-1 py-1 text-left break-words ${depth > 0 ? 'text-xs' : 'font-medium'} ${task.is_done ? 'text-tr-muted line-through' : 'text-tr-text'} hover:text-tr-primary ${focusRing}`}
+                            <div
+                              className="flex w-0 min-w-full items-center gap-0.5"
+                              style={{ paddingLeft: depth * 24 }}
+                            >
+                              {childCount > 0 ? (
+                                <button
+                                  type="button"
+                                  onClick={() => toggleParent(task.id)}
+                                  aria-expanded={!collapsedParents.has(task.id)}
+                                  aria-label={`${collapsedParents.has(task.id) ? 'Mở' : 'Thu gọn'} việc con của ${task.title}`}
+                                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-control text-tr-muted hover:bg-tr-hover-strong ${focusRing}`}
+                                >
+                                  {collapsedParents.has(task.id) ? (
+                                    <ChevronRight size={14} />
+                                  ) : (
+                                    <ChevronDown size={14} />
+                                  )}
+                                </button>
+                              ) : (
+                                <span className="w-6 shrink-0" aria-hidden="true" />
+                              )}
+                              <CompleteCheck
+                                done={Boolean(task.is_done)}
                                 title={task.title}
-                              >
-                                {task.parent_id ? (
-                                  <span className="mr-2 text-tr-muted">↳</span>
-                                ) : null}
-                                {task.title}
-                                {childCount > 0 && (
-                                  <span className="ml-2 text-xs font-normal text-tr-muted">
-                                    ({childCount} việc con)
-                                  </span>
-                                )}
-                              </button>
-                            )}
-                            {/* Con mat la nut THEO DOI (nhan thong bao khi viec doi), khong phai
+                                onChange={(is_done) =>
+                                  patchTask.mutate({ id: task.id, patch: { is_done } })
+                                }
+                              />
+                              {editingId === task.id ? (
+                                <input
+                                  autoFocus
+                                  value={titleDraft}
+                                  onChange={(event) => setTitleDraft(event.target.value)}
+                                  onBlur={() => commitEdit(task)}
+                                  onKeyDown={(event) => {
+                                    if (event.key === 'Enter') event.currentTarget.blur();
+                                    if (event.key === 'Escape') setEditingId(null);
+                                  }}
+                                  className="h-8 min-w-0 flex-1 rounded-control border-2 border-tr-primary bg-tr-panel px-2 outline-none"
+                                />
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => openCard(task.id, inspector ? 'docked' : 'drawer')}
+                                  aria-expanded={inspector ? rowSelected : undefined}
+                                  className={`line-clamp-2 min-w-0 flex-1 rounded-control px-1 py-1 text-left break-words ${depth > 0 ? 'text-xs' : 'font-medium'} ${task.is_done ? 'text-tr-muted line-through' : 'text-tr-text'} hover:text-tr-primary ${focusRing}`}
+                                  title={task.title}
+                                >
+                                  {task.parent_id ? (
+                                    <span className="mr-2 text-tr-muted">↳</span>
+                                  ) : null}
+                                  {task.title}
+                                  {childCount > 0 && (
+                                    <span className="ml-2 text-xs font-normal text-tr-muted">
+                                      ({childCount} việc con)
+                                    </span>
+                                  )}
+                                </button>
+                              )}
+                              {/* Con mat la nut THEO DOI (nhan thong bao khi viec doi), khong phai
                                 "an/rieng tu". Truoc day moi dong deu hien con mat gach cheo
                                 (= chua theo doi) ma khong giai thich. Gio: dang theo doi thi
                                 hien con mat mau chinh thuong truc; chua thi chi hien khi re
                                 chuot/focus vao dong. */}
-                            <button
-                              type="button"
-                              onClick={() =>
-                                watchTask.mutate({ id: task.id, watching: !task.is_watching })
-                              }
-                              className={`flex h-11 w-9 shrink-0 items-center justify-center rounded-control hover:bg-tr-hover-strong fine:h-7 fine:w-7 ${focusRing} ${task.is_watching ? 'text-tr-primary' : `text-tr-muted hover:text-tr-primary ${revealOnRowHover}`}`}
-                              aria-label={`${task.is_watching ? t.tasksWorkspace.unwatch : t.tasksWorkspace.watch} ${task.title}`}
-                              title={
-                                task.is_watching
-                                  ? t.tasksWorkspace.watchingHint
-                                  : t.tasksWorkspace.watchHint
-                              }
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  watchTask.mutate({ id: task.id, watching: !task.is_watching })
+                                }
+                                className={`flex h-11 w-9 shrink-0 items-center justify-center rounded-control hover:bg-tr-hover-strong fine:h-7 fine:w-7 ${focusRing} ${task.is_watching ? 'text-tr-primary' : `text-tr-muted hover:text-tr-primary ${revealOnRowHover}`}`}
+                                aria-label={`${task.is_watching ? t.tasksWorkspace.unwatch : t.tasksWorkspace.watch} ${task.title}`}
+                                title={
+                                  task.is_watching
+                                    ? t.tasksWorkspace.watchingHint
+                                    : t.tasksWorkspace.watchHint
+                                }
+                              >
+                                <Eye size={16} aria-hidden="true" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => startEdit(task)}
+                                aria-label={`Đổi tên ${task.title}`}
+                                title="Đổi tên"
+                                className={`flex h-11 w-9 shrink-0 items-center justify-center rounded-control text-tr-muted hover:bg-tr-hover-strong fine:h-7 fine:w-7 ${focusRing} ${revealOnRowHover}`}
+                              >
+                                <Pencil size={14} aria-hidden="true" />
+                              </button>
+                            </div>
+                          </td>
+                          {has('priority') && (
+                            <td className="border-b border-tr-border px-2">
+                              <PrioritySelect
+                                value={task.priority}
+                                taskTitle={task.title}
+                                onChange={(priority) =>
+                                  patchTask.mutate({ id: task.id, patch: { priority } })
+                                }
+                              />
+                            </td>
+                          )}
+                          {has('startDate') && (
+                            <td className="border-b border-tr-border px-2">
+                              <InlineDate
+                                value={task.start_date}
+                                onChange={(start_date) =>
+                                  patchTask.mutate({ id: task.id, patch: { start_date } })
+                                }
+                              />
+                            </td>
+                          )}
+                          {has('dueDate') && (
+                            <td className="border-b border-tr-border px-2">
+                              <SmartDeadline
+                                value={task.due_date}
+                                isDone={Boolean(task.is_done)}
+                                taskTitle={task.title}
+                                onChange={(due_date) =>
+                                  patchTask.mutate({ id: task.id, patch: { due_date } })
+                                }
+                              />
+                            </td>
+                          )}
+                          {has('assignee') && (
+                            <td className="border-b border-tr-border px-2">
+                              <AssigneeSelect
+                                value={task.assignee_contact_id}
+                                taskTitle={task.title}
+                                onChange={(assignee_contact_id) =>
+                                  patchTask.mutate({ id: task.id, patch: { assignee_contact_id } })
+                                }
+                              />
+                            </td>
+                          )}
+                          {has('status') && (
+                            <td className="border-b border-tr-border px-2">
+                              <CardStatusSelect
+                                value={statusKeyOf(task)}
+                                taskTitle={task.title}
+                                onChange={(status) =>
+                                  patchTask.mutate({ id: task.id, patch: { status } })
+                                }
+                              />
+                            </td>
+                          )}
+                          {has('customer') && (
+                            <td
+                              className="border-b border-tr-border px-2 text-xs text-tr-subtle"
+                              title={task.customer_name ?? ''}
                             >
-                              <Eye size={16} aria-hidden="true" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => startEdit(task)}
-                              aria-label={`Đổi tên ${task.title}`}
-                              title="Đổi tên"
-                              className={`flex h-11 w-9 shrink-0 items-center justify-center rounded-control text-tr-muted hover:bg-tr-hover-strong fine:h-7 fine:w-7 ${focusRing} ${revealOnRowHover}`}
-                            >
-                              <Pencil size={14} aria-hidden="true" />
-                            </button>
-                          </div>
-                        </td>
-                        {has('priority') && (
-                          <td className="border-b border-tr-border px-2">
-                            <PrioritySelect
-                              value={task.priority}
-                              taskTitle={task.title}
-                              onChange={(priority) =>
-                                patchTask.mutate({ id: task.id, patch: { priority } })
-                              }
-                            />
-                          </td>
-                        )}
-                        {has('startDate') && (
-                          <td className="border-b border-tr-border px-2">
-                            <InlineDate
-                              value={task.start_date}
-                              onChange={(start_date) =>
-                                patchTask.mutate({ id: task.id, patch: { start_date } })
-                              }
-                            />
-                          </td>
-                        )}
-                        {has('dueDate') && (
-                          <td className="border-b border-tr-border px-2">
-                            <SmartDeadline
-                              value={task.due_date}
-                              isDone={Boolean(task.is_done)}
-                              taskTitle={task.title}
-                              onChange={(due_date) =>
-                                patchTask.mutate({ id: task.id, patch: { due_date } })
-                              }
-                            />
-                          </td>
-                        )}
-                        {has('assignee') && (
-                          <td className="border-b border-tr-border px-2">
-                            <AssigneeSelect
-                              value={task.assignee_contact_id}
-                              taskTitle={task.title}
-                              onChange={(assignee_contact_id) =>
-                                patchTask.mutate({ id: task.id, patch: { assignee_contact_id } })
-                              }
-                            />
-                          </td>
-                        )}
-                        {has('status') && (
-                          <td className="border-b border-tr-border px-2">
-                            <CardStatusSelect
-                              value={statusKeyOf(task)}
-                              taskTitle={task.title}
-                              onChange={(status) =>
-                                patchTask.mutate({ id: task.id, patch: { status } })
-                              }
-                            />
-                          </td>
-                        )}
-                        {has('customer') && (
-                          <td
-                            className="border-b border-tr-border px-2 text-xs text-tr-subtle"
-                            title={task.customer_name ?? ''}
-                          >
-                            <span className={CELL_TRUNCATE}>{task.customer_name ?? '—'}</span>
-                          </td>
-                        )}
-                        {has('project') && (
-                          <td className="border-b border-tr-border px-2 text-xs text-tr-subtle">
-                            <span className={CELL_TRUNCATE}>{task.project_name ?? '—'}</span>
-                          </td>
-                        )}
-                        {has('board') && (
-                          <td className="border-b border-tr-border px-2 text-xs text-tr-subtle">
-                            <span className={CELL_TRUNCATE}>{task.board_name}</span>
-                          </td>
-                        )}
-                        {has('progress') && (
-                          <td className="border-b border-tr-border px-2">
-                            <ProgressCell task={task} />
-                          </td>
-                        )}
-                        {has('creator') && (
-                          <td className="border-b border-tr-border px-2 text-xs text-tr-subtle">
-                            {task.creator_name ?? '—'}
-                          </td>
-                        )}
-                        {has('createdAt') && (
-                          <td className="border-b border-tr-border px-2 text-xs text-tr-subtle">
-                            {dateLabel(task.created_at)}
-                          </td>
-                        )}
-                        {has('source') && (
-                          <td className="border-b border-tr-border px-2 text-xs text-tr-subtle">
-                            <span className={CELL_TRUNCATE}>
-                              {task.project_name
-                                ? `Dự án · ${task.project_name}`
-                                : `Luồng việc · ${task.board_name}`}
-                            </span>
-                          </td>
-                        )}
-                      </tr>
-                    ))}
+                              <span className={CELL_TRUNCATE}>{task.customer_name ?? '—'}</span>
+                            </td>
+                          )}
+                          {has('project') && (
+                            <td className="border-b border-tr-border px-2 text-xs text-tr-subtle">
+                              <span className={CELL_TRUNCATE}>{task.project_name ?? '—'}</span>
+                            </td>
+                          )}
+                          {has('board') && (
+                            <td className="border-b border-tr-border px-2 text-xs text-tr-subtle">
+                              <span className={CELL_TRUNCATE}>{task.board_name}</span>
+                            </td>
+                          )}
+                          {has('progress') && (
+                            <td className="border-b border-tr-border px-2">
+                              <ProgressCell task={task} />
+                            </td>
+                          )}
+                          {has('creator') && (
+                            <td className="border-b border-tr-border px-2 text-xs text-tr-subtle">
+                              {task.creator_name ?? '—'}
+                            </td>
+                          )}
+                          {has('createdAt') && (
+                            <td className="border-b border-tr-border px-2 text-xs text-tr-subtle">
+                              {dateLabel(task.created_at)}
+                            </td>
+                          )}
+                          {has('source') && (
+                            <td className="border-b border-tr-border px-2 text-xs text-tr-subtle">
+                              <span className={CELL_TRUNCATE}>
+                                {task.project_name
+                                  ? `Dự án · ${task.project_name}`
+                                  : `Luồng việc · ${task.board_name}`}
+                              </span>
+                            </td>
+                          )}
+                        </tr>
+                      );
+                    })}
                 </Fragment>
               ))}
             </tbody>
           </table>
         )}
       </div>
+      <span id="task-table-hint" className="sr-only">
+        {t.tasksInspector.keyboardHint}
+      </span>
+      {actions.contextMenu}
       {hiddenRows > 0 ? (
         <LoadMoreSentinel
           hasMore

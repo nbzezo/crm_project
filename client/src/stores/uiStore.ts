@@ -152,8 +152,9 @@ export interface TaskComposerState {
 
 interface UiState {
   openCardId: number | null;
-  cardPresentation: 'modal' | 'drawer';
-  openCard: (id: number, presentation?: 'modal' | 'drawer') => void;
+  /** 'docked': khung chi tiet neo canh danh sach Cong viec (che do inspector, >= 1280px). */
+  cardPresentation: 'modal' | 'drawer' | 'docked';
+  openCard: (id: number, presentation?: 'modal' | 'drawer' | 'docked') => void;
   closeCard: () => void;
 
   /** Form tao cong viec dung chung, mount mot lan o App va mo tu bat ky trang nao. */

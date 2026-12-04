@@ -1059,6 +1059,25 @@ export const t = {
     watchingHint:
       'Bạn đang theo dõi việc này và sẽ nhận thông báo khi nó thay đổi. Bấm để bỏ theo dõi.',
   },
+  /* Khung chi tiet neo + menu chuot phai tren dong/the cong viec (components/tasks). */
+  tasksInspector: {
+    title: 'Chi tiết công việc',
+    keyboardHint:
+      'Mũi tên lên/xuống để chuyển dòng, Space để mở hoặc đóng khung chi tiết, Shift+F10 để mở menu thao tác',
+    open: 'Mở',
+    openInPane: 'Mở trong khung chi tiết',
+    complete: 'Hoàn thành',
+    uncomplete: 'Bỏ hoàn thành',
+    priority: 'Ưu tiên',
+    due: 'Đổi hạn',
+    dueToday: 'Hôm nay',
+    dueTomorrow: 'Ngày mai',
+    dueNextWeek: 'Tuần sau',
+    dueNone: 'Bỏ hạn',
+    remove: 'Xóa công việc',
+    removed: (title: string, subtasks: number) =>
+      subtasks > 0 ? `Đã xóa “${title}” và ${subtasks} việc con` : `Đã xóa “${title}”`,
+  },
   /* Thanh tren kieu macOS-hybrid: nut "Tạo", menu "…" va nhom Lệnh trong Ctrl/⌘+K. */
   toolbar: {
     create: 'Tạo',
@@ -1088,6 +1107,46 @@ export const t = {
   /* Khung xem nhanh neo canh danh sach (components/common/InspectorPane.tsx). */
   inspector: {
     keyboardHint: 'Mũi tên lên/xuống để chuyển dòng, Space để mở hoặc đóng xem nhanh',
+  },
+  /* Lenh theo ngu canh trong Ctrl/⌘+K (components/common/paletteContext.ts). */
+  paletteContext: {
+    groupTitle: (name: string) => `Thao tác với «${name}»`,
+    createTask: (name: string) => `Tạo việc cho «${name}»`,
+    askAssistant: (name: string) => `Hỏi trợ lý AI về «${name}»`,
+    hintCreateTask: 'tạo việc',
+    hintAskAssistant: 'hỏi AI',
+    customerPrompt: (name: string) =>
+      `Tóm tắt tình hình khách hàng «${name}»: cơ hội, việc đang mở, rủi ro cần lưu ý.`,
+    dealPrompt: (name: string) =>
+      `Đánh giá cơ hội «${name}»: khả năng chốt, việc đang mở, rủi ro và bước tiếp theo.`,
+    showInspector: 'Hiện khung chi tiết',
+    hideInspector: 'Ẩn khung chi tiết',
+  },
+  /* Khung chi tiet co hoi tren bang Kanban (components/crm/DealInspector.tsx). */
+  pipelineInspector: {
+    openInPane: 'Mở trong khung chi tiết',
+    openFullPage: 'Mở trang đầy đủ',
+    nextStage: 'Chuyển sang giai đoạn kế tiếp',
+    createNextTask: 'Tạo việc tiếp theo',
+    markLost: 'Đánh dấu thua',
+    keyboardHint:
+      'Space để mở hoặc đóng khung chi tiết, mũi tên lên/xuống để chuyển thẻ, Enter để nhấc thẻ kéo',
+    value: 'Giá trị',
+    probability: 'Xác suất',
+    stage: 'Giai đoạn',
+    owner: 'Người phụ trách',
+    noOwner: 'Chưa giao',
+    expectedClose: 'Dự kiến chốt',
+    customer: 'Khách hàng',
+    contact: 'Liên hệ',
+    signals: 'Cảnh báo',
+    nextAction: 'Việc kế tiếp',
+    noNextAction: 'Chưa có việc kế tiếp',
+    openTasks: 'Công việc đang mở',
+    noOpenTasks: 'Chưa có công việc nào đang mở',
+    moreTasks: (count: number) => `và ${count} việc khác`,
+    tasksError: 'Không tải được công việc',
+    daysInStage: (days: number) => `${days} ngày ở giai đoạn này`,
   },
 };
 

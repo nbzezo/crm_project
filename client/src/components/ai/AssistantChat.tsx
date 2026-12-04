@@ -49,6 +49,7 @@ import { formatDate, formatDateTime } from '../../lib/format';
 import { copyText } from '../../lib/share';
 import { useAuthStore } from '../../stores/authStore';
 import { useUiStore, type TaskContext } from '../../stores/uiStore';
+import { useAssistantPrefill } from './assistantPrefill';
 
 /*
  * Tro ly AI dang MOT CUOC TRO CHUYEN.
@@ -188,6 +189,25 @@ export function AssistantChat({
 
   const streamRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+
+  /* Cau hoi dat san tu Ctrl/⌘+K ("Hỏi trợ lý AI về…"): chi dien vao o nhap va
+     dua con tro xuong cuoi — nguoi dung xem lai roi tu nhan Enter. */
+  const prefillSeq = useAssistantPrefill((state) => state.seq);
+  useEffect(() => {
+    if (!panel) return;
+    const { prompt, consumePrompt } = useAssistantPrefill.getState();
+    if (prompt === null) return;
+    consumePrompt();
+    setIntent('ask');
+    setDraft(prompt);
+    /* Khong huy frame khi cleanup: StrictMode chay effect hai lan, lan hai
+       thay prompt da bi lay nen khong dat lai con tro. */
+    requestAnimationFrame(() => {
+      const node = inputRef.current;
+      node?.focus();
+      node?.setSelectionRange(prompt.length, prompt.length);
+    });
+  }, [panel, prefillSeq]);
 
   const chats = useQuery({
     queryKey: ['ai', 'chats'],

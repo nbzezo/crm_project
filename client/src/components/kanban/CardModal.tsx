@@ -31,6 +31,7 @@ import {
 import { Combobox } from '../common/Combobox';
 import { ConfirmDialog } from '../common/ConfirmDialog';
 import { Popover, PopoverItem, usePopover } from '../common/Popover';
+import { InspectorPane } from '../common/InspectorPane';
 import { Tabs } from '../common/Tabs';
 import { useDialog } from '../common/useDialog';
 import {
@@ -68,9 +69,21 @@ import { useUiStore } from '../../stores/uiStore';
 import type { Board, BoardFull, CardDetail, Customer, Deal, Priority, Project } from '../../types';
 import { stageLabel } from '../../lib/crmConfig';
 
-export function CardModal() {
+export function CardModal({
+  docked = false,
+  dockedClassName,
+}: {
+  /**
+   * Ban neo canh danh sach (InspectorPane) — trang Cong viec mount them mot ban
+   * `docked` canh bang; ban toan cuc o App bo qua the mo voi presentation 'docked'.
+   */
+  docked?: boolean;
+  dockedClassName?: string;
+} = {}) {
   const cardId = useUiStore((s) => s.openCardId);
   const presentation = useUiStore((s) => s.cardPresentation);
+  // Moi the chi ve o DUNG mot noi: ban neo hoac ban hop thoai/ngan keo.
+  const mine = docked ? presentation === 'docked' : presentation !== 'docked';
   const close = useUiStore((s) => s.closeCard);
   const queryClient = useQueryClient();
 
@@ -268,11 +281,28 @@ export function CardModal() {
     else close();
   }, [isDirty, close]);
 
-  useDialog({ open: cardId !== null, onClose: requestClose, containerRef: panelRef });
+  useDialog({
+    open: cardId !== null && mine && !docked,
+    onClose: requestClose,
+    containerRef: panelRef,
+  });
 
-  if (cardId === null) return null;
+  if (cardId === null || !mine) return null;
 
   if (!card) {
+    if (docked)
+      return (
+        <InspectorPane
+          open
+          onClose={close}
+          title={t.tasksInspector.title}
+          className={dockedClassName}
+        >
+          <p aria-busy="true" className="py-6 text-center text-sm text-tr-muted">
+            {t.common.loading}
+          </p>
+        </InspectorPane>
+      );
     return (
       <div
         className={`tr-anim-fade fixed inset-0 z-modal flex bg-tr-overlay ${
@@ -305,513 +335,527 @@ export function CardModal() {
     .filter((r) => !r.is_done)
     .sort((a, b) => a.due_at.localeCompare(b.due_at));
   const nextReminder = pendingReminders[0] ?? null;
-  // Hai cot chi khi la hop thoai; drawer luon mot cot.
-  const wide = presentation !== 'drawer';
+  // Hai cot chi khi la hop thoai; drawer va khung neo luon mot cot.
+  const wide = presentation === 'modal';
   const detailVisibility = mobileTab === 'activity' ? 'hidden lg:block' : '';
   const activityVisibility = mobileTab === 'detail' ? 'hidden lg:block' : '';
 
-  return (
+  const panelContent = (
     <>
-      <div
-        className={`tr-anim-fade fixed inset-0 z-modal flex bg-tr-overlay ${
-          presentation === 'drawer'
-            ? 'justify-end'
-            : 'p-0 sm:overflow-y-auto sm:p-4 sm:pt-10 sm:pb-10'
-        }`}
-        onMouseDown={(e) => e.target === e.currentTarget && requestClose()}
-      >
-        <div
-          ref={panelRef}
-          role="dialog"
-          aria-modal="true"
-          aria-label={card.title}
-          className={
-            presentation === 'drawer'
-              ? 'tr-anim-slide-right flex h-full w-full flex-col overflow-hidden border-s border-tr-border bg-tr-panel shadow-2xl sm:tr-scroll sm:w-[min(32rem,100vw)] sm:overflow-y-auto'
-              : 'tr-anim-pop fixed inset-0 flex w-full flex-col overflow-hidden rounded-none bg-tr-panel shadow-2xl sm:static sm:mx-auto sm:block sm:max-w-5xl sm:rounded-modal'
-          }
+      {/* ----- Thanh dieu khien tren cung ----- */}
+      <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-tr-border bg-tr-panel px-3 py-2.5 pt-[calc(0.625rem+env(safe-area-inset-top))] sm:static sm:border-0 sm:bg-transparent sm:pt-2.5">
+        <button
+          type="button"
+          onClick={listPop.toggle}
+          className={`inline-flex min-h-11 items-center gap-1 rounded-control bg-tr-hover px-2.5 py-1 text-sm font-medium text-tr-text transition hover:bg-tr-hover-strong fine:min-h-0 ${focusRing}`}
+          aria-label={`Cột: ${card.board?.list_name}. Chuyển sang cột khác`}
+          aria-haspopup="dialog"
         >
-          {/* ----- Thanh dieu khien tren cung ----- */}
-          <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-tr-border bg-tr-panel px-3 py-2.5 pt-[calc(0.625rem+env(safe-area-inset-top))] sm:static sm:border-0 sm:bg-transparent sm:pt-2.5">
-            <button
-              type="button"
-              onClick={listPop.toggle}
-              className={`inline-flex min-h-11 items-center gap-1 rounded-control bg-tr-hover px-2.5 py-1 text-sm font-medium text-tr-text transition hover:bg-tr-hover-strong fine:min-h-0 ${focusRing}`}
-              aria-label={`Cột: ${card.board?.list_name}. Chuyển sang cột khác`}
-              aria-haspopup="dialog"
-            >
-              {card.board?.list_name}
-              <ChevronDown size={14} aria-hidden="true" />
-            </button>
+          {card.board?.list_name}
+          <ChevronDown size={14} aria-hidden="true" />
+        </button>
 
-            <div className="ml-auto flex items-center gap-1">
-              <IconButton label="Ảnh bìa" onClick={coverPop.toggle} aria-haspopup="dialog">
-                <Image size={16} aria-hidden="true" />
-              </IconButton>
-              <IconButton label="Thao tác khác" onClick={menuPop.toggle} aria-haspopup="dialog">
-                <MoreHorizontal size={16} aria-hidden="true" />
-              </IconButton>
-              <IconButton label={t.common.close} onClick={requestClose}>
-                <X size={16} aria-hidden="true" />
-              </IconButton>
-            </div>
-          </div>
-
-          {card.cover_color && (
-            <div
-              className="mx-3 h-24 rounded-panel"
-              style={{ backgroundColor: card.cover_color }}
-            />
+        <div className="ml-auto flex items-center gap-1">
+          <IconButton label="Ảnh bìa" onClick={coverPop.toggle} aria-haspopup="dialog">
+            <Image size={16} aria-hidden="true" />
+          </IconButton>
+          <IconButton label="Thao tác khác" onClick={menuPop.toggle} aria-haspopup="dialog">
+            <MoreHorizontal size={16} aria-hidden="true" />
+          </IconButton>
+          {/* Khung neo da co nut dong rieng (InspectorPane). */}
+          {!docked && (
+            <IconButton label={t.common.close} onClick={requestClose}>
+              <X size={16} aria-hidden="true" />
+            </IconButton>
           )}
-
-          {/* Tabs dung chung (1.47.0): chi hien duoi lg; tu lg hai phan nam canh nhau. */}
-          <Tabs
-            value={mobileTab}
-            onChange={setMobileTab}
-            items={[
-              { value: 'detail', label: 'Chi tiết' },
-              { value: 'activity', label: 'Hoạt động', count: card.comments?.length ?? 0 },
-            ]}
-            ariaLabel="Nội dung thẻ"
-            idPrefix="card-modal-tabs"
-            className="shrink-0 bg-tr-panel px-2 lg:hidden"
-            panelClassName="flex min-h-0 flex-1 flex-col sm:flex-none"
-          >
-            {/*
-             * Bo cuc theo mockup 2c. Tren lg (dang hop thoai): tieu de trai het be
-             * ngang; cot trai la noi dung roi nhan xet, cot phai nen xam la thuoc
-             * tinh va thao tac. Duoi lg va o dang drawer: mot cot, thuoc tinh nam ngay
-             * duoi tieu de (mockup 1d), tab Chi tiet/Hoat dong giu nguyen.
-             */}
-            <div
-              className={`min-h-0 flex-1 overflow-y-auto grid grid-cols-1 sm:min-h-0 sm:flex-none sm:overflow-visible ${
-                wide ? 'lg:grid-cols-[minmax(0,1fr)_300px]' : ''
-              }`}
-            >
-              {/* ================= Tieu de ================= */}
-              <div
-                className={`px-4 pt-3 pb-4 sm:px-6 ${wide ? 'lg:col-span-2 lg:border-b lg:border-tr-border' : ''} ${detailVisibility}`}
-              >
-                {card.board && (
-                  <p className="tr-eyebrow mb-1 truncate text-xs font-semibold text-tr-muted">
-                    {card.board.name} · {card.board.list_name}
-                  </p>
-                )}
-                <div className="flex items-start gap-3">
-                  <button
-                    type="button"
-                    onClick={() => update.mutate({ is_done: !card.is_done })}
-                    className={`mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full fine:mt-2.5 fine:h-5 fine:w-5 ${focusRing}`}
-                    aria-pressed={Boolean(card.is_done)}
-                    aria-label={card.is_done ? t.card.markUndone : t.card.markDone}
-                  >
-                    <span
-                      className={`flex h-5 w-5 items-center justify-center rounded-full border-2 transition ${card.is_done ? 'border-tr-success bg-tr-success text-tr-on-success' : 'border-tr-muted text-transparent hover:border-tr-text'}`}
-                    >
-                      <Check size={14} aria-hidden="true" />
-                    </span>
-                  </button>
-                  <textarea
-                    ref={titleRef}
-                    rows={1}
-                    value={title}
-                    // Tieu de la mot dong logic: dan chuoi nhieu dong thi gop thanh mot.
-                    onChange={(e) => setTitle(e.target.value.replace(/\s*\n\s*/g, ' '))}
-                    onBlur={() =>
-                      title.trim() && title !== card.title && update.mutate({ title: title.trim() })
-                    }
-                    onKeyDown={(e) => {
-                      if (e.nativeEvent.isComposing) return;
-                      if (e.key === 'Enter') {
-                        e.preventDefault();
-                        e.currentTarget.blur();
-                      }
-                      if (e.key === 'Escape') setTitle(card.title);
-                    }}
-                    aria-label="Tiêu đề thẻ"
-                    className="tr-display tr-card-title w-full resize-none overflow-hidden rounded-control border-2 border-transparent bg-transparent px-1.5 py-0.5 text-xl leading-tight font-semibold text-tr-text outline-none focus:border-tr-primary focus:bg-tr-surface"
-                  />
-                </div>
-                {/* tr-rule: moc theme Don sac, nam DUOI hang tieu de (khong trong hang
-                  flex), le trai = nut hoan thanh + gap-3 + px-1.5 cua o tieu de. */}
-                <span className="tr-rule ml-[62px] fine:ml-[38px]" aria-hidden="true" />
-              </div>
-
-              {/* ================= Thuoc tinh (cot phai) ================= */}
-              <aside
-                aria-label="Thuộc tính thẻ"
-                className={`flex flex-col gap-4 px-4 pb-4 sm:px-6 ${
-                  wide
-                    ? 'lg:col-start-2 lg:row-span-2 lg:row-start-2 lg:border-l lg:border-tr-border lg:bg-tr-surface lg:px-5 lg:py-5'
-                    : ''
-                } ${mobileTab === 'activity' ? 'hidden lg:flex' : ''}`}
-              >
-                {/* Luon hien, ke ca khi chua giao: viec khong co nguoi phu trach la
-                  thu can nhin thay chu khong phai thu nen an di. */}
-                <Field row label="Trạng thái">
-                  <button
-                    onClick={statusPop.toggle}
-                    className={`inline-flex min-h-7 items-center gap-1.5 rounded-control px-2.5 text-xs font-medium ${CARD_STATUS_TONE[card.status ?? 'todo']}`}
-                  >
-                    <StatusDot color={statuses.def(statusKeyOf(card))?.color} />
-                    {statuses.label(statusKeyOf(card))}
-                  </button>
-                </Field>
-
-                <Field row label={t.card.priority}>
-                  <button
-                    type="button"
-                    onClick={priorityPop.toggle}
-                    aria-label={`${t.card.priority}: ${t.priority[card.priority]}`}
-                    className={`inline-flex min-h-7 items-center rounded-full ${focusRing}`}
-                  >
-                    <PriorityBadge priority={card.priority} />
-                  </button>
-                </Field>
-
-                <Field row label="Ngày">
-                  <button
-                    type="button"
-                    onClick={datePop.toggle}
-                    aria-haspopup="dialog"
-                    className={`inline-flex min-h-7 items-center gap-1.5 rounded-control bg-tr-hover px-2.5 text-xs text-tr-text transition hover:bg-tr-hover-strong ${focusRing}`}
-                  >
-                    {card.start_date || card.due_date ? (
-                      dateLabel
-                    ) : (
-                      <span className="text-tr-muted">Chưa đặt ngày</span>
-                    )}
-                    {!!card.is_done && (
-                      <span className="tr-badge-done rounded-compact px-1.5 text-xs font-medium">
-                        {t.common.done}
-                      </span>
-                    )}
-                  </button>
-                </Field>
-
-                {/* Gio nhac cua viec (1.15.0) — toi gio se bat popup giua man hinh. */}
-                <Field row label="Nhắc lúc">
-                  <button
-                    type="button"
-                    onClick={reminderPop.toggle}
-                    aria-haspopup="dialog"
-                    className={`inline-flex min-h-7 items-center gap-1.5 rounded-control bg-tr-hover px-2.5 text-xs text-tr-text transition hover:bg-tr-hover-strong ${focusRing}`}
-                  >
-                    <Bell size={14} aria-hidden="true" />
-                    {nextReminder ? (
-                      <span>
-                        {formatDateTime(nextReminder.due_at)}
-                        {pendingReminders.length > 1 && (
-                          <span className="text-tr-muted"> +{pendingReminders.length - 1}</span>
-                        )}
-                      </span>
-                    ) : (
-                      <span className="text-tr-muted">Chưa đặt nhắc</span>
-                    )}
-                  </button>
-                </Field>
-
-                <Field row label={t.card.assignee}>
-                  <button
-                    onClick={assigneePop.toggle}
-                    className="inline-flex min-h-7 items-center gap-1.5 rounded-control bg-tr-hover px-2.5 text-xs text-tr-text transition hover:bg-tr-hover-strong"
-                  >
-                    {card.assignee_name ? (
-                      <AssigneeChip
-                        name={card.assignee_name}
-                        orgKind={card.assignee_org_kind}
-                        orgName={card.assignee_org_name}
-                      />
-                    ) : (
-                      <>
-                        <UserRound size={14} />
-                        <span className="text-tr-muted">{t.card.unassigned}</span>
-                      </>
-                    )}
-                  </button>
-                </Field>
-
-                <Field row label={t.nav.projects}>
-                  <button
-                    type="button"
-                    onClick={projectPop.toggle}
-                    aria-label={`Dự án: ${card.project_name ?? 'Chưa chọn'}`}
-                    aria-haspopup="dialog"
-                    className={`inline-flex min-h-7 items-center gap-1.5 rounded-control bg-tr-hover px-2.5 text-xs text-tr-text transition hover:bg-tr-hover-strong ${focusRing}`}
-                  >
-                    <FolderKanban size={14} aria-hidden="true" />
-                    <span className={card.project_name ? '' : 'text-tr-muted'}>
-                      {card.project_name ?? 'Chưa chọn'}
-                    </span>
-                    <ChevronDown size={14} className="text-tr-muted" aria-hidden="true" />
-                  </button>
-                </Field>
-
-                <Field row label={t.card.customer}>
-                  <button
-                    type="button"
-                    onClick={customerPop.toggle}
-                    aria-haspopup="dialog"
-                    className={`inline-flex min-h-7 max-w-full items-center gap-1.5 rounded-control bg-tr-hover px-2.5 text-left text-xs text-tr-text transition hover:bg-tr-hover-strong ${focusRing}`}
-                  >
-                    <Building2 size={14} className="shrink-0" aria-hidden="true" />
-                    {card.customer_name ? (
-                      <span className="min-w-0">
-                        {card.customer_name}
-                        {card.deal_title && (
-                          <span className="text-tr-muted"> · {card.deal_title}</span>
-                        )}
-                      </span>
-                    ) : (
-                      <span className="text-tr-muted">Chưa liên kết</span>
-                    )}
-                  </button>
-                </Field>
-
-                {/* Thao tac cuoi cot (mockup 2c). Van con trong menu "Thao tác khác". */}
-                {/* Chi o hop thoai tren lg: duoi do (mobile, drawer) nut Xoa do nam ngay tren
-                  noi dung qua noi bat cho mot thao tac nguy hiem — van con trong menu "…". */}
-                <div
-                  className={`mt-auto hidden flex-col gap-2 border-t border-tr-border pt-4 ${wide ? 'lg:flex' : ''}`}
-                >
-                  <Button
-                    variant="secondary"
-                    disabled={archive.isPending}
-                    onClick={() => archive.mutate()}
-                  >
-                    <Archive size={16} aria-hidden="true" /> Lưu trữ thẻ
-                  </Button>
-                  <Button variant="danger" onClick={() => setConfirmDelete(true)}>
-                    <Trash2 size={16} aria-hidden="true" /> {t.card.deleteCard}
-                  </Button>
-                </div>
-              </aside>
-
-              {/* ================= Noi dung (cot trai) ================= */}
-              <div
-                className={`min-w-0 px-4 pt-1 sm:px-6 ${wide ? 'lg:col-start-1 lg:row-start-2 lg:pt-5' : ''} ${detailVisibility}`}
-              >
-                <div className="mb-4 flex flex-wrap items-center gap-2">
-                  <Button variant="ghost" onClick={addPop.toggle}>
-                    <Plus size={14} aria-hidden="true" /> Thêm mục
-                  </Button>
-                </div>
-
-                {/* Việc bị chặn phải nói rõ vì sao ngay dưới tiêu đề — một thẻ “bị
-                  chặn” không lý do thì không nhắc được ai. */}
-                {card.status === 'blocked' && card.blocked_reason && (
-                  <div className="mb-4 ml-8 rounded-panel border border-tr-danger/40 bg-tr-danger/10 px-3 py-2 text-sm">
-                    <span className="font-medium text-tr-danger">Bị chặn: </span>
-                    <span className="text-tr-text">{card.blocked_reason}</span>
-                    {card.blocked_since && (
-                      <span className="ml-1 text-xs text-tr-muted">
-                        (từ {formatDateTime(card.blocked_since.replace(' ', 'T').slice(0, 16))})
-                      </span>
-                    )}
-                  </div>
-                )}
-
-                {card.customer_id && (!card.deal_id || !card.project_id) && !crmHintHidden && (
-                  <CrmLinkHint
-                    missingDeal={!card.deal_id}
-                    missingProject={!card.project_id}
-                    onCreate={(kind) => setCreating({ kind, name: '' })}
-                    onHide={() => {
-                      setCrmHintHidden(true);
-                      writeCrmHintHidden(card.id);
-                    }}
-                  />
-                )}
-
-                <div className="mb-5 pl-8">
-                  <Field label={t.card.labels}>
-                    <div className="flex flex-wrap items-center gap-1">
-                      {card.labels.map((l) => (
-                        <span
-                          key={l.id}
-                          className="inline-flex min-h-7 items-center rounded-compact px-2.5 text-xs font-medium"
-                          style={{ backgroundColor: l.color, color: contrastInk(l.color) }}
-                        >
-                          {l.name}
-                        </span>
-                      ))}
-                      <button
-                        onClick={labelPop.toggle}
-                        className="flex h-7 w-7 items-center justify-center rounded-control bg-tr-hover text-tr-subtle transition hover:bg-tr-hover-strong"
-                      >
-                        <Plus size={14} />
-                      </button>
-                    </div>
-                  </Field>
-                </div>
-
-                {/* Mo ta */}
-                <section className="mb-5">
-                  <div className="mb-1.5 flex items-center gap-2.5">
-                    <AlignLeft size={16} className="text-tr-subtle" />
-                    <h3 className="flex-1 text-sm font-semibold text-tr-text">
-                      {t.card.description}
-                    </h3>
-                    {!editingDesc && card.description && (
-                      <Button size="sm" onClick={() => setEditingDesc(true)}>
-                        Chỉnh sửa
-                      </Button>
-                    )}
-                  </div>
-                  <div className="pl-8">
-                    {editingDesc ? (
-                      <>
-                        <textarea
-                          autoFocus
-                          rows={6}
-                          value={description}
-                          onChange={(e) => setDescription(e.target.value)}
-                          aria-label={t.card.description}
-                          className="w-full resize-y rounded-control border-2 border-tr-primary bg-tr-surface px-3 py-2 text-sm leading-relaxed text-tr-text outline-none"
-                        />
-                        <div className="mt-2 flex gap-2">
-                          <Button
-                            variant="primary"
-                            disabled={update.isPending}
-                            onClick={() => {
-                              update.mutate({ description });
-                              setEditingDesc(false);
-                            }}
-                          >
-                            {update.isPending ? t.common.saving : t.common.save}
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            onClick={() => {
-                              setDescription(card.description ?? '');
-                              setEditingDesc(false);
-                            }}
-                          >
-                            {t.common.cancel}
-                          </Button>
-                        </div>
-                      </>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => setEditingDesc(true)}
-                        className={`min-h-14 w-full rounded-control bg-tr-hover px-3 py-2 text-left text-sm transition hover:bg-tr-hover-strong ${focusRing} ${
-                          card.description
-                            ? 'leading-relaxed whitespace-pre-wrap text-tr-text'
-                            : 'text-tr-muted'
-                        }`}
-                      >
-                        {card.description || t.card.descriptionPlaceholder}
-                      </button>
-                    )}
-                  </div>
-                </section>
-
-                {/* Viec con — cong viec doc lap.
-                  Dat truoc "Truong thong tin": day la muc duoc dung nhieu nhat,
-                  con truong tuy chinh thi hiem khi mo. */}
-                <CardSection
-                  id={SECTION_IDS.subtasks}
-                  icon={<ListTree size={16} className="text-tr-subtle" />}
-                  title="Việc con"
-                  hint="Công việc độc lập, có hạn và ưu tiên riêng, hiện ở trang Công việc."
-                  count={card.subtasks?.length ?? 0}
-                >
-                  <SubtaskSection cardId={card.id} subtasks={card.subtasks ?? []} />
-                </CardSection>
-
-                {/* Quy trinh cua trang thai hien tai (v66) — dat tren checklist vi no
-                  quyet dinh khi nao cong viec duoc chuyen trang thai. */}
-                {flowEnabled && (
-                  <CardSection
-                    id={SECTION_IDS.flow}
-                    icon={<ListOrdered size={16} className="text-tr-subtle" />}
-                    title={`Quy trình · ${statuses.label(statusKeyOf(card))}`}
-                    hint="Các bước làm lần lượt; xong bước cuối thì công việc tự chuyển trạng thái."
-                    count={card.flow_total ?? 0}
-                  >
-                    <FlowSection card={card} />
-                  </CardSection>
-                )}
-
-                {/* Viec can lam — danh sach kiem */}
-                <CardSection
-                  id={SECTION_IDS.checklist}
-                  icon={<SquareCheck size={16} className="text-tr-subtle" />}
-                  title={t.card.checklist}
-                  hint="Các bước cần hoàn tất, chỉ nằm trong thẻ này."
-                  count={card.checklist.length}
-                >
-                  <ChecklistSection cardId={card.id} items={card.checklist} />
-                </CardSection>
-
-                {/* Ke hoach: uoc luong, moc, phu thuoc va lich su doi han */}
-                <CardSection
-                  id={SECTION_IDS.schedule}
-                  icon={<Link2 size={16} className="text-tr-subtle" />}
-                  title="Kế hoạch & phụ thuộc"
-                  hint="Ước lượng, mốc quan trọng, việc phải xong trước và số lần đã dời hạn."
-                  count={(card.dependencies?.predecessors.length ?? 0) + (card.slip_count ?? 0)}
-                >
-                  <ScheduleSection card={card} onChanged={refresh} />
-                </CardSection>
-
-                {/* Tep dinh kem */}
-                <CardSection
-                  id={SECTION_IDS.attachments}
-                  icon={<Paperclip size={16} className="text-tr-subtle" />}
-                  title="Tệp đính kèm"
-                  count={card.attachments?.length ?? 0}
-                >
-                  <AttachmentSection cardId={card.id} attachments={card.attachments ?? []} />
-                </CardSection>
-
-                {/* Truong thong tin tuy chinh */}
-                <CardSection
-                  id={SECTION_IDS.fields}
-                  icon={<SlidersHorizontal size={16} className="text-tr-subtle" />}
-                  title="Trường thông tin"
-                  hint="Cột dữ liệu riêng của luồng việc — áp dụng cho mọi công việc trong đó."
-                  count={card.fields?.length ?? 0}
-                >
-                  <CustomFieldsSection
-                    cardId={card.id}
-                    boardId={card.board?.id ?? null}
-                    fields={card.fields ?? []}
-                  />
-                </CardSection>
-
-                {/* Nhac hen */}
-                {card.reminders.length > 0 && (
-                  <section>
-                    <div className="mb-1.5 flex items-center gap-2.5">
-                      <Bell size={16} className="text-tr-subtle" />
-                      <h3 className="text-sm font-semibold text-tr-text">{t.reminder.reminders}</h3>
-                    </div>
-                    <ul className="space-y-1 pl-8">
-                      {card.reminders.map((r) => (
-                        <li key={r.id} className="flex items-center gap-2 text-sm text-tr-subtle">
-                          <span className={r.is_done ? 'text-tr-muted line-through' : ''}>
-                            {r.title}
-                          </span>
-                          <span className="text-xs text-tr-muted">{formatDateTime(r.due_at)}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </section>
-                )}
-              </div>
-
-              {/* ================= Nhan xet va hoat dong ================= */}
-              <div
-                className={`min-w-0 px-4 pt-2 pb-6 sm:px-6 ${wide ? 'lg:col-start-1 lg:row-start-3' : ''} ${activityVisibility}`}
-              >
-                <ActivityColumn card={card} />
-              </div>
-            </div>
-          </Tabs>
         </div>
       </div>
+
+      {card.cover_color && (
+        <div className="mx-3 h-24 rounded-panel" style={{ backgroundColor: card.cover_color }} />
+      )}
+
+      {/* Tabs dung chung (1.47.0): chi hien duoi lg; tu lg hai phan nam canh nhau. */}
+      <Tabs
+        value={mobileTab}
+        onChange={setMobileTab}
+        items={[
+          { value: 'detail', label: 'Chi tiết' },
+          { value: 'activity', label: 'Hoạt động', count: card.comments?.length ?? 0 },
+        ]}
+        ariaLabel="Nội dung thẻ"
+        idPrefix="card-modal-tabs"
+        className="shrink-0 bg-tr-panel px-2 lg:hidden"
+        panelClassName="flex min-h-0 flex-1 flex-col sm:flex-none"
+      >
+        {/*
+         * Bo cuc theo mockup 2c. Tren lg (dang hop thoai): tieu de trai het be
+         * ngang; cot trai la noi dung roi nhan xet, cot phai nen xam la thuoc
+         * tinh va thao tac. Duoi lg va o dang drawer: mot cot, thuoc tinh nam ngay
+         * duoi tieu de (mockup 1d), tab Chi tiet/Hoat dong giu nguyen.
+         */}
+        <div
+          className={`min-h-0 flex-1 overflow-y-auto grid grid-cols-1 sm:min-h-0 sm:flex-none sm:overflow-visible ${
+            wide ? 'lg:grid-cols-[minmax(0,1fr)_300px]' : ''
+          }`}
+        >
+          {/* ================= Tieu de ================= */}
+          <div
+            className={`px-4 pt-3 pb-4 sm:px-6 ${wide ? 'lg:col-span-2 lg:border-b lg:border-tr-border' : ''} ${detailVisibility}`}
+          >
+            {card.board && (
+              <p className="tr-eyebrow mb-1 truncate text-xs font-semibold text-tr-muted">
+                {card.board.name} · {card.board.list_name}
+              </p>
+            )}
+            <div className="flex items-start gap-3">
+              <button
+                type="button"
+                onClick={() => update.mutate({ is_done: !card.is_done })}
+                className={`mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full fine:mt-2.5 fine:h-5 fine:w-5 ${focusRing}`}
+                aria-pressed={Boolean(card.is_done)}
+                aria-label={card.is_done ? t.card.markUndone : t.card.markDone}
+              >
+                <span
+                  className={`flex h-5 w-5 items-center justify-center rounded-full border-2 transition ${card.is_done ? 'border-tr-success bg-tr-success text-tr-on-success' : 'border-tr-muted text-transparent hover:border-tr-text'}`}
+                >
+                  <Check size={14} aria-hidden="true" />
+                </span>
+              </button>
+              <textarea
+                ref={titleRef}
+                rows={1}
+                value={title}
+                // Tieu de la mot dong logic: dan chuoi nhieu dong thi gop thanh mot.
+                onChange={(e) => setTitle(e.target.value.replace(/\s*\n\s*/g, ' '))}
+                onBlur={() =>
+                  title.trim() && title !== card.title && update.mutate({ title: title.trim() })
+                }
+                onKeyDown={(e) => {
+                  if (e.nativeEvent.isComposing) return;
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    e.currentTarget.blur();
+                  }
+                  if (e.key === 'Escape') setTitle(card.title);
+                }}
+                aria-label="Tiêu đề thẻ"
+                className="tr-display tr-card-title w-full resize-none overflow-hidden rounded-control border-2 border-transparent bg-transparent px-1.5 py-0.5 text-xl leading-tight font-semibold text-tr-text outline-none focus:border-tr-primary focus:bg-tr-surface"
+              />
+            </div>
+            {/* tr-rule: moc theme Don sac, nam DUOI hang tieu de (khong trong hang
+                  flex), le trai = nut hoan thanh + gap-3 + px-1.5 cua o tieu de. */}
+            <span className="tr-rule ml-[62px] fine:ml-[38px]" aria-hidden="true" />
+          </div>
+
+          {/* ================= Thuoc tinh (cot phai) ================= */}
+          <aside
+            aria-label="Thuộc tính thẻ"
+            className={`flex flex-col gap-4 px-4 pb-4 sm:px-6 ${
+              wide
+                ? 'lg:col-start-2 lg:row-span-2 lg:row-start-2 lg:border-l lg:border-tr-border lg:bg-tr-surface lg:px-5 lg:py-5'
+                : ''
+            } ${mobileTab === 'activity' ? 'hidden lg:flex' : ''}`}
+          >
+            {/* Luon hien, ke ca khi chua giao: viec khong co nguoi phu trach la
+                  thu can nhin thay chu khong phai thu nen an di. */}
+            <Field row label="Trạng thái">
+              <button
+                onClick={statusPop.toggle}
+                className={`inline-flex min-h-7 items-center gap-1.5 rounded-control px-2.5 text-xs font-medium ${CARD_STATUS_TONE[card.status ?? 'todo']}`}
+              >
+                <StatusDot color={statuses.def(statusKeyOf(card))?.color} />
+                {statuses.label(statusKeyOf(card))}
+              </button>
+            </Field>
+
+            <Field row label={t.card.priority}>
+              <button
+                type="button"
+                onClick={priorityPop.toggle}
+                aria-label={`${t.card.priority}: ${t.priority[card.priority]}`}
+                className={`inline-flex min-h-7 items-center rounded-full ${focusRing}`}
+              >
+                <PriorityBadge priority={card.priority} />
+              </button>
+            </Field>
+
+            <Field row label="Ngày">
+              <button
+                type="button"
+                onClick={datePop.toggle}
+                aria-haspopup="dialog"
+                className={`inline-flex min-h-7 items-center gap-1.5 rounded-control bg-tr-hover px-2.5 text-xs text-tr-text transition hover:bg-tr-hover-strong ${focusRing}`}
+              >
+                {card.start_date || card.due_date ? (
+                  dateLabel
+                ) : (
+                  <span className="text-tr-muted">Chưa đặt ngày</span>
+                )}
+                {!!card.is_done && (
+                  <span className="tr-badge-done rounded-compact px-1.5 text-xs font-medium">
+                    {t.common.done}
+                  </span>
+                )}
+              </button>
+            </Field>
+
+            {/* Gio nhac cua viec (1.15.0) — toi gio se bat popup giua man hinh. */}
+            <Field row label="Nhắc lúc">
+              <button
+                type="button"
+                onClick={reminderPop.toggle}
+                aria-haspopup="dialog"
+                className={`inline-flex min-h-7 items-center gap-1.5 rounded-control bg-tr-hover px-2.5 text-xs text-tr-text transition hover:bg-tr-hover-strong ${focusRing}`}
+              >
+                <Bell size={14} aria-hidden="true" />
+                {nextReminder ? (
+                  <span>
+                    {formatDateTime(nextReminder.due_at)}
+                    {pendingReminders.length > 1 && (
+                      <span className="text-tr-muted"> +{pendingReminders.length - 1}</span>
+                    )}
+                  </span>
+                ) : (
+                  <span className="text-tr-muted">Chưa đặt nhắc</span>
+                )}
+              </button>
+            </Field>
+
+            <Field row label={t.card.assignee}>
+              <button
+                onClick={assigneePop.toggle}
+                className="inline-flex min-h-7 items-center gap-1.5 rounded-control bg-tr-hover px-2.5 text-xs text-tr-text transition hover:bg-tr-hover-strong"
+              >
+                {card.assignee_name ? (
+                  <AssigneeChip
+                    name={card.assignee_name}
+                    orgKind={card.assignee_org_kind}
+                    orgName={card.assignee_org_name}
+                  />
+                ) : (
+                  <>
+                    <UserRound size={14} />
+                    <span className="text-tr-muted">{t.card.unassigned}</span>
+                  </>
+                )}
+              </button>
+            </Field>
+
+            <Field row label={t.nav.projects}>
+              <button
+                type="button"
+                onClick={projectPop.toggle}
+                aria-label={`Dự án: ${card.project_name ?? 'Chưa chọn'}`}
+                aria-haspopup="dialog"
+                className={`inline-flex min-h-7 items-center gap-1.5 rounded-control bg-tr-hover px-2.5 text-xs text-tr-text transition hover:bg-tr-hover-strong ${focusRing}`}
+              >
+                <FolderKanban size={14} aria-hidden="true" />
+                <span className={card.project_name ? '' : 'text-tr-muted'}>
+                  {card.project_name ?? 'Chưa chọn'}
+                </span>
+                <ChevronDown size={14} className="text-tr-muted" aria-hidden="true" />
+              </button>
+            </Field>
+
+            <Field row label={t.card.customer}>
+              <button
+                type="button"
+                onClick={customerPop.toggle}
+                aria-haspopup="dialog"
+                className={`inline-flex min-h-7 max-w-full items-center gap-1.5 rounded-control bg-tr-hover px-2.5 text-left text-xs text-tr-text transition hover:bg-tr-hover-strong ${focusRing}`}
+              >
+                <Building2 size={14} className="shrink-0" aria-hidden="true" />
+                {card.customer_name ? (
+                  <span className="min-w-0">
+                    {card.customer_name}
+                    {card.deal_title && <span className="text-tr-muted"> · {card.deal_title}</span>}
+                  </span>
+                ) : (
+                  <span className="text-tr-muted">Chưa liên kết</span>
+                )}
+              </button>
+            </Field>
+
+            {/* Thao tac cuoi cot (mockup 2c). Van con trong menu "Thao tác khác". */}
+            {/* Chi o hop thoai tren lg: duoi do (mobile, drawer) nut Xoa do nam ngay tren
+                  noi dung qua noi bat cho mot thao tac nguy hiem — van con trong menu "…". */}
+            <div
+              className={`mt-auto hidden flex-col gap-2 border-t border-tr-border pt-4 ${wide ? 'lg:flex' : ''}`}
+            >
+              <Button
+                variant="secondary"
+                disabled={archive.isPending}
+                onClick={() => archive.mutate()}
+              >
+                <Archive size={16} aria-hidden="true" /> Lưu trữ thẻ
+              </Button>
+              <Button variant="danger" onClick={() => setConfirmDelete(true)}>
+                <Trash2 size={16} aria-hidden="true" /> {t.card.deleteCard}
+              </Button>
+            </div>
+          </aside>
+
+          {/* ================= Noi dung (cot trai) ================= */}
+          <div
+            className={`min-w-0 px-4 pt-1 sm:px-6 ${wide ? 'lg:col-start-1 lg:row-start-2 lg:pt-5' : ''} ${detailVisibility}`}
+          >
+            <div className="mb-4 flex flex-wrap items-center gap-2">
+              <Button variant="ghost" onClick={addPop.toggle}>
+                <Plus size={14} aria-hidden="true" /> Thêm mục
+              </Button>
+            </div>
+
+            {/* Việc bị chặn phải nói rõ vì sao ngay dưới tiêu đề — một thẻ “bị
+                  chặn” không lý do thì không nhắc được ai. */}
+            {card.status === 'blocked' && card.blocked_reason && (
+              <div className="mb-4 ml-8 rounded-panel border border-tr-danger/40 bg-tr-danger/10 px-3 py-2 text-sm">
+                <span className="font-medium text-tr-danger">Bị chặn: </span>
+                <span className="text-tr-text">{card.blocked_reason}</span>
+                {card.blocked_since && (
+                  <span className="ml-1 text-xs text-tr-muted">
+                    (từ {formatDateTime(card.blocked_since.replace(' ', 'T').slice(0, 16))})
+                  </span>
+                )}
+              </div>
+            )}
+
+            {card.customer_id && (!card.deal_id || !card.project_id) && !crmHintHidden && (
+              <CrmLinkHint
+                missingDeal={!card.deal_id}
+                missingProject={!card.project_id}
+                onCreate={(kind) => setCreating({ kind, name: '' })}
+                onHide={() => {
+                  setCrmHintHidden(true);
+                  writeCrmHintHidden(card.id);
+                }}
+              />
+            )}
+
+            <div className="mb-5 pl-8">
+              <Field label={t.card.labels}>
+                <div className="flex flex-wrap items-center gap-1">
+                  {card.labels.map((l) => (
+                    <span
+                      key={l.id}
+                      className="inline-flex min-h-7 items-center rounded-compact px-2.5 text-xs font-medium"
+                      style={{ backgroundColor: l.color, color: contrastInk(l.color) }}
+                    >
+                      {l.name}
+                    </span>
+                  ))}
+                  <button
+                    onClick={labelPop.toggle}
+                    className="flex h-7 w-7 items-center justify-center rounded-control bg-tr-hover text-tr-subtle transition hover:bg-tr-hover-strong"
+                  >
+                    <Plus size={14} />
+                  </button>
+                </div>
+              </Field>
+            </div>
+
+            {/* Mo ta */}
+            <section className="mb-5">
+              <div className="mb-1.5 flex items-center gap-2.5">
+                <AlignLeft size={16} className="text-tr-subtle" />
+                <h3 className="flex-1 text-sm font-semibold text-tr-text">{t.card.description}</h3>
+                {!editingDesc && card.description && (
+                  <Button size="sm" onClick={() => setEditingDesc(true)}>
+                    Chỉnh sửa
+                  </Button>
+                )}
+              </div>
+              <div className="pl-8">
+                {editingDesc ? (
+                  <>
+                    <textarea
+                      autoFocus
+                      rows={6}
+                      value={description}
+                      onChange={(e) => setDescription(e.target.value)}
+                      aria-label={t.card.description}
+                      className="w-full resize-y rounded-control border-2 border-tr-primary bg-tr-surface px-3 py-2 text-sm leading-relaxed text-tr-text outline-none"
+                    />
+                    <div className="mt-2 flex gap-2">
+                      <Button
+                        variant="primary"
+                        disabled={update.isPending}
+                        onClick={() => {
+                          update.mutate({ description });
+                          setEditingDesc(false);
+                        }}
+                      >
+                        {update.isPending ? t.common.saving : t.common.save}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        onClick={() => {
+                          setDescription(card.description ?? '');
+                          setEditingDesc(false);
+                        }}
+                      >
+                        {t.common.cancel}
+                      </Button>
+                    </div>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setEditingDesc(true)}
+                    className={`min-h-14 w-full rounded-control bg-tr-hover px-3 py-2 text-left text-sm transition hover:bg-tr-hover-strong ${focusRing} ${
+                      card.description
+                        ? 'leading-relaxed whitespace-pre-wrap text-tr-text'
+                        : 'text-tr-muted'
+                    }`}
+                  >
+                    {card.description || t.card.descriptionPlaceholder}
+                  </button>
+                )}
+              </div>
+            </section>
+
+            {/* Viec con — cong viec doc lap.
+                  Dat truoc "Truong thong tin": day la muc duoc dung nhieu nhat,
+                  con truong tuy chinh thi hiem khi mo. */}
+            <CardSection
+              id={SECTION_IDS.subtasks}
+              icon={<ListTree size={16} className="text-tr-subtle" />}
+              title="Việc con"
+              hint="Công việc độc lập, có hạn và ưu tiên riêng, hiện ở trang Công việc."
+              count={card.subtasks?.length ?? 0}
+            >
+              <SubtaskSection cardId={card.id} subtasks={card.subtasks ?? []} />
+            </CardSection>
+
+            {/* Quy trinh cua trang thai hien tai (v66) — dat tren checklist vi no
+                  quyet dinh khi nao cong viec duoc chuyen trang thai. */}
+            {flowEnabled && (
+              <CardSection
+                id={SECTION_IDS.flow}
+                icon={<ListOrdered size={16} className="text-tr-subtle" />}
+                title={`Quy trình · ${statuses.label(statusKeyOf(card))}`}
+                hint="Các bước làm lần lượt; xong bước cuối thì công việc tự chuyển trạng thái."
+                count={card.flow_total ?? 0}
+              >
+                <FlowSection card={card} />
+              </CardSection>
+            )}
+
+            {/* Viec can lam — danh sach kiem */}
+            <CardSection
+              id={SECTION_IDS.checklist}
+              icon={<SquareCheck size={16} className="text-tr-subtle" />}
+              title={t.card.checklist}
+              hint="Các bước cần hoàn tất, chỉ nằm trong thẻ này."
+              count={card.checklist.length}
+            >
+              <ChecklistSection cardId={card.id} items={card.checklist} />
+            </CardSection>
+
+            {/* Ke hoach: uoc luong, moc, phu thuoc va lich su doi han */}
+            <CardSection
+              id={SECTION_IDS.schedule}
+              icon={<Link2 size={16} className="text-tr-subtle" />}
+              title="Kế hoạch & phụ thuộc"
+              hint="Ước lượng, mốc quan trọng, việc phải xong trước và số lần đã dời hạn."
+              count={(card.dependencies?.predecessors.length ?? 0) + (card.slip_count ?? 0)}
+            >
+              <ScheduleSection card={card} onChanged={refresh} />
+            </CardSection>
+
+            {/* Tep dinh kem */}
+            <CardSection
+              id={SECTION_IDS.attachments}
+              icon={<Paperclip size={16} className="text-tr-subtle" />}
+              title="Tệp đính kèm"
+              count={card.attachments?.length ?? 0}
+            >
+              <AttachmentSection cardId={card.id} attachments={card.attachments ?? []} />
+            </CardSection>
+
+            {/* Truong thong tin tuy chinh */}
+            <CardSection
+              id={SECTION_IDS.fields}
+              icon={<SlidersHorizontal size={16} className="text-tr-subtle" />}
+              title="Trường thông tin"
+              hint="Cột dữ liệu riêng của luồng việc — áp dụng cho mọi công việc trong đó."
+              count={card.fields?.length ?? 0}
+            >
+              <CustomFieldsSection
+                cardId={card.id}
+                boardId={card.board?.id ?? null}
+                fields={card.fields ?? []}
+              />
+            </CardSection>
+
+            {/* Nhac hen */}
+            {card.reminders.length > 0 && (
+              <section>
+                <div className="mb-1.5 flex items-center gap-2.5">
+                  <Bell size={16} className="text-tr-subtle" />
+                  <h3 className="text-sm font-semibold text-tr-text">{t.reminder.reminders}</h3>
+                </div>
+                <ul className="space-y-1 pl-8">
+                  {card.reminders.map((r) => (
+                    <li key={r.id} className="flex items-center gap-2 text-sm text-tr-subtle">
+                      <span className={r.is_done ? 'text-tr-muted line-through' : ''}>
+                        {r.title}
+                      </span>
+                      <span className="text-xs text-tr-muted">{formatDateTime(r.due_at)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+          </div>
+
+          {/* ================= Nhan xet va hoat dong ================= */}
+          <div
+            className={`min-w-0 px-4 pt-2 pb-6 sm:px-6 ${wide ? 'lg:col-start-1 lg:row-start-3' : ''} ${activityVisibility}`}
+          >
+            <ActivityColumn card={card} />
+          </div>
+        </div>
+      </Tabs>
+    </>
+  );
+
+  return (
+    <>
+      {docked ? (
+        <InspectorPane
+          open
+          onClose={requestClose}
+          title={t.tasksInspector.title}
+          className={dockedClassName}
+        >
+          {/* Bu le px-4 py-4 cua khung: noi dung the tu co le rieng. */}
+          <div className="-mx-4 -my-4">{panelContent}</div>
+        </InspectorPane>
+      ) : (
+        <div
+          className={`tr-anim-fade fixed inset-0 z-modal flex bg-tr-overlay ${
+            presentation === 'drawer'
+              ? 'justify-end'
+              : 'p-0 sm:overflow-y-auto sm:p-4 sm:pt-10 sm:pb-10'
+          }`}
+          onMouseDown={(e) => e.target === e.currentTarget && requestClose()}
+        >
+          <div
+            ref={panelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={card.title}
+            className={
+              presentation === 'drawer'
+                ? 'tr-anim-slide-right flex h-full w-full flex-col overflow-hidden border-s border-tr-border bg-tr-panel shadow-2xl sm:tr-scroll sm:w-[min(32rem,100vw)] sm:overflow-y-auto'
+                : 'tr-anim-pop fixed inset-0 flex w-full flex-col overflow-hidden rounded-none bg-tr-panel shadow-2xl sm:static sm:mx-auto sm:block sm:max-w-5xl sm:rounded-modal'
+            }
+          >
+            {panelContent}
+          </div>
+        </div>
+      )}
 
       {/* ---------- Cac popover ---------- */}
       <Popover

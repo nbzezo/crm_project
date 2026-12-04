@@ -180,6 +180,12 @@
   --tr-primary: #0055cc;
   --tr-primary-hover: #004db8;
   --tr-on-primary: #ffffff;
+  /* Bang kieu NSTableView cua macOS (1.52.0): dong xen ke + dong dang chon to
+     dac mau nhan, chu tren do doi het sang mau tuong phan. Cap chon do trong
+     client/scripts/check-contrast.mjs. */
+  --tr-row-alt: #f8f8fa;
+  --tr-row-selected: #0055cc;
+  --tr-on-row-selected: #ffffff;
   /* Ba muc ngu nghia duoi day tung truot AA khi lam MAU CHU tren be mat sang
      nhat (`--tr-surface`): success 3,86:1, danger 3,80:1, warning 4,37:1. Loi co
      san, chi lo ra khi bai quet axe duoc mo rong sang ca theme sang. Da ha do
@@ -312,6 +318,10 @@
   --tr-primary: #6aafff;
   --tr-primary-hover: #8cc2ff;
   --tr-on-primary: #1d2125;
+  /* Dong dang chon: xanh dam hon --tr-primary de chu trang dat 6:1 (nhu macOS toi). */
+  --tr-row-alt: #1f1f23;
+  --tr-row-selected: #1d5fc4;
+  --tr-on-row-selected: #ffffff;
   --tr-danger: #f87870;
   --tr-on-danger: #1d2125;
   --tr-success: #7ee2b8;
@@ -431,6 +441,10 @@
   --tr-primary-hover: #ff8a5c;
   /* Chu tren nut cam phai la mau toi: trang chi dat 2,7:1 tren #ff7043. */
   --tr-on-primary: #1d1418;
+  /* Dong dang chon: cam tram hon --tr-primary de chu trang dat AA (4,95:1). */
+  --tr-row-alt: #241920;
+  --tr-row-selected: #c4461c;
+  --tr-on-row-selected: #ffffff;
   --tr-danger: #f87168;
   --tr-on-danger: #1d1418;
   --tr-success: #8bdd9f;
@@ -576,6 +590,10 @@
   --tr-primary: #111111;
   --tr-primary-hover: #333333;
   --tr-on-primary: #ffffff;
+  /* Dong dang chon: khoi den chu trang, cung kieu muc nav dang chon. */
+  --tr-row-alt: #f6f6f4;
+  --tr-row-selected: #111111;
+  --tr-on-row-selected: #ffffff;
   --tr-danger: #111111;
   --tr-on-danger: #ffffff;
   --tr-success: #2b2b2a;
@@ -1377,6 +1395,60 @@ select.tr-field-control {
   color: var(--tr-warning);
 }
 
+/* ---------- Bang kieu NSTableView cua macOS (1.52.0) ----------
+   Dong xen ke bang `--tr-row-alt` (khong ke vach giua dong), dong dang chon to dac
+   `--tr-row-selected`. Trong dong chon, moi muc chu/ngu nghia (muted, badge tint,
+   lien ket, so tien xanh, qua han do) doi sang `--tr-on-row-selected`: phai ghi de
+   ca `--color-tr-*` vi Tailwind tinh chung mot lan o :root (nhu .tr-bento-dark). */
+.tr-zebra > tr:nth-child(even) {
+  background-color: var(--tr-row-alt);
+}
+.tr-zebra > tr:not([aria-selected='true']):hover,
+.tr-zebra > tr:not([aria-selected='true']):focus-within {
+  /* hover-strong chu khong phai hover: hover (5%) gan trung mau dong xen ke. */
+  background-color: var(--tr-hover-strong);
+}
+.tr-zebra > tr[aria-selected='true'] {
+  --tr-on-row-tint: color-mix(in srgb, var(--tr-on-row-selected) 16%, transparent);
+  --color-tr-text: var(--tr-on-row-selected);
+  --color-tr-subtle: var(--tr-on-row-selected);
+  --color-tr-muted: var(--tr-on-row-selected);
+  --color-tr-primary: var(--tr-on-row-selected);
+  --color-tr-success: var(--tr-on-row-selected);
+  --color-tr-danger: var(--tr-on-row-selected);
+  --color-tr-warning: var(--tr-on-row-selected);
+  --color-tr-hover: var(--tr-on-row-tint);
+  --color-tr-hover-strong: var(--tr-on-row-tint);
+  --color-tr-border: color-mix(in srgb, var(--tr-on-row-selected) 35%, transparent);
+  background-color: var(--tr-row-selected);
+  color: var(--tr-on-row-selected);
+}
+
+/* Phan tu co menu ngu canh (useContextMenu().bind): cham giu mo menu cua app, nen
+   tat boi chu va callout (xem truoc lien ket, Sao chep…) cua iOS — chi tren man
+   cam ung, chuot van boi chu de sao chep duoc. */
+@media (pointer: coarse) {
+  [data-touch-menu] {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}
+
+/* So dem o thanh ben kieu "source list" macOS (1.52.0): chu xam, khong vien nang.
+   Muc dang chon thi theo mau chu cua muc (Don sac: nen den chu trang). */
+.tr-nav-count {
+  color: var(--tr-muted);
+}
+.tr-nav-active .tr-nav-count {
+  color: inherit;
+}
+/* Vien nang qua han tren muc dang chon o Don sac: nen muc cung den, dao nguoc. */
+[data-theme='mono'] .tr-nav-active .tr-nav-count-danger {
+  background-color: var(--tr-on-danger);
+  color: var(--tr-danger);
+}
+
 .tr-header-btn {
   @apply inline-flex items-center gap-1.5 rounded-compact px-2.5 py-1.5 text-sm font-medium text-white transition;
   background-color: #ffffff29;
@@ -1461,6 +1533,20 @@ select.tr-field-control {
 .fc .fc-daygrid-day-number {
   color: var(--tr-text);
 }
+/* Vung bam toi thieu 24x24 (WCAG 2.5.8): so ngay "1" chi rong ~14px va link
+   "+N lịch khác" cao 16px. */
+.fc .fc-daygrid-day-number {
+  display: inline-flex;
+  min-width: 24px;
+  min-height: 24px;
+  align-items: center;
+  justify-content: center;
+}
+.fc .fc-daygrid-more-link {
+  display: inline-flex;
+  min-height: 24px;
+  align-items: center;
+}
 .fc .fc-button {
   background-color: var(--tr-hover);
   border-color: var(--tr-border);
@@ -1522,8 +1608,8 @@ select.tr-field-control {
 }
 .fc .fc-day-today .fc-daygrid-day-number {
   display: inline-flex;
-  min-width: 22px;
-  height: 22px;
+  min-width: 24px;
+  height: 24px;
   align-items: center;
   justify-content: center;
   border-radius: 999px;

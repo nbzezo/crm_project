@@ -41,6 +41,7 @@ import {
 } from '../common/ui';
 import { parseAssigneeFilter } from '../kanban/BoardFilter';
 import { useAssignees } from './AssigneePicker';
+import { TaskInspectorDock, useCardDeepLink } from './TaskInspectorDock';
 import { TaskQuickAdd } from './TaskQuickAdd';
 import { TaskScopeBar } from './TaskScopeBar';
 import { TaskWorkspaceCalendar } from './TaskWorkspaceCalendar';
@@ -566,6 +567,7 @@ export function TasksWorkspace() {
     if (config.filters) setFilters({ ...emptyTaskFilters, ...config.filters });
   };
   const filterCount = countActiveTaskFilters(filters);
+  useCardDeepLink();
 
   return (
     <PageShell width="default" spacing="none" className="!p-0">
@@ -925,40 +927,45 @@ export function TasksWorkspace() {
             </div>
           )}
 
-          {/* Route `fullHeight`: vung cuon nay tu chua cho nut "Tạo nhanh" (--tr-fab-clearance). */}
-          <div className="tr-scroll min-h-0 flex-1 overflow-auto p-3 md:pb-[var(--tr-fab-clearance)] lg:p-5 lg:pb-[var(--tr-fab-clearance)]">
-            {scope === 'activity' ? (
-              <ActivityFeed />
-            ) : isLoading ? (
-              <div className="rounded-panel border border-tr-border">
-                <SkeletonRows rows={9} cols={6} />
-              </div>
-            ) : error ? (
-              <ErrorState onRetry={() => refetch()} />
-            ) : mode === 'kanban' ? (
-              <>
-                <TaskWorkspaceKanban tasks={tasks} group={group} />
-                {olderSentinel}
-              </>
-            ) : mode === 'calendar' ? (
-              <>
-                <TaskWorkspaceCalendar tasks={tasks} />
-                {olderSentinel}
-              </>
-            ) : (
-              <TaskWorkspaceList
-                tasks={tasks}
-                columns={columns}
-                group={group}
-                sort={sort}
-                emptyAction={
-                  <Button variant="primary" onClick={() => setAdding(true)}>
-                    <Plus size={16} /> Thêm công việc
-                  </Button>
-                }
-                footer={olderSentinel}
-              />
-            )}
+          {/* Khung chi tiet neo (>= 1280px) dung canh vung cuon, cao het phan con lai —
+              khong nam trong vung cuon nen cuon danh sach khong keo no di. */}
+          <div className="flex min-h-0 flex-1">
+            {/* Route `fullHeight`: vung cuon nay tu chua cho nut "Tạo nhanh" (--tr-fab-clearance). */}
+            <div className="tr-scroll min-h-0 min-w-0 flex-1 overflow-auto p-3 md:pb-[var(--tr-fab-clearance)] lg:p-5 lg:pb-[var(--tr-fab-clearance)]">
+              {scope === 'activity' ? (
+                <ActivityFeed />
+              ) : isLoading ? (
+                <div className="rounded-panel border border-tr-border">
+                  <SkeletonRows rows={9} cols={6} />
+                </div>
+              ) : error ? (
+                <ErrorState onRetry={() => refetch()} />
+              ) : mode === 'kanban' ? (
+                <>
+                  <TaskWorkspaceKanban tasks={tasks} group={group} />
+                  {olderSentinel}
+                </>
+              ) : mode === 'calendar' ? (
+                <>
+                  <TaskWorkspaceCalendar tasks={tasks} />
+                  {olderSentinel}
+                </>
+              ) : (
+                <TaskWorkspaceList
+                  tasks={tasks}
+                  columns={columns}
+                  group={group}
+                  sort={sort}
+                  emptyAction={
+                    <Button variant="primary" onClick={() => setAdding(true)}>
+                      <Plus size={16} /> Thêm công việc
+                    </Button>
+                  }
+                  footer={olderSentinel}
+                />
+              )}
+            </div>
+            <TaskInspectorDock className="!static mt-5 me-5 mb-[max(1.25rem,var(--tr-fab-clearance))] !h-auto w-[24rem] !self-stretch" />
           </div>
         </section>
       </div>

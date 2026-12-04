@@ -1,4 +1,4 @@
-import { Suspense, lazy, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import {
   DndContext,
   DragOverlay,
@@ -24,6 +24,7 @@ import { useNavigate } from 'react-router';
 import { LayoutGrid, List as ListIcon, Plus } from 'lucide-react';
 import { api } from '../api/client';
 import { DealCardBody, SortableDealCard } from '../components/crm/DealCard';
+import { DealInspector } from '../components/crm/DealInspector';
 import {
   AddButton,
   ColorBadge,
@@ -50,6 +51,8 @@ import { appendStagePage } from '../lib/dealPages';
 import { buildDndAnnouncements } from '../lib/dnd/announcements';
 import { useMediaQuery } from '../lib/useMediaQuery';
 import { useDealStageMove } from '../hooks/useDealStageMove';
+import { useInspectorMode } from '../lib/inspector';
+import { useUiStore } from '../stores/uiStore';
 import type { Deal, DealsPagedResponse, DealsResponse, Label, Stage } from '../types';
 import {
   closedStageKey,
@@ -71,6 +74,16 @@ export default function PipelinePage() {
   const pipeline = usePipeline();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  /* Che do inspector (>= 1280px, chua tat bang ⌥⌘I): bam the mo khung chi tiet
+     neo ben phai thay vi chuyen sang /deals/:id. */
+  const docked = useInspectorMode();
+  const openTaskComposer = useUiStore((s) => s.openTaskComposer);
+  /* Giu id + ban chup: the doi cot/doi so lieu thi doc ban moi tu `data`; the
+     bi loc khoi bang van hien ban chup cho toi khi dong khung. */
+  const [inspected, setInspected] = useState<Deal | null>(null);
+  /* Sau ⌘→ the doi sang cot khac (mount lai) nen mat focus: dua focus ve the khi
+     du lieu moi ve. */
+  const refocusDealId = useRef<number | null>(null);
   const [activeDeal, setActiveDeal] = useState<Deal | null>(null);
   /* Cot da cham toi trong luot keo hien tai (cot nguon + moi cot ma the di qua).
      Cot trong binh thuong thu thanh dai hep; neu thu lai ngay khi the vua roi di
@@ -191,6 +204,62 @@ export default function PipelinePage() {
       void queryClient.invalidateQueries({ queryKey: ['deals'] });
     },
   });
+
+  /* Tim ban moi nhat cua co hoi dang xem trong du lieu bang. */
+  const inspectedDeal = useMemo(() => {
+    if (!inspected) return null;
+    if (data)
+      for (const list of Object.values(data.stages)) {
+        const found = list.find((deal) => deal.id === inspected.id);
+        if (found) return found;
+      }
+    return inspected;
+  }, [data, inspected]);
+  const inspectorOpen = docked && inspectedDeal !== null;
+
+  useEffect(() => {
+    const id = refocusDealId.current;
+    if (id === null || !data) return;
+    const active = document.activeElement;
+    // Focus da sang hop thoai (ly do thua, cong BANT) thi khong gianh lai.
+    if (active && active !== document.body) return;
+    const card = document.querySelector<HTMLElement>(`[data-deal-id="${id}"]`);
+    if (!card) return;
+    refocusDealId.current = null;
+    card.focus({ preventScroll: false });
+  }, [data]);
+
+  const focusCard = (id: number) =>
+    document.querySelector<HTMLElement>(`[data-deal-id="${id}"]`)?.focus({ preventScroll: true });
+
+  /* Dong khung: tra focus ve the vua xem (khung bien mat thi focus trong no roi ve body). */
+  const closeInspector = () => {
+    if (inspectedDeal) focusCard(inspectedDeal.id);
+    setInspected(null);
+  };
+  const toggleInspector = (deal: Deal) =>
+    setInspected((current) => (current?.id === deal.id ? null : deal));
+  const findDeal = (id: number) => {
+    if (!data) return null;
+    for (const list of Object.values(data.stages)) {
+      const found = list.find((deal) => deal.id === id);
+      if (found) return found;
+    }
+    return null;
+  };
+  const openDealPage = (deal: Deal) => void navigate(`/deals/${deal.id}`);
+  const createTask = (deal: Deal) => openTaskComposer({ context: { deal_id: deal.id } });
+  const moveToStage = (deal: Deal, target: Stage) => {
+    if (target === deal.stage) return;
+    refocusDealId.current = document.activeElement?.closest?.('[data-deal-id]') ? deal.id : null;
+    move({
+      dealId: deal.id,
+      stage: target,
+      beforeId: null,
+      afterId: null,
+      prevStage: deal.stage,
+    });
+  };
 
   function handleDragStart(event: DragStartEvent) {
     const dealId = event.active.data.current?.dealId as number | undefined;
@@ -474,31 +543,47 @@ export default function PipelinePage() {
             restoreDragSnapshot();
           }}
         >
-          <div className="tr-scroll flex snap-x snap-mandatory flex-1 items-start gap-3 overflow-x-auto p-4">
-            {columns.map((stage) => (
-              <StageColumn
-                key={stage}
-                stage={stage}
-                keepOpen={dragStages.has(stage)}
-                deals={visibleDeals(stage)}
-                totals={data.totals[stage] ?? { count: 0, sum_vnd: 0, weighted_vnd: 0 }}
-                more={pagedBoard ? ((data as DealsPagedResponse).more[stage] ?? 0) : 0}
-                loadingMore={loadingStage === stage}
-                onLoadMore={() => loadMore(stage)}
-                labelMap={labelMap}
-                onAdd={() => setForm({ open: true, deal: null, stage })}
-                onOpen={(deal) => navigate(`/deals/${deal.id}`)}
-                onMoveStage={(deal, target) =>
-                  move({
-                    dealId: deal.id,
-                    stage: target,
-                    beforeId: null,
-                    afterId: null,
-                    prevStage: deal.stage,
-                  })
-                }
+          {/* Khung chi tiet mo thi bang co lai ben trai; cot khong co duoi 240px nen
+              khong du cho thi cuon ngang TRONG bang, trang khong tran. */}
+          <div className="flex min-h-0 flex-1">
+            <div className="tr-scroll flex min-w-0 snap-x snap-mandatory flex-1 items-start gap-3 overflow-x-auto p-4">
+              {columns.map((stage) => (
+                <StageColumn
+                  key={stage}
+                  stage={stage}
+                  keepOpen={dragStages.has(stage)}
+                  deals={visibleDeals(stage)}
+                  totals={data.totals[stage] ?? { count: 0, sum_vnd: 0, weighted_vnd: 0 }}
+                  more={pagedBoard ? ((data as DealsPagedResponse).more[stage] ?? 0) : 0}
+                  loadingMore={loadingStage === stage}
+                  onLoadMore={() => loadMore(stage)}
+                  labelMap={labelMap}
+                  onAdd={() => setForm({ open: true, deal: null, stage })}
+                  onOpen={(deal) => (docked ? setInspected(deal) : openDealPage(deal))}
+                  onOpenPage={openDealPage}
+                  onInspect={docked ? toggleInspector : undefined}
+                  selectedId={docked ? (inspectedDeal?.id ?? null) : null}
+                  inspectorOpen={inspectorOpen}
+                  onCloseInspector={closeInspector}
+                  onFocusSibling={(id) => {
+                    if (!inspectorOpen) return;
+                    const next = findDeal(id);
+                    if (next) setInspected(next);
+                  }}
+                  onCreateTask={createTask}
+                  onMoveStage={moveToStage}
+                />
+              ))}
+            </div>
+            {docked && (
+              <DealInspector
+                deal={inspectedDeal}
+                labels={inspectedDeal ? labelsOf(labelMap, inspectedDeal.id) : undefined}
+                onClose={closeInspector}
+                onOpenPage={openDealPage}
+                onCreateTask={createTask}
               />
-            ))}
+            )}
           </div>
 
           <DragOverlay>
@@ -694,6 +779,13 @@ function StageColumn({
   labelMap,
   onAdd,
   onOpen,
+  onOpenPage,
+  onInspect,
+  selectedId,
+  inspectorOpen,
+  onCloseInspector,
+  onFocusSibling,
+  onCreateTask,
   onMoveStage,
 }: {
   stage: Stage;
@@ -707,6 +799,15 @@ function StageColumn({
   labelMap: Record<string, Label[]>;
   onAdd: () => void;
   onOpen: (deal: Deal) => void;
+  /** Muc "Mở chi tiết": luon sang trang /deals/:id. */
+  onOpenPage: (deal: Deal) => void;
+  /** Chi co khi che do inspector bat: Space / muc menu mo khung chi tiet. */
+  onInspect?: (deal: Deal) => void;
+  selectedId: number | null;
+  inspectorOpen: boolean;
+  onCloseInspector: () => void;
+  onFocusSibling: (dealId: number) => void;
+  onCreateTask: (deal: Deal) => void;
   /** Menu chuot phai tren the: chuyen giai doan qua cung luong voi stepper. */
   onMoveStage: (deal: Deal, stage: Stage) => void;
 }) {
@@ -807,7 +908,10 @@ function StageColumn({
         <span className="text-xs text-tr-muted">{totals.count}</span>
       </header>
 
-      <div className="tr-scroll min-h-[4rem] flex-1 space-y-2 overflow-y-auto px-2">
+      <div
+        data-deal-column={stage}
+        className="tr-scroll min-h-[4rem] flex-1 space-y-2 overflow-y-auto px-2"
+      >
         <SortableContext
           items={deals.map((d) => `deal-${d.id}`)}
           strategy={verticalListSortingStrategy}
@@ -818,6 +922,13 @@ function StageColumn({
               deal={deal}
               labels={labelsOf(labelMap, deal.id)}
               onClick={() => onOpen(deal)}
+              onOpen={() => onOpenPage(deal)}
+              onInspect={onInspect ? () => onInspect(deal) : undefined}
+              selected={deal.id === selectedId}
+              inspectorOpen={inspectorOpen}
+              onCloseInspector={onCloseInspector}
+              onFocusSibling={onFocusSibling}
+              onCreateTask={onCreateTask}
               onMoveStage={onMoveStage}
             />
           ))}

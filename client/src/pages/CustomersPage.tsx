@@ -21,7 +21,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { api } from '../api/client';
-import { LG_QUERY, useMediaQuery } from '../lib/useMediaQuery';
+import { LG_QUERY, MD_QUERY, useMediaQuery } from '../lib/useMediaQuery';
 import { useInspectorMode } from '../lib/inspector';
 import { CustomerDrawer } from '../components/crm/CustomerDrawer';
 import {
@@ -50,6 +50,7 @@ import {
   ErrorState,
   IconButton,
   Input,
+  Segmented,
   Select,
   Skeleton,
   SkeletonRows,
@@ -82,6 +83,11 @@ type SortKey = 'name' | 'attention' | 'last-activity' | 'opportunities' | 'won';
 
 type RowMenu = ReturnType<typeof useContextMenu<Customer>>;
 
+/* Trang thai hop tac loc bang o chon. "Tiềm năng" KHONG nam o day: da co trong
+   bo chon che do xem (SMART_VIEWS) — hai noi cung loc mot gia tri la trung lap. */
+type RelationFilter = '' | Exclude<Customer['status'], 'prospect'>;
+const RELATION_FILTERS: Exclude<RelationFilter, ''>[] = ['customer', 'inactive'];
+
 const SMART_VIEWS: { value: CustomerSmartView; label: string }[] = [
   { value: 'all', label: 'Tất cả' },
   { value: 'prospect', label: 'Tiềm năng' },
@@ -109,13 +115,14 @@ const SMART_VIEW_COUNT: Record<
 
 export default function CustomersPage() {
   const isWide = useMediaQuery(LG_QUERY);
+  const isMdUp = useMediaQuery(MD_QUERY);
   const docked = useInspectorMode();
   const navigate = useNavigate();
   const rowMenu = useContextMenu<Customer>();
   const queryClient = useQueryClient();
   const [term, setTerm] = useState('');
   const [debounced, setDebounced] = useState('');
-  const [status, setStatus] = useState<'' | Customer['status']>('');
+  const [status, setStatus] = useState<RelationFilter>('');
   const [industry, setIndustry] = useState('');
   const [labelFilter, setLabelFilter] = useState<LabelFilterState>(EMPTY_LABEL_FILTER);
   const [smartView, setSmartView] = useState<CustomerSmartView>('all');
@@ -231,13 +238,12 @@ export default function CustomersPage() {
     setSmartView('all');
   };
 
-  const activateSummary = (view: CustomerSmartView) => {
-    if (view === 'all') {
-      clearFilters();
-      return;
-    }
+  /* MOT nguon trang thai cho ca bo chon che do xem va cac o chi so dau trang: bam
+     o "Tiềm năng" hay chon doan "Tiềm năng" la cung mot thao tac. Chi xoa bo loc
+     trang thai hop tac khi no mau thuan (Tiềm năng + Khách hàng = rong). */
+  const selectView = (view: CustomerSmartView) => {
     setSmartView(view);
-    setStatus('');
+    if (view === 'prospect') setStatus('');
   };
 
   const closeCustomerForm = () => {
@@ -332,22 +338,22 @@ export default function CustomersPage() {
               icon={Users}
               value={summary.total}
               label="Tổng khách hàng"
-              active={smartView === 'all' && !hasFilters}
-              onClick={() => activateSummary('all')}
+              active={smartView === 'all'}
+              onClick={() => selectView('all')}
             />
             <SummaryItem
               icon={Handshake}
               value={summary.prospects}
               label="Tiềm năng"
               active={smartView === 'prospect'}
-              onClick={() => activateSummary('prospect')}
+              onClick={() => selectView('prospect')}
             />
             <SummaryItem
               icon={BriefcaseBusiness}
               value={summary.opportunities}
               label="Có cơ hội mở"
               active={smartView === 'opportunity'}
-              onClick={() => activateSummary('opportunity')}
+              onClick={() => selectView('opportunity')}
             />
             <SummaryItem
               icon={ListTodo}
@@ -355,7 +361,7 @@ export default function CustomersPage() {
               label="Cần theo dõi"
               tone="warning"
               active={smartView === 'follow-up'}
-              onClick={() => activateSummary('follow-up')}
+              onClick={() => selectView('follow-up')}
             />
             <SummaryItem
               icon={Clock3}
@@ -363,7 +369,7 @@ export default function CustomersPage() {
               label="Không tương tác >30 ngày"
               tone="danger"
               active={smartView === 'stale'}
-              onClick={() => activateSummary('stale')}
+              onClick={() => selectView('stale')}
               className="col-span-2 lg:col-span-1"
             />
           </section>
@@ -402,15 +408,16 @@ export default function CustomersPage() {
                 <Select
                   value={status}
                   onChange={(event) => {
-                    setStatus(event.target.value as '' | Customer['status']);
-                    setSmartView('all');
+                    const next = event.target.value as RelationFilter;
+                    setStatus(next);
+                    if (next && smartView === 'prospect') setSmartView('all');
                   }}
-                  aria-label="Lọc theo trạng thái"
+                  aria-label="Lọc theo trạng thái hợp tác"
                 >
-                  <option value="">Trạng thái</option>
-                  {Object.entries(t.accountStatus).map(([value, label]) => (
+                  <option value="">Mọi trạng thái</option>
+                  {RELATION_FILTERS.map((value) => (
                     <option key={value} value={value}>
-                      {label}
+                      {t.accountStatus[value]}
                     </option>
                   ))}
                 </Select>
@@ -450,27 +457,21 @@ export default function CustomersPage() {
               </div>
             </div>
 
-            <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Chế độ xem nhanh">
-              {SMART_VIEWS.map((view) => (
-                <button
-                  key={view.value}
-                  type="button"
-                  aria-pressed={smartView === view.value}
-                  onClick={() => {
-                    setSmartView(view.value);
-                    if (view.value !== 'all') setStatus('');
-                  }}
-                  className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition ${focusRing} ${smartView === view.value ? 'bg-tr-primary text-tr-on-primary' : 'bg-tr-hover text-tr-subtle hover:bg-tr-hover-strong hover:text-tr-text'}`}
-                >
-                  {view.label}
-                  {/* Duoi md luoi o so lieu bi an (chiem tron man hinh dau), so dem
-                      chuyen vao chip cung bo loc. */}
-                  <span className="ml-1 tabular-nums md:hidden">
-                    {SMART_VIEW_COUNT[view.value](summary)}
-                  </span>
-                </button>
-              ))}
-            </div>
+            {/* Bo chon che do xem dung chung Segmented (aria-pressed) nhu cac trang
+                khac; cung state voi cac o chi so phia tren. Duoi md luoi o so lieu
+                bi an nen so dem dua vao nhan doan. */}
+            <Segmented
+              label="Chế độ xem nhanh"
+              value={smartView}
+              onChange={selectView}
+              className="mt-3 max-w-full"
+              options={SMART_VIEWS.map((view) => ({
+                value: view.value,
+                label: isMdUp
+                  ? view.label
+                  : `${view.label} ${SMART_VIEW_COUNT[view.value](summary)}`,
+              }))}
+            />
           </section>
 
           {hasFilters && (
@@ -487,7 +488,7 @@ export default function CustomersPage() {
               )}
               {status && (
                 <FilterChip
-                  label={`Trạng thái: ${t.accountStatus[status]}`}
+                  label={`Trạng thái hợp tác: ${t.accountStatus[status]}`}
                   onRemove={() => setStatus('')}
                 />
               )}
@@ -754,12 +755,15 @@ function CustomerTable({
             <th scope="col" className="w-[9%] px-3 py-3 text-right">
               Đã chốt
             </th>
-            <th scope="col" className="w-[4%] px-2 py-3">
+            {/* Rong co dinh: ba nut 32px. Theo % (4%) cot bi ep, nut chi con ~14px. */}
+            <th scope="col" className="w-30 px-2 py-3">
               <span className="sr-only">Thao tác</span>
             </th>
           </tr>
         </thead>
-        <tbody ref={bodyRef} className="divide-y divide-tr-border">
+        {/* tr-zebra (index.css): dong xen ke + dong chon to dac mau nhan, kieu
+            NSTableView; hover/focus dong chua chon dung --tr-hover-strong. */}
+        <tbody ref={bodyRef} className="tr-zebra">
           {customers.map((customer, index) => {
             const health = getCustomerHealth(customer);
             const nextAction = getNextCustomerAction(customer);
@@ -772,20 +776,16 @@ function CustomerTable({
                 data-customer-id={customer.id}
                 tabIndex={customer.id === tabRowId ? 0 : -1}
                 aria-selected={selected}
+                {...menu.bind(customer)}
                 onKeyDown={(event) => onRowKeyDown(event, index)}
-                onContextMenu={(event) => menu.onContextMenu(event, customer)}
-                className={`group transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-tr-primary ${
-                  selected
-                    ? 'bg-tr-primary/10 shadow-[inset_3px_0_0_var(--tr-primary)]'
-                    : 'hover:bg-tr-hover focus-within:bg-tr-hover'
-                }`}
+                className="group transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-tr-primary"
               >
                 <th scope="row" className="px-4 py-3 text-left font-normal">
                   <button
                     type="button"
                     onClick={() => onSelect(customer)}
                     title={customer.name}
-                    className={`block max-w-full truncate text-left font-semibold text-tr-text hover:text-tr-primary hover:underline ${focusRing}`}
+                    className={`block min-h-6 max-w-full truncate text-left font-semibold text-tr-text hover:text-tr-primary hover:underline ${focusRing}`}
                   >
                     {customer.name}
                   </button>
@@ -824,7 +824,7 @@ function CustomerTable({
                   <button
                     type="button"
                     onClick={() => onSelect(customer)}
-                    className={`rounded-control px-1 text-right hover:bg-tr-hover-strong ${focusRing}`}
+                    className={`min-h-6 rounded-control px-1 text-right hover:bg-tr-hover-strong ${focusRing}`}
                     aria-label={`Xem ${customer.open_deal_count ?? 0} cơ hội của ${customer.name}`}
                   >
                     <span className="block font-semibold text-tr-text">
@@ -842,7 +842,7 @@ function CustomerTable({
                   <button
                     type="button"
                     onClick={() => onSelect(customer)}
-                    className={`rounded-control px-1 text-right hover:bg-tr-hover-strong ${focusRing}`}
+                    className={`min-h-6 rounded-control px-1 text-right hover:bg-tr-hover-strong ${focusRing}`}
                     aria-label={`Xem công việc của ${customer.name}`}
                   >
                     <span className="block font-semibold text-tr-text">
@@ -890,7 +890,7 @@ function CustomerTable({
                         href={`tel:${customer.phone}`}
                         aria-label={`Gọi ${customer.name}`}
                         title={`Gọi ${customer.phone}`}
-                        className={`flex h-8 w-8 items-center justify-center rounded-control text-tr-muted hover:bg-tr-hover-strong hover:text-tr-primary ${focusRing}`}
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-control text-tr-muted hover:bg-tr-hover-strong hover:text-tr-primary ${focusRing}`}
                       >
                         <Phone size={14} aria-hidden="true" />
                       </a>
@@ -900,7 +900,7 @@ function CustomerTable({
                       onClick={() => onSelect(customer)}
                       aria-label={`Xem nhanh ${customer.name}`}
                       title="Xem nhanh"
-                      className={`flex h-8 w-8 items-center justify-center rounded-control text-tr-muted hover:bg-tr-hover-strong hover:text-tr-primary ${focusRing}`}
+                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-control text-tr-muted hover:bg-tr-hover-strong hover:text-tr-primary ${focusRing}`}
                     >
                       <Eye size={16} aria-hidden="true" />
                     </button>
@@ -909,7 +909,7 @@ function CustomerTable({
                       onClick={() => onDelete(customer)}
                       aria-label={`Xóa ${customer.name}`}
                       title="Xóa khách hàng"
-                      className={`flex h-8 w-8 items-center justify-center rounded-control text-tr-muted hover:bg-tr-danger/10 hover:text-tr-danger ${focusRing}`}
+                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-control text-tr-muted hover:bg-tr-danger/10 hover:text-tr-danger ${focusRing}`}
                     >
                       <Trash2 size={14} aria-hidden="true" />
                     </button>
@@ -933,7 +933,8 @@ function CustomerMobileList({
 }: {
   customers: Customer[];
   labelMap: ReturnType<typeof useLabelMap>;
-  /* Cham giu (Android ban `contextmenu`) mo cung menu; cac nut tren the van du. */
+  /* Cham giu mo cung menu (Android qua `contextmenu`, iOS qua bo dem cua
+     useContextMenu().bind); cac nut tren the van du. */
   menu: RowMenu;
   onSelect: (customer: Customer) => void;
   onDelete: (customer: Customer) => void;
@@ -947,7 +948,7 @@ function CustomerMobileList({
         return (
           <article
             key={customer.id}
-            onContextMenu={(event) => menu.onContextMenu(event, customer)}
+            {...menu.bind(customer)}
             className="rounded-panel border border-tr-border bg-tr-panel p-3 shadow-sm"
           >
             <div className="flex items-start gap-3">
@@ -956,7 +957,7 @@ function CustomerMobileList({
                   type="button"
                   onClick={() => onSelect(customer)}
                   title={customer.name}
-                  className={`block max-w-full truncate text-left font-semibold text-tr-text hover:text-tr-primary ${focusRing}`}
+                  className={`block min-h-6 max-w-full truncate text-left font-semibold text-tr-text hover:text-tr-primary ${focusRing}`}
                 >
                   {customer.name}
                 </button>
@@ -1075,13 +1076,13 @@ function SummaryItem({
 
 function FilterChip({ label, onRemove }: { label: string; onRemove: () => void }) {
   return (
-    <span className="inline-flex items-center gap-1 rounded-full border border-tr-border bg-tr-panel py-1 pr-1 pl-2.5 text-xs text-tr-subtle">
+    <span className="inline-flex items-center gap-1 rounded-full border border-tr-border bg-tr-panel py-0.5 pr-0.5 pl-2.5 text-xs text-tr-subtle">
       <span className="max-w-64 truncate">{label}</span>
       <button
         type="button"
         onClick={onRemove}
         aria-label={`Xóa ${label}`}
-        className={`flex h-5 w-5 items-center justify-center rounded-full text-tr-muted hover:bg-tr-hover-strong hover:text-tr-text ${focusRing}`}
+        className={`flex h-6 w-6 items-center justify-center rounded-full text-tr-muted hover:bg-tr-hover-strong hover:text-tr-text ${focusRing}`}
       >
         <X size={14} aria-hidden="true" />
       </button>

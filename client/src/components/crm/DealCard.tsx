@@ -1,7 +1,19 @@
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { STALE_DAYS } from '@workflow/contracts';
-import { Building2, CalendarClock, ExternalLink, Link2, RefreshCw, User } from 'lucide-react';
+import type { KeyboardEvent } from 'react';
+import {
+  ArrowRight,
+  Building2,
+  CalendarClock,
+  CircleX,
+  ExternalLink,
+  Link2,
+  ListPlus,
+  PanelRight,
+  RefreshCw,
+  User,
+} from 'lucide-react';
 import { LabelChips } from '../labels/LabelChips';
 import { ContextMenu, useContextMenu, type ContextMenuEntry } from '../common/ContextMenu';
 import { copyAppLink } from '../../lib/copyLink';
@@ -9,7 +21,9 @@ import { t } from '../../i18n/vi';
 import { QUADRANT_COLORS, QUADRANT_LABELS } from '../../i18n/scoring';
 import { formatDateShort, formatVND, isOverdue, todayStr } from '../../lib/format';
 import type { Deal, Label, Stage } from '../../types';
+import { adjacentId, dealCardKeyAction, DEAL_SHORTCUT_HINTS, nextOpenStage } from './dealCardKeys';
 import {
+  closedStageKey,
   isClosedStage,
   pickLabel,
   stageCategory,
@@ -26,22 +40,60 @@ import {
  */
 const STAGE_AGE_DAYS = 21;
 
+/** Giai doan mo ke tiep cua co hoi theo cau hinh pipeline hien tai (null: khong co). */
+export function nextStageOf(stage: Stage): Stage | null {
+  const stages = stageKeys({ all: true }).flatMap((key) => {
+    const meta = stageMeta(key);
+    return meta ? [meta] : [];
+  });
+  return nextOpenStage(stages, stage);
+}
+
+/** Cac thao tac menu/phim tat cua the; thieu muc nao thi muc do khong hien. */
+export interface DealCardActions {
+  /** Mo trang chi tiet `/deals/:id`. */
+  onOpen: () => void;
+  /** Mo khung chi tiet neo ben phai (chi khi che do inspector bat). */
+  onInspect?: () => void;
+  /** Chuyen giai doan qua cung luong voi keo-tha (cong BANT / ly do thua / WonDialog). */
+  onMoveStage?: (deal: Deal, stage: Stage) => void;
+  /** Mo form tao cong viec da gan san co hoi. */
+  onCreateTask?: (deal: Deal) => void;
+}
+
 /**
- * Muc menu chuot phai cua the co hoi. "Chuyển giai đoạn" chi hien khi noi goi
- * truyen `onMoveStage` (bang Kanban noi vao useDealStageMove — cung luong cong
- * BANT / ly do thua / WonDialog nhu keo-tha).
+ * Muc menu chuot phai cua the co hoi. Muc chuyen giai doan / danh dau thua chi
+ * hien khi noi goi truyen `onMoveStage` (bang Kanban noi vao useDealStageMove).
  */
-export function dealMenuEntries(
-  deal: Deal,
-  onOpen: () => void,
-  onMoveStage?: (deal: Deal, stage: Stage) => void
-): ContextMenuEntry[] {
-  const entries: ContextMenuEntry[] = [
-    { label: t.contextMenu.openDetail, icon: ExternalLink, shortcut: 'Enter', onSelect: onOpen },
-  ];
-  if (onMoveStage)
+export function dealMenuEntries(deal: Deal, actions: DealCardActions): ContextMenuEntry[] {
+  const { onOpen, onInspect, onMoveStage, onCreateTask } = actions;
+  const entries: ContextMenuEntry[] = [];
+  if (onInspect)
+    entries.push({
+      label: t.pipelineInspector.openInPane,
+      icon: PanelRight,
+      shortcut: DEAL_SHORTCUT_HINTS.inspector,
+      onSelect: onInspect,
+    });
+  entries.push({
+    label: t.contextMenu.openDetail,
+    icon: ExternalLink,
+    shortcut: onInspect ? undefined : 'Enter',
+    onSelect: onOpen,
+  });
+  if (onMoveStage) {
+    const next = nextStageOf(deal.stage);
     entries.push(
       { type: 'separator' },
+      {
+        label: t.pipelineInspector.nextStage,
+        icon: ArrowRight,
+        shortcut: DEAL_SHORTCUT_HINTS.nextStage,
+        disabled: next === null,
+        onSelect: () => {
+          if (next) onMoveStage(deal, next);
+        },
+      },
       {
         type: 'group',
         label: t.contextMenu.moveStage,
@@ -53,14 +105,34 @@ export function dealMenuEntries(
         })),
       }
     );
-  entries.push(
-    { type: 'separator' },
-    {
-      label: t.contextMenu.copyLink,
-      icon: Link2,
-      onSelect: () => void copyAppLink(`/deals/${deal.id}`),
-    }
-  );
+  }
+  entries.push({ type: 'separator' });
+  if (onCreateTask)
+    entries.push({
+      label: t.pipelineInspector.createNextTask,
+      icon: ListPlus,
+      shortcut: DEAL_SHORTCUT_HINTS.newTask,
+      onSelect: () => onCreateTask(deal),
+    });
+  entries.push({
+    label: t.contextMenu.copyLink,
+    icon: Link2,
+    shortcut: DEAL_SHORTCUT_HINTS.copyLink,
+    onSelect: () => void copyAppLink(`/deals/${deal.id}`),
+  });
+  if (onMoveStage) {
+    const lost = closedStageKey('lost');
+    entries.push(
+      { type: 'separator' },
+      {
+        label: t.pipelineInspector.markLost,
+        icon: CircleX,
+        danger: true,
+        disabled: stageCategory(deal.stage) === 'lost',
+        onSelect: () => onMoveStage(deal, lost),
+      }
+    );
+  }
   return entries;
 }
 
@@ -68,13 +140,33 @@ export function SortableDealCard({
   deal,
   labels,
   onClick,
+  onOpen = onClick,
+  onInspect,
   onMoveStage,
+  onCreateTask,
+  selected = false,
+  inspectorOpen = false,
+  onCloseInspector,
+  onFocusSibling,
 }: {
   deal: Deal;
   labels?: Label[];
+  /** Bam chuot / Enter: mo trang chi tiet, hoac chon the khi inspector bat. */
   onClick: () => void;
-  /** Tuy chon: bat muc "Chuyển giai đoạn" trong menu chuot phai. */
+  /** Muc "Mở chi tiết" trong menu; mac dinh trung `onClick`. */
+  onOpen?: () => void;
+  /** Co thi Space mo/dong khung chi tiet va menu co muc "Mở trong khung chi tiết". */
+  onInspect?: () => void;
+  /** Tuy chon: bat muc "Chuyển giai đoạn" / "Đánh dấu thua" va ⌘→. */
   onMoveStage?: (deal: Deal, stage: Stage) => void;
+  onCreateTask?: (deal: Deal) => void;
+  /** The dang hien trong khung chi tiet. */
+  selected?: boolean;
+  /** Khung chi tiet dang mo (cho bat ky the nao): Esc dong, mui ten keo khung theo. */
+  inspectorOpen?: boolean;
+  onCloseInspector?: () => void;
+  /** Mui ten len/xuong vua chuyen focus sang the khac trong cung cot. */
+  onFocusSibling?: (dealId: number) => void;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: `deal-${deal.id}`,
@@ -96,6 +188,53 @@ export function SortableDealCard({
     );
   }
 
+  const actions: DealCardActions = { onOpen, onInspect, onMoveStage, onCreateTask };
+
+  const handleKey = (event: KeyboardEvent<HTMLDivElement>): boolean => {
+    if (event.target !== event.currentTarget) return false;
+    const action = dealCardKeyAction(event, {
+      docked: Boolean(onInspect),
+      inspectorOpen,
+    });
+    switch (action) {
+      case 'toggle-inspector':
+        onInspect?.();
+        return true;
+      case 'close-inspector':
+        onCloseInspector?.();
+        return true;
+      case 'focus-prev':
+      case 'focus-next': {
+        const column = event.currentTarget.closest('[data-deal-column]');
+        const cards = Array.from(column?.querySelectorAll<HTMLElement>('[data-deal-id]') ?? []);
+        const target = adjacentId(
+          cards.map((card) => Number(card.dataset.dealId)),
+          deal.id,
+          action === 'focus-next' ? 'next' : 'prev'
+        );
+        if (target === null) return true;
+        cards.find((card) => Number(card.dataset.dealId) === target)?.focus();
+        onFocusSibling?.(target);
+        return true;
+      }
+      case 'next-stage': {
+        if (!onMoveStage) return false;
+        const next = nextStageOf(deal.stage);
+        if (next) onMoveStage(deal, next);
+        return true;
+      }
+      case 'new-task':
+        if (!onCreateTask) return false;
+        onCreateTask(deal);
+        return true;
+      case 'copy-link':
+        void copyAppLink(`/deals/${deal.id}`);
+        return true;
+      default:
+        return false;
+    }
+  };
+
   return (
     <>
       <div
@@ -103,24 +242,32 @@ export function SortableDealCard({
         style={{ transform: CSS.Translate.toString(transform), transition }}
         {...attributes}
         {...listeners}
+        data-deal-id={deal.id}
+        aria-current={selected ? 'true' : undefined}
         onClick={onClick}
         onContextMenu={(event) => menu.onContextMenu(event, deal)}
         onKeyDown={(event) => {
           // Shift+F10 / phim ContextMenu mo menu truoc khi dnd-kit doc phim.
           if (menu.onKeyDown(event, deal)) return;
+          /* Phim cua the (Space khi inspector bat, mui ten, phim tat) xu ly truoc
+             dnd-kit; da xu ly thi KHONG chuyen cho dnd-kit nua. */
+          if (handleKey(event)) {
+            event.preventDefault();
+            return;
+          }
           listeners?.onKeyDown?.(event);
           if (!event.defaultPrevented && event.key === 'Enter') onClick();
         }}
         aria-label={`${deal.title}, ${deal.customer_name ?? 'chưa gán khách hàng'}, ${formatVND(deal.value_vnd)}`}
-        className="rounded-panel focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tr-primary"
+        className="scroll-my-2 rounded-panel focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tr-primary"
       >
-        <DealCardBody deal={deal} labels={labels} onClick={onClick} />
+        <DealCardBody deal={deal} labels={labels} onClick={onClick} selected={selected} />
       </div>
       <ContextMenu
         state={menu.state}
         onClose={menu.close}
         label={t.contextMenu.actionsFor(deal.title)}
-        items={(target) => dealMenuEntries(target, onClick, onMoveStage)}
+        items={(target) => dealMenuEntries(target, actions)}
       />
     </>
   );
@@ -130,11 +277,15 @@ export function DealCardBody({
   deal,
   labels = [],
   dragging,
+  selected,
 }: {
   deal: Deal;
   labels?: Label[];
   onClick: () => void;
   dragging?: boolean;
+  /** Dang hien trong khung chi tiet: vien mau chu dao. Dung outline vi `ring-*` (box-shadow)
+   *  bi `.tr-card-shadow` (CSS ngoai layer) de mat. */
+  selected?: boolean;
 }) {
   const closed = isClosedStage(deal.stage);
   const closeOverdue = isOverdue(deal.expected_close_date, closed);
@@ -146,7 +297,7 @@ export function DealCardBody({
     <div
       className={`tr-card-shadow w-full cursor-pointer rounded-panel bg-tr-card p-2.5 text-left transition hover:ring-2 hover:ring-tr-primary ${
         dragging ? 'rotate-3 shadow-lg' : ''
-      } ${vetoed ? 'ring-1 ring-tr-danger' : ''}`}
+      } ${vetoed ? 'ring-1 ring-tr-danger' : ''} ${selected ? 'outline-2 -outline-offset-2 outline-tr-primary' : ''}`}
     >
       <div className="flex items-start gap-1.5">
         <span className="flex-1 text-sm leading-snug font-medium text-tr-text">{deal.title}</span>

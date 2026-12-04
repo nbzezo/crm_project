@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   DndContext,
@@ -18,6 +18,7 @@ import { CalendarDays, GripVertical, ListOrdered, Plus, UserRound } from 'lucide
 import { statusKeyOf, useTaskStatuses, type StatusIndex } from '../../lib/taskStatuses';
 import { api } from '../../api/client';
 import { t } from '../../i18n/vi';
+import { useInspectorMode } from '../../lib/inspector';
 import { invalidateCardViews } from '../../lib/queryKeys';
 import { useUiStore } from '../../stores/uiStore';
 import type { Priority, TaskRow } from '../../types';
@@ -26,6 +27,7 @@ import { CARD_STATUS_TONE } from './CardStatusControl';
 import { getDeadlinePresentation } from './TaskPresentation';
 import { splitByParent } from './taskHierarchy';
 import type { TaskGroup } from './TaskWorkspaceTypes';
+import { useTaskRowActions } from './useTaskRowActions';
 
 interface Lane {
   key: string;
@@ -89,15 +91,23 @@ function ChildStatus({ task }: { task: TaskRow }) {
   return <>{useTaskStatuses().label(statusKeyOf(task))}</>;
 }
 
+/** Menu chuot phai + phim tat cua the (bo trong ban keo — DragOverlay). */
+interface CardHandlers {
+  onContextMenu: (event: MouseEvent<HTMLElement>, task: TaskRow) => void;
+  onKeyDown: (event: KeyboardEvent<HTMLElement>, task: TaskRow) => void;
+}
+
 function TaskCardContent({
   task,
   onOpen,
   dragHandle,
   subtasks = [],
   onOpenTask,
+  handlers,
 }: {
   task: TaskRow;
   onOpen: () => void;
+  handlers?: CardHandlers;
   /** Việc con hiển thị lồng bên trong thẻ cha. */
   subtasks?: TaskRow[];
   onOpenTask?: (id: number) => void;
@@ -105,7 +115,10 @@ function TaskCardContent({
 }) {
   const deadline = getDeadlinePresentation(task.due_date, Boolean(task.is_done));
   return (
-    <article className="rounded-panel border border-tr-border bg-tr-panel p-3 shadow-sm transition hover:border-tr-primary/30 hover:shadow-md">
+    <article
+      onContextMenu={handlers ? (event) => handlers.onContextMenu(event, task) : undefined}
+      className="rounded-panel border border-tr-border bg-tr-panel p-3 shadow-sm transition hover:border-tr-primary/30 hover:shadow-md"
+    >
       <div className="flex items-start gap-2">
         <button
           type="button"
@@ -115,7 +128,12 @@ function TaskCardContent({
         >
           <GripVertical size={16} />
         </button>
-        <button type="button" onClick={onOpen} className={`min-w-0 flex-1 text-left ${focusRing}`}>
+        <button
+          type="button"
+          onClick={onOpen}
+          onKeyDown={handlers ? (event) => handlers.onKeyDown(event, task) : undefined}
+          className={`min-w-0 flex-1 text-left ${focusRing}`}
+        >
           <span
             className={`block text-sm font-semibold ${task.is_done ? 'text-tr-muted line-through' : 'text-tr-text'}`}
           >
@@ -188,11 +206,13 @@ function DraggableTaskCard({
   subtasks,
   onOpen,
   onOpenTask,
+  handlers,
 }: {
   task: TaskRow;
   subtasks: TaskRow[];
   onOpen: () => void;
   onOpenTask: (id: number) => void;
+  handlers: CardHandlers;
 }) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: `task-${task.id}`,
@@ -210,6 +230,7 @@ function DraggableTaskCard({
         dragHandle={{ ...listeners, ...attributes }}
         subtasks={subtasks}
         onOpenTask={onOpenTask}
+        handlers={handlers}
       />
     </div>
   );
@@ -222,10 +243,12 @@ function KanbanLane({
   lane,
   childrenOf,
   onOpen,
+  handlers,
 }: {
   lane: Lane;
   childrenOf: Map<number, TaskRow[]>;
   onOpen: (id: number) => void;
+  handlers: CardHandlers;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: `lane-${lane.key}`, data: { lane } });
   /* Ve dan tung cot (1.23.0): vai nghin the keo-tha trong mot cot lam treo trinh duyet. */
@@ -253,6 +276,7 @@ function KanbanLane({
             subtasks={childrenOf.get(task.id) ?? []}
             onOpen={() => onOpen(task.id)}
             onOpenTask={onOpen}
+            handlers={handlers}
           />
         ))}
       </div>
@@ -272,10 +296,33 @@ function KanbanLane({
   );
 }
 
-export function TaskWorkspaceKanban({ tasks, group }: { tasks: TaskRow[]; group: TaskGroup }) {
+export function TaskWorkspaceKanban({
+  tasks: sourceTasks,
+  group,
+}: {
+  tasks: TaskRow[];
+  group: TaskGroup;
+}) {
   const queryClient = useQueryClient();
   const openCard = useUiStore((state) => state.openCard);
   const [active, setActive] = useState<TaskRow | null>(null);
+  const actions = useTaskRowActions({ inspector: useInspectorMode() });
+  const { pendingDelete } = actions;
+  // Viec vua xoa (dang cho het gio hoan tac) an ngay khoi cot.
+  const tasks = useMemo(
+    () =>
+      pendingDelete.size > 0
+        ? sourceTasks.filter((task) => !pendingDelete.has(task.id))
+        : sourceTasks,
+    [sourceTasks, pendingDelete]
+  );
+  const handlers: CardHandlers = {
+    onContextMenu: actions.menu.onContextMenu,
+    onKeyDown: (event, task) => {
+      if (actions.menu.onKeyDown(event, task)) return;
+      actions.onShortcut(event, task);
+    },
+  };
   // Việc con nằm trong thẻ của việc cha, nên cột chỉ chứa việc cấp trên cùng.
   const { roots, childrenOf } = useMemo(() => splitByParent(tasks), [tasks]);
   const statuses = useTaskStatuses();
@@ -318,6 +365,7 @@ export function TaskWorkspaceKanban({ tasks, group }: { tasks: TaskRow[]; group:
             lane={lane}
             childrenOf={childrenOf}
             onOpen={(id) => openCard(id, 'drawer')}
+            handlers={handlers}
           />
         ))}
       </div>
@@ -332,6 +380,7 @@ export function TaskWorkspaceKanban({ tasks, group }: { tasks: TaskRow[]; group:
           </div>
         ) : null}
       </DragOverlay>
+      {actions.contextMenu}
     </DndContext>
   );
 }
