@@ -965,7 +965,7 @@ export function TasksWorkspace() {
                 />
               )}
             </div>
-            <TaskInspectorDock className="!static mt-5 me-5 mb-[max(1.25rem,var(--tr-fab-clearance))] !h-auto w-[24rem] !self-stretch" />
+            <TaskInspectorDock className="!static mt-5 me-5 mb-[max(1.25rem,var(--tr-fab-clearance))] !h-auto w-[22rem] !self-stretch" />
           </div>
         </section>
       </div>

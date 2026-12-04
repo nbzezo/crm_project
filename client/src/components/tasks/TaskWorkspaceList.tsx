@@ -604,7 +604,7 @@ export function TaskWorkspaceList({
                 </th>
                 <th
                   scope="col"
-                  className={`sticky left-11 z-30 w-full border-b border-tr-border bg-tr-surface px-2 py-2 ${paneId !== null ? 'min-w-52' : 'min-w-64'}`}
+                  className={`sticky left-11 z-30 w-full border-b border-tr-border bg-tr-surface px-2 py-2 ${paneId !== null ? 'min-w-44' : 'min-w-64'}`}
                 >
                   Công việc
                 </th>
