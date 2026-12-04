@@ -378,6 +378,8 @@ export function TaskWorkspaceList({
      ben phai (CardModal `docked`, mount o TasksWorkspace) thay vi ngan keo. */
   const inspector = useInspectorMode();
   const paneId = inspector && presentation === 'docked' ? openCardId : null;
+  /* Tu 1440px bang du cho de giu ca cot Nguoi phu trach canh khung chi tiet. */
+  const wideForDock = useMediaQuery('(min-width: 1440px)');
   const actions = useTaskRowActions({ inspector });
   const { pendingDelete, patchTask, watchTask } = actions;
   const tasks = useMemo(
@@ -459,7 +461,7 @@ export function TaskWorkspaceList({
   }
 
   /* Khung chi tiet dang mo: an cot phu de bang vua phan con lai, khong cuon ngang. */
-  const shownColumns = visibleTaskColumns(columns, paneId !== null);
+  const shownColumns = visibleTaskColumns(columns, paneId !== null, !wideForDock);
   const has = (column: TaskColumnKey) => shownColumns.includes(column);
   const tabRowId =
     paneId !== null && flatTasks.some((task) => task.id === paneId)

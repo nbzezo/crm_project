@@ -92,6 +92,10 @@ describe('visibleTaskColumns', () => {
       'status',
     ]);
   });
+  it('man hep (duoi 1440px) an them Nguoi phu trach khi neo', () => {
+    expect(visibleTaskColumns([...columns], true, true)).toEqual(['priority', 'dueDate', 'status']);
+    expect(visibleTaskColumns([...columns], false, true)).toEqual([...columns]);
+  });
 });
 
 describe('rowMoveIndex', () => {

@@ -18,6 +18,18 @@ export const APP_UPDATED_AT = '2026-12-04';
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    version: '1.52.1',
+    date: '2026-12-04',
+    title: 'Nút Tạo nhanh tự ẩn khi cuộn, menu "…" cho màn hình cảm ứng',
+    changes: [
+      'Nút nổi "Tạo nhanh" tự ẩn khi bạn cuộn xuống để không che số liệu cột phải, hiện lại khi cuộn lên hoặc dừng cuộn.',
+      'Trên máy tính bảng và điện thoại, thẻ cơ hội, thẻ Kanban công việc và dòng công việc có nút "…" để mở menu thao tác nhanh mà không cần chuột phải.',
+      'Bấm giữ thẻ trên Kanban Công việc cũng mở menu thao tác (kéo thả bằng tay cầm vẫn như cũ); bấm giữ thẻ cơ hội rồi kéo đi thì không mở menu nữa.',
+      'Sửa lỗi nhấc tay sau khi bấm giữ có thể chọn nhầm mục đang nằm dưới ngón tay trong menu vừa mở.',
+      'Danh sách Công việc ở màn 1280px khi mở khung chi tiết không còn bị tràn ngang: tạm ẩn cột "Người phụ trách" (hiện lại từ màn 1440px hoặc khi đóng khung).',
+    ],
+  },
+  {
     version: '1.52.0',
     date: '2026-12-04',
     title: 'Khung chi tiết, menu chuột phải và thanh công cụ hợp nhất kiểu macOS',

@@ -94,8 +94,20 @@ export const DOCKED_HIDDEN_COLUMNS: ReadonlySet<TaskColumnKey> = new Set<TaskCol
   'source',
 ]);
 
-export function visibleTaskColumns(columns: TaskColumnKey[], docked: boolean): TaskColumnKey[] {
-  return docked ? columns.filter((column) => !DOCKED_HIDDEN_COLUMNS.has(column)) : columns;
+/**
+ * Man 1280–1439px khi khung chi tiet mo: bang chi con ~640px, an them cot Nguoi phu
+ * trach (khung chi tiet da hien nguoi phu trach) de bang khong cuon ngang. Giu Uu
+ * tien, Han, Trang thai — ba cot dung de quet nhanh danh sach.
+ */
+export function visibleTaskColumns(
+  columns: TaskColumnKey[],
+  docked: boolean,
+  narrow = false
+): TaskColumnKey[] {
+  if (!docked) return columns;
+  return columns.filter(
+    (column) => !DOCKED_HIDDEN_COLUMNS.has(column) && !(narrow && column === 'assignee')
+  );
 }
 
 /** Chi so dong dich toi khi bam phim dieu huong; khong phai phim dieu huong thi null. */

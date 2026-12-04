@@ -328,6 +328,11 @@ function OpenMenu({
   const idBase = useId();
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
   const closeRef = useRef(onClose);
+  /* Cham giu mo menu ngay duoi ngon tay: nhac tay co the sinh `click` trung vao muc
+     dang nam duoi ngon tay (vd "Trung bình") va chay thao tac ngoai y muon. Chi
+     nhan click tu con tro khi da co mot lan nhan (pointerdown) BEN TRONG menu tu luc
+     mo; click tu ban phim (detail 0: Enter/Space) luon duoc nhan. */
+  const pressedInside = useRef(false);
   closeRef.current = onClose;
 
   /* Esc dong + tra focus ve phan tu da mo; khong bay focus/khoa cuon vi day la
@@ -453,7 +458,10 @@ function OpenMenu({
         aria-checked={radio ? item.checked : undefined}
         aria-disabled={item.disabled || undefined}
         tabIndex={-1}
-        onClick={() => select(item)}
+        onClick={(event) => {
+          if (event.detail !== 0 && !pressedInside.current) return;
+          select(item);
+        }}
         onMouseEnter={(event) => {
           if (!item.disabled) event.currentTarget.focus({ preventScroll: true });
         }}
@@ -491,7 +499,10 @@ function OpenMenu({
       /* Portal van noi bot su kien React len cay cha (vd the co hoi co onClick mo
          chi tiet) — chan lai o day. */
       onClick={(event) => event.stopPropagation()}
-      onPointerDown={(event) => event.stopPropagation()}
+      onPointerDown={(event) => {
+        pressedInside.current = true;
+        event.stopPropagation();
+      }}
       onMouseDown={(event) => event.stopPropagation()}
       onContextMenu={(event) => {
         event.preventDefault();
