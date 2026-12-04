@@ -113,7 +113,7 @@ export default function App() {
                cach nao cuon noi dung. Skip-link van hoat dong y nguyen. */
             tabIndex={0}
             /* Desktop: dem cuoi bang --tr-fab-clearance. Tu khi nut noi "Tạo nhanh"
-               len thanh tren (nut "Tạo"), bien nay co the ve 0 o md+ trong index.css;
+               tung len thanh tren (1.51.0) roi tra lai (1.52.0), bien nay lai > 0 o md+;
                giu lop o day de mot cho doi duy nhat (index.css) ap cho ca cac trang
                tu dung bien (Cong viec, Lich, Bang). Trang cao bang khung nhin
                (`fullHeight`) thi khong dem. */
@@ -156,7 +156,7 @@ export default function App() {
       <LockScreen />
       <MusicHost />
       <div className="contents print:hidden">
-        <QuickCreateFab />
+        <QuickCreateFab hidden={pageHandle?.hideQuickCreate} />
         <MobileTabBar />
       </div>
       <Toasts />

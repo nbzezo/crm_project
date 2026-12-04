@@ -11,6 +11,7 @@ import {
   type DocumentPurpose,
 } from '../crm/meetingNotes/documentTemplates';
 import { useQuickCreateActions, useQuickCreateDialog } from './quickCreate';
+import { QuickCreateButton } from './QuickCreateButton';
 
 /* Lazy: hai bieu mau nay nang, va phan lon phien lam viec khong mo toi chung. */
 const DealForm = lazy(() =>
@@ -27,12 +28,12 @@ import type { MeetingNote } from '../../types';
  * bottom sheet cua tab "Tạo" tren dien thoai, ba bieu mau nang (Co hoi, Khach
  * hang, chon mau Trang tai lieu) va phim tat Ctrl/⌘+Shift+N.
  *
- * Tu ban macOS-hybrid KHONG con nut noi (FAB) 56px o goc phai duoi tren desktop:
- * no che du lieu cot phai cua Tong quan / Cong viec / Doanh thu. Loi vao desktop
- * la nut "Tạo" tren thanh tren (QuickCreateButton.tsx) va nhom "Lệnh" trong
- * Ctrl/⌘+K — ca ba cung doc danh sach hanh dong o quickCreate.ts.
+ * Desktop co nut noi (FAB) 56px o goc phai duoi — 1.51.0 tung bo no, 1.52.0 tra
+ * lai theo yeu cau nguoi dung; <main> chua le --tr-fab-clearance de nut khong che
+ * dong cuoi. Nut "Tạo" tren thanh tren va nhom "Lệnh" trong Ctrl/⌘+K van giu; ca
+ * ba cung doc danh sach hanh dong o quickCreate.ts.
  */
-export function QuickCreateFab() {
+export function QuickCreateFab({ hidden = false }: { hidden?: boolean }) {
   const open = useUiStore((s) => s.quickCreateOpen);
   const setOpen = useUiStore((s) => s.setQuickCreateOpen);
   const dialog = useQuickCreateDialog((s) => s.dialog);
@@ -75,6 +76,7 @@ export function QuickCreateFab() {
 
   return (
     <>
+      {!hidden && <QuickCreateButton variant="fab" />}
       <BottomSheet
         open={open && !isDesktop}
         onClose={() => setOpen(false)}

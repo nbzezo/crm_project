@@ -295,6 +295,14 @@
   --tr-bar-gradient: none;
 }
 
+/* Nut noi "Tạo nhanh" 56px (right-8 bottom-8) tu md: chua le duoi de nut khong che
+   dong cuoi cua trang. */
+@media (min-width: 768px) {
+  :root {
+    --tr-fab-clearance: calc(2rem + 56px + 16px);
+  }
+}
+
 /* ---------- Che do toi (giong Trello dark) ---------- */
 [data-theme='dark'] {
   color-scheme: dark;
@@ -734,6 +742,27 @@
 @media (min-width: 1280px) {
   [data-theme='mono'] .tr-display-page {
     font-size: 56px;
+  }
+}
+
+/* Thanh cong cu hop nhat (1.52.0): tieu de trang tren thanh tren. Don sac giu
+   chu hep dam cua tieu de nhung o co thanh cong cu, KHONG in hoa co lon. */
+[data-theme='mono'] .tr-toolbar-title {
+  font-weight: 800;
+  font-stretch: 72%;
+  letter-spacing: 0;
+  font-size: 16px;
+}
+
+/* Nut tren thanh cong cu: gon 28-32px khi dung chuot; cam ung giu nguyen co. */
+@media (pointer: fine) {
+  .tr-toolbar-actions .tr-segmented {
+    padding: 2px;
+  }
+
+  .tr-toolbar-actions .tr-segmented-option {
+    padding-block: 2px;
+    padding-inline: 10px;
   }
 }
 

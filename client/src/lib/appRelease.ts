@@ -22,6 +22,7 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
     date: '2026-12-04',
     title: 'Khung chi tiết, menu chuột phải và thanh công cụ hợp nhất kiểu macOS',
     changes: [
+      'Trả lại nút nổi "Tạo nhanh" ở góc phải dưới trên máy tính (bấm mở menu tạo cơ hội, khách hàng, công việc, ghi chú, trang tài liệu). Nút "Tạo" trên thanh trên cùng vẫn giữ; trang chừa sẵn lề dưới để nút không che dòng cuối.',
       'Khung chi tiết bên phải (từ màn 1280px) có thêm ở Kanban Cơ hội và danh sách Công việc, giống trang Khách hàng: bấm một thẻ hoặc dòng để xem và sửa nhanh mà không rời trang. Phím ↑↓ chuyển mục, Space mở hoặc đóng khung, Esc đóng. Bấm ⌥⌘I (Ctrl Alt I trên Windows) để bật hoặc tắt khung ở cả ba trang.',
       'Tên trang, mô tả và nút chuyển chế độ xem của Tổng quan, Công việc, Khách hàng, Cơ hội và Doanh thu nằm gọn trên thanh công cụ trên cùng khi màn hình rộng, nội dung bắt đầu cao hơn.',
       'Menu chuột phải trên thẻ cơ hội có thêm "Chuyển sang giai đoạn kế tiếp" (⌘→), "Tạo việc tiếp theo" (⌥T) và "Đánh dấu thua"; "Sao chép liên kết" có phím ⌘L. Trên Windows dùng Ctrl thay cho ⌘ và Alt thay cho ⌥.',

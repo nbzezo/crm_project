@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { create } from 'zustand';
 import { createPortal } from 'react-dom';
 import { Plus } from 'lucide-react';
 import { focusRing } from '../common/ui';
@@ -19,21 +20,40 @@ import { useQuickCreateActions, type QuickCreateAction } from './quickCreate';
  * (backdrop-filter) nen tao stacking context rieng — menu tuyet doi ben trong
  * se bi <main> ve de len.
  */
-export function QuickCreateButton() {
+type QuickCreateVariant = 'toolbar' | 'fab';
+
+/* Hai loi vao cung mo MOT menu (cung co quickCreateOpen): nho nut nao vua mo de
+   menu neo dung cho nut do, khong bat hai menu mot luc. */
+const useQuickCreateOpener = create<{
+  opener: QuickCreateVariant;
+  setOpener: (opener: QuickCreateVariant) => void;
+}>((set) => ({ opener: 'toolbar', setOpener: (opener) => set({ opener }) }));
+
+export function QuickCreateButton({ variant = 'toolbar' }: { variant?: QuickCreateVariant }) {
   const open = useUiStore((s) => s.quickCreateOpen);
   const setOpen = useUiStore((s) => s.setQuickCreateOpen);
+  const opener = useQuickCreateOpener((s) => s.opener);
+  const setOpener = useQuickCreateOpener((s) => s.setOpener);
   const isDesktop = useMediaQuery(MD_QUERY);
   const actions = useQuickCreateActions().filter((action) => !action.mobileOnly);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
-  const [pos, setPos] = useState({ top: 0, right: 0 });
-  const menuOpen = open && isDesktop;
+  const [pos, setPos] = useState<{ top?: number; bottom?: number; right: number }>({
+    top: 0,
+    right: 0,
+  });
+  const menuOpen = open && isDesktop && opener === variant;
+  const fab = variant === 'fab';
 
   useLayoutEffect(() => {
     if (!menuOpen || !buttonRef.current) return;
     const rect = buttonRef.current.getBoundingClientRect();
-    setPos({ top: rect.bottom + 6, right: Math.max(8, window.innerWidth - rect.right) });
-  }, [menuOpen]);
+    const right = Math.max(8, window.innerWidth - rect.right);
+    // Nut noi o goc duoi: menu bung LEN tren nut; nut tren thanh tren: bung xuong.
+    setPos(
+      fab ? { bottom: window.innerHeight - rect.top + 8, right } : { top: rect.bottom + 6, right }
+    );
+  }, [menuOpen, fab]);
 
   // Mo menu thi dua focus vao muc dau — nguoi dung ban phim khoi phai Tab nguoc lai.
   useEffect(() => {
@@ -56,19 +76,27 @@ export function QuickCreateButton() {
       <button
         ref={buttonRef}
         type="button"
-        onClick={() => setOpen(!open)}
+        onClick={() => {
+          setOpener(variant);
+          setOpen(!menuOpen);
+        }}
         aria-label={t.toolbar.quickCreate}
         aria-expanded={menuOpen}
         aria-haspopup="menu"
         title={t.toolbar.quickCreate}
-        className={`hidden h-11 shrink-0 items-center gap-1.5 rounded-control bg-tr-primary px-3.5 text-sm font-semibold text-tr-on-primary shadow-sm transition hover:bg-tr-primary-hover active:scale-[0.98] fine:h-8 fine:px-3 md:flex ${focusRing}`}
+        className={
+          fab
+            ? `fixed right-8 bottom-8 z-nav-overlay hidden h-14 w-14 items-center justify-center rounded-modal bg-gradient-to-br from-tr-primary to-tr-primary-hover text-tr-on-primary shadow-lg shadow-tr-primary/40 transition-all duration-200 hover:scale-105 hover:shadow-xl hover:shadow-tr-primary/50 active:scale-95 md:flex print:hidden ${focusRing}`
+            : `hidden h-11 shrink-0 items-center gap-1.5 rounded-control bg-tr-primary px-3.5 text-sm font-semibold text-tr-on-primary shadow-sm transition hover:bg-tr-primary-hover active:scale-[0.98] fine:h-8 fine:px-3 md:flex ${focusRing}`
+        }
       >
         <Plus
-          size={16}
+          size={fab ? 26 : 16}
+          strokeWidth={fab ? 2.4 : 2}
           aria-hidden="true"
           className={`transition-transform duration-200 ${menuOpen ? 'rotate-45' : ''}`}
         />
-        <span>{t.toolbar.create}</span>
+        {!fab && <span>{t.toolbar.create}</span>}
       </button>
       {menuOpen &&
         createPortal(
@@ -95,7 +123,7 @@ export function QuickCreateButton() {
                 }
                 handleMenuKeyDown(event);
               }}
-              style={{ top: pos.top, right: pos.right }}
+              style={pos}
               className="tr-popover-shadow tr-anim-pop fixed z-nav-overlay w-60 overflow-hidden rounded-panel border border-tr-border bg-tr-panel py-1.5"
             >
               <MenuGroup label="Bán hàng" />
