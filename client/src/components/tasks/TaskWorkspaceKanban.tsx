@@ -1,4 +1,4 @@
-import { useMemo, useState, type KeyboardEvent, type MouseEvent } from 'react';
+import { useMemo, useState, type KeyboardEvent } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   DndContext,
@@ -23,6 +23,7 @@ import { invalidateCardViews } from '../../lib/queryKeys';
 import { useUiStore } from '../../stores/uiStore';
 import type { Priority, TaskRow } from '../../types';
 import { Button, focusRing } from '../common/ui';
+import { TouchMenuButton } from '../common/TouchMenuButton';
 import { CARD_STATUS_TONE } from './CardStatusControl';
 import { getDeadlinePresentation } from './TaskPresentation';
 import { splitByParent } from './taskHierarchy';
@@ -91,9 +92,11 @@ function ChildStatus({ task }: { task: TaskRow }) {
   return <>{useTaskStatuses().label(statusKeyOf(task))}</>;
 }
 
-/** Menu chuot phai + phim tat cua the (bo trong ban keo — DragOverlay). */
+/** Menu chuot phai / cham giu / nut "…" + phim tat cua the (bo trong ban keo — DragOverlay). */
 interface CardHandlers {
-  onContextMenu: (event: MouseEvent<HTMLElement>, task: TaskRow) => void;
+  /** `useContextMenu().bind`: chuot phai + cham giu 500ms (chi tay cam keo, than the thi khong). */
+  bind: ReturnType<typeof useTaskRowActions>['menu']['bind'];
+  openFrom: (anchor: HTMLElement, task: TaskRow) => void;
   onKeyDown: (event: KeyboardEvent<HTMLElement>, task: TaskRow) => void;
 }
 
@@ -116,13 +119,15 @@ function TaskCardContent({
   const deadline = getDeadlinePresentation(task.due_date, Boolean(task.is_done));
   return (
     <article
-      onContextMenu={handlers ? (event) => handlers.onContextMenu(event, task) : undefined}
+      {...handlers?.bind(task)}
       className="rounded-panel border border-tr-border bg-tr-panel p-3 shadow-sm transition hover:border-tr-primary/30 hover:shadow-md"
     >
       <div className="flex items-start gap-2">
         <button
           type="button"
           {...dragHandle}
+          /* Tay cam la noi keo (TouchSensor): khong dem gio cham giu mo menu o day. */
+          onPointerDown={(event) => event.stopPropagation()}
           className={`mt-0.5 cursor-grab rounded-control p-1 text-tr-muted hover:bg-tr-hover ${focusRing}`}
           aria-label={`Di chuyển ${task.title}`}
         >
@@ -143,6 +148,13 @@ function TaskCardContent({
             {task.customer_name ?? task.project_name ?? task.board_name}
           </span>
         </button>
+        {handlers && (
+          <TouchMenuButton
+            title={task.title}
+            onOpen={(anchor) => handlers.openFrom(anchor, task)}
+            className="-mt-2.5 -mr-2.5"
+          />
+        )}
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
         {task.due_date && (
@@ -317,7 +329,8 @@ export function TaskWorkspaceKanban({
     [sourceTasks, pendingDelete]
   );
   const handlers: CardHandlers = {
-    onContextMenu: actions.menu.onContextMenu,
+    bind: actions.menu.bind,
+    openFrom: actions.menu.openFrom,
     onKeyDown: (event, task) => {
       if (actions.menu.onKeyDown(event, task)) return;
       actions.onShortcut(event, task);
@@ -350,9 +363,10 @@ export function TaskWorkspaceKanban({
     <DndContext
       sensors={sensors}
       collisionDetection={closestCorners}
-      onDragStart={(event) =>
-        setActive(tasks.find((task) => `task-${task.id}` === event.active.id) ?? null)
-      }
+      onDragStart={(event) => {
+        actions.menu.cancelLongPress();
+        setActive(tasks.find((task) => `task-${task.id}` === event.active.id) ?? null);
+      }}
       onDragEnd={handleEnd}
       onDragCancel={() => setActive(null)}
     >

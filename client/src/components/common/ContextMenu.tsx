@@ -52,7 +52,13 @@ export type ContextMenuEntry =
   | { type: 'separator' }
   | { type: 'group'; label: string; items: ContextMenuItem[] };
 
-export type ContextMenuState<T> = { x: number; y: number; payload: T };
+export type ContextMenuState<T> = {
+  x: number;
+  y: number;
+  payload: T;
+  /** Mo tu nut "…": canh mep phai menu theo `x` (mep phai nut) neu du cho. */
+  alignEnd?: boolean;
+};
 
 const MARGIN = 8;
 
@@ -77,6 +83,14 @@ export function placeMenu(
     left: axis(point.x, size.width, viewport.width),
     top: axis(point.y, size.height, viewport.height),
   };
+}
+
+/**
+ * Diem bat dau theo truc ngang khi mo tu nut "…" (`alignEnd`): menu canh mep phai
+ * voi `x` (mep phai nut) neu khong tran le trai; khong thi giu `x` de placeMenu lo.
+ */
+export function anchoredStartX(x: number, width: number, alignEnd: boolean, margin = MARGIN) {
+  return alignEnd && x - width >= margin ? x - width : x;
 }
 
 /**
@@ -230,7 +244,19 @@ export function useContextMenu<T>() {
   /** Huy cham giu dang dem gio, vd khi mot cu chi khac (keo-tha) vua bat dau. */
   const cancelLongPress = useCallback(() => longPress.end(), [longPress]);
 
-  return { state, onContextMenu, onKeyDown, bind, cancelLongPress, close };
+  /**
+   * Mo menu tu mot nut hien (vd nut "…" tren man cam ung): menu nam ngay duoi
+   * nut, canh mep phai voi nut. Nut duoc focus truoc de dong menu xong focus ve nut.
+   */
+  const openFrom = useCallback((anchor: HTMLElement, payload: T) => {
+    if (anchor.matches('a[href],button,input,select,textarea,[tabindex]')) {
+      anchor.focus({ preventScroll: true });
+    }
+    const rect = anchor.getBoundingClientRect();
+    setState({ x: rect.right, y: rect.bottom, payload, alignEnd: true });
+  }, []);
+
+  return { state, onContextMenu, onKeyDown, bind, cancelLongPress, close, openFrom };
 }
 
 type FlatItem = { item: ContextMenuItem; index: number };
@@ -270,18 +296,29 @@ export function ContextMenu<T>({
 }) {
   if (!state) return null;
   const entries = typeof items === 'function' ? items(state.payload) : items;
-  return <OpenMenu x={state.x} y={state.y} onClose={onClose} label={label} entries={entries} />;
+  return (
+    <OpenMenu
+      x={state.x}
+      y={state.y}
+      alignEnd={state.alignEnd}
+      onClose={onClose}
+      label={label}
+      entries={entries}
+    />
+  );
 }
 
 function OpenMenu({
   x,
   y,
+  alignEnd = false,
   onClose,
   label,
   entries,
 }: {
   x: number;
   y: number;
+  alignEnd?: boolean;
   onClose: () => void;
   label: string;
   entries: ContextMenuEntry[];
@@ -304,14 +341,16 @@ function OpenMenu({
     const node = menuRef.current;
     if (!node) return;
     const rect = node.getBoundingClientRect();
+    // Canh phai theo nut khi du cho; khong thi de placeMenu tu dat nhu binh thuong.
+    const startX = anchoredStartX(x, rect.width, alignEnd);
     setPos(
       placeMenu(
-        { x, y },
+        { x: startX, y },
         { width: rect.width, height: rect.height },
         { width: window.innerWidth, height: window.innerHeight }
       )
     );
-  }, [x, y]);
+  }, [x, y, alignEnd]);
 
   useEffect(() => {
     const target = menuRef.current?.querySelector<HTMLElement>(

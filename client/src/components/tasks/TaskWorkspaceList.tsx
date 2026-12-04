@@ -576,6 +576,7 @@ export function TaskWorkspaceList({
                         onSelect={() => toggleOne(task.id)}
                         onComplete={() => actions.toggleDone(task)}
                         selectionMode={selected.size > 0}
+                        menu={actions.menu}
                       />
                     ))}
                   </div>

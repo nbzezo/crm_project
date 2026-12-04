@@ -1601,3 +1601,187 @@ test('them khach hang: tra MST bang AI roi chon truong de dien vao form', async 
   await expect(dialog.getByLabel('Quy mô')).toHaveValue('SME');
   await dialog.getByRole('button', { name: 'Hủy' }).click();
 });
+
+/* ---------- 1.52.0: inspector, menu chuot phai cua the co hoi, lenh ngu canh ⌘K ----------
+   Ca ba chi chay tren desktop: khung inspector can `(min-width: 1280px)` (dung bang
+   viewport Desktop Chrome), menu chuot phai can chuot, ⌘K + phim sua doi can ban phim. */
+
+/** Chi chu so: may chu chuan hoa ten khach hang kieu Title Case ("abc" -> "Abc"). */
+function uniqueSuffix(): string {
+  return `${Date.now()}${Math.floor(Math.random() * 1000)}`;
+}
+
+async function createCustomer(
+  request: import('@playwright/test').APIRequestContext,
+  name: string
+): Promise<{ id: number }> {
+  const response = await request.post('/api/customers', { data: { name } });
+  expect(response.ok()).toBeTruthy();
+  return (await response.json()) as { id: number };
+}
+
+test('inspector khach hang: Space mo khung neo, Esc tra focus, Ctrl+Alt+I tat/bat', async ({
+  page,
+  request,
+}, testInfo) => {
+  test.skip(isMobile(testInfo), 'Khung inspector chi co tu 1280px');
+  const name = `E2E Inspector ${uniqueSuffix()}`;
+  const customer = await createCustomer(request, name);
+
+  try {
+    await page.goto('/customers');
+    const row = page.locator(`tr[data-customer-id="${customer.id}"]`);
+    await expect(row).toBeVisible();
+    await expect(row).toHaveAttribute('aria-selected', 'false');
+
+    /* Dong dung roving tabindex: focus thang vao dong roi Space mo khung xem nhanh. */
+    await row.focus();
+    await page.keyboard.press('Space');
+    const pane = page.getByRole('region', { name: new RegExp(escapeRegex(name)) });
+    await expect(pane).toBeVisible();
+    await expect(row).toHaveAttribute('aria-selected', 'true');
+    // Khung NEO, khong modal: khong co dialog nao mo.
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+
+    await page.keyboard.press('Escape');
+    await expect(pane).toHaveCount(0);
+    await expect(row).toBeFocused();
+    await expect(row).toHaveAttribute('aria-selected', 'false');
+
+    /* Ctrl+Alt+I (⌥⌘I tren Mac) tat che do inspector: bam ten khach hang mo ngan
+       keo modal nhu truoc 1.52.0, khong mo khung neo. */
+    await page.keyboard.press('Control+Alt+KeyI');
+    await expect
+      .poll(() => page.evaluate(() => localStorage.getItem('workflow-inspector-enabled')))
+      .toBe('0');
+    await row.getByRole('button', { name, exact: true }).click();
+    const drawer = page.getByRole('dialog', { name: new RegExp(escapeRegex(name)) });
+    await expect(drawer).toBeVisible();
+    await expect(pane).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await expect(drawer).toHaveCount(0);
+
+    // Bat lai: bam ten lai mo khung neo.
+    await page.keyboard.press('Control+Alt+KeyI');
+    await expect
+      .poll(() => page.evaluate(() => localStorage.getItem('workflow-inspector-enabled')))
+      .toBe('1');
+    await row.getByRole('button', { name, exact: true }).click();
+    await expect(pane).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  } finally {
+    await page.evaluate(() => localStorage.removeItem('workflow-inspector-enabled'));
+  }
+});
+
+test('menu chuot phai tren the co hoi: Esc dong, chuyen giai doan ke tiep va chon giai doan', async ({
+  page,
+  request,
+}, testInfo) => {
+  test.skip(isMobile(testInfo), 'Menu chuot phai can chuot; cam ung co bai rieng');
+  const suffix = uniqueSuffix();
+  const customer = await createCustomer(request, `E2E Menu KH ${suffix}`);
+  const title = `E2E Menu Deal ${suffix}`;
+  /* Tiem nang -> Dang tiep can -> Dang trao doi: ca hai buoc deu khong co cong BANT
+     (mac dinh chi Gui bao gia >= 7 va Dam phan >= 9) nen khong mo hop thoai nao. */
+  const dealResponse = await request.post('/api/deals', {
+    data: { customer_id: customer.id, title, stage: 'lead' },
+  });
+  expect(dealResponse.ok()).toBeTruthy();
+  const deal = (await dealResponse.json()) as { id: number; stage: string };
+  expect(deal.stage).toBe('lead');
+  const stageOf = async () => {
+    const response = await request.get(`/api/deals/${deal.id}`);
+    return ((await response.json()) as { stage: string }).stage;
+  };
+
+  await page.goto('/pipeline');
+  const card = page.locator(`[data-deal-id="${deal.id}"]`);
+  await expect(card).toBeVisible();
+
+  const menu = page.getByRole('menu');
+  await card.click({ button: 'right' });
+  await expect(menu).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(menu).toHaveCount(0);
+
+  await card.click({ button: 'right' });
+  await expect(menu).toBeVisible();
+  await menu.getByRole('menuitem', { name: /Chuyển sang giai đoạn kế tiếp/ }).click();
+  await expect(menu).toHaveCount(0);
+  await expect.poll(stageOf).toBe('approaching');
+  /* Menu dung ban sao co hoi luc mo: doi bang tai lai (the sang cot moi) roi moi mo
+     lai, neu khong nhom giai doan van danh dau giai doan cu. */
+  await expect(
+    page.locator(`[data-deal-column="approaching"] [data-deal-id="${deal.id}"]`)
+  ).toBeVisible();
+
+  /* Nhom "Chuyển giai đoạn": giai doan hien tai la menuitemradio dang chon va bi khoa. */
+  await card.click({ button: 'right' });
+  await expect(menu).toBeVisible();
+  const stageGroup = menu.getByRole('group', { name: 'Chuyển giai đoạn' });
+  await expect(stageGroup.getByRole('menuitemradio', { name: /Đang tiếp cận/ })).toHaveAttribute(
+    'aria-checked',
+    'true'
+  );
+  await stageGroup.getByRole('menuitemradio', { name: /Đang trao đổi/ }).click();
+  await expect(menu).toHaveCount(0);
+  await expect.poll(stageOf).toBe('discussing');
+  await expect(
+    page.locator(`[data-deal-column="discussing"] [data-deal-id="${deal.id}"]`)
+  ).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
+test('lenh ngu canh Ctrl+K: Ctrl+Enter tao viec gan khach hang, Alt+Enter dien san cau hoi AI', async ({
+  page,
+  request,
+}, testInfo) => {
+  test.skip(isMobile(testInfo), 'Phim tat Ctrl/Alt+Enter can ban phim vat ly');
+  const name = `E2E Palette ${uniqueSuffix()}`;
+  await createCustomer(request, name);
+  const aiCalls: string[] = [];
+  page.on('request', (req) => {
+    if (req.method() === 'POST' && /\/api\/ai\/(ask|chats)/.test(req.url()))
+      aiCalls.push(req.url());
+  });
+
+  const openPaletteWith = async () => {
+    await page.keyboard.press('Control+K');
+    const palette = page.getByRole('dialog', { name: 'Tìm thẻ, khách hàng, cơ hội…' });
+    await expect(palette).toBeVisible();
+    await palette.getByRole('textbox').fill(name);
+    /* Nhom lenh "Thao tác với «tên»" chi hien khi ket qua dau tien la khach hang nay. */
+    await expect(palette.getByText(`Thao tác với «${name}»`)).toBeVisible();
+    return palette;
+  };
+
+  let palette = await openPaletteWith();
+  await expect(palette.getByText(`Tạo việc cho «${name}»`)).toBeVisible();
+  /* Tai khoan e2e la quan tri he thong (co ai:read) nen lenh hoi AI luon hien; neu
+     khong co quyen, SearchBox an lenh va Alt+Enter khong lam gi. */
+  await expect(palette.getByText(`Hỏi trợ lý AI về «${name}»`)).toBeVisible();
+  await page.keyboard.press('Control+Enter');
+  await expect(palette).toHaveCount(0);
+  const taskDialog = page.getByRole('dialog', { name: 'Tạo công việc' });
+  await expect(taskDialog).toBeVisible();
+  await expect(taskDialog).toContainText(`Khách hàng: ${name}`);
+  await taskDialog.getByRole('button', { name: 'Hủy' }).click();
+  await expect(taskDialog).toHaveCount(0);
+
+  palette = await openPaletteWith();
+  await page.keyboard.press('Alt+Enter');
+  await expect(palette).toHaveCount(0);
+  const assistant = page.getByRole('dialog', { name: 'Trợ lý AI' });
+  await expect(assistant).toBeVisible();
+  const composer = assistant.getByLabel('Câu hỏi cho trợ lý');
+  await expect(composer).toHaveValue(new RegExp(escapeRegex(`«${name}»`)));
+  await expect(composer).toBeFocused();
+  /* Chi DIEN san, khong tu gui: gui thi o nhap bi xoa va co POST /api/ai/ask (hoac
+     tao cuoc tro chuyen). Doi qua mot nhip de request neu co kip di. */
+  await page.waitForTimeout(500);
+  expect(aiCalls).toEqual([]);
+  await expect(composer).toHaveValue(new RegExp(escapeRegex(`«${name}»`)));
+  await assistant.getByRole('button', { name: 'Đóng trợ lý' }).click();
+  await expect(assistant).toBeHidden();
+});
