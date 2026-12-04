@@ -135,7 +135,9 @@ export function useContextMenu<T>() {
     createLongPress({
       onLongPress: (point) => {
         const target = pressTarget.current;
-        if (!target) return;
+        /* Phan tu da bi thay trong luc dem gio (vd the co hoi chuyen sang trang
+           thai keo cua dnd-kit) thi khong mo menu giua chung cu chi keo. */
+        if (!target?.element.isConnected) return;
         // Bo vung boi chu iOS co the da bat dau truoc khi CSS kip chan.
         window.getSelection()?.removeAllRanges();
         openFor(target.element, target.payload, point);
@@ -225,7 +227,10 @@ export function useContextMenu<T>() {
     return () => window.removeEventListener('scroll', onScroll, true);
   }, [longPress]);
 
-  return { state, onContextMenu, onKeyDown, bind, close };
+  /** Huy cham giu dang dem gio, vd khi mot cu chi khac (keo-tha) vua bat dau. */
+  const cancelLongPress = useCallback(() => longPress.end(), [longPress]);
+
+  return { state, onContextMenu, onKeyDown, bind, cancelLongPress, close };
 }
 
 type FlatItem = { item: ContextMenuItem; index: number };

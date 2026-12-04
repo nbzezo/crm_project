@@ -395,7 +395,8 @@ function DrawerContacts({ customer }: { customer: CustomerFull }) {
                   </p>
                 )}
               </div>
-              <div className="flex shrink-0 flex-col items-end text-xs">
+              {/* leading-6: hai lien ket xep chong, moi cai cao 24px (WCAG 2.5.8). */}
+              <div className="flex shrink-0 flex-col items-end text-xs leading-6">
                 {contact.phone && (
                   <a className="text-tr-primary hover:underline" href={`tel:${contact.phone}`}>
                     {contact.phone}

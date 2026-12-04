@@ -646,6 +646,7 @@ export function CardModal({
                   ))}
                   <button
                     onClick={labelPop.toggle}
+                    aria-label="Thêm nhãn"
                     className="flex h-7 w-7 items-center justify-center rounded-control bg-tr-hover text-tr-subtle transition hover:bg-tr-hover-strong"
                   >
                     <Plus size={14} />

@@ -470,8 +470,14 @@ export function TaskWorkspaceList({
     if (actions.menu.onKeyDown(event, task)) return;
     // Phim tren nut/o nhap ben trong dong giu hanh vi rieng cua chung.
     if (event.target !== event.currentTarget) return;
-    if (actions.onShortcut(event, task)) return;
     const index = flatTasks.findIndex((item) => item.id === task.id);
+    if (actions.onShortcut(event, task)) {
+      // Xoa: dong bien mat, focus sang dong ke (hoac dong truoc neu la dong cuoi).
+      const neighbor = flatTasks[index + 1] ?? flatTasks[index - 1];
+      if (neighbor && /^(Delete|Backspace)$/.test(event.key))
+        requestAnimationFrame(() => focusRow(neighbor.id));
+      return;
+    }
     const next = rowMoveIndex(event.key, index, flatTasks.length);
     if (next !== null) {
       event.preventDefault();
@@ -721,7 +727,7 @@ export function TaskWorkspaceList({
                           aria-selected={rowSelected}
                           onKeyDown={(event) => onRowKeyDown(event, task)}
                           onContextMenu={(event) => actions.menu.onContextMenu(event, task)}
-                          className={`group h-11 outline-none ${
+                          className={`group h-11 outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--tr-primary)] ${
                             rowSelected
                               ? 'bg-tr-primary/10'
                               : `hover:bg-tr-hover ${depth > 0 ? 'bg-[color-mix(in_srgb,var(--tr-panel),var(--tr-text)_9%)]' : ''}`
@@ -730,7 +736,7 @@ export function TaskWorkspaceList({
                           {/* Vach chinh ben trai (dong dang xem) + vong focus cua DONG ve tren o
                             dau: o dinh `sticky` co nen duc nen che outline cua <tr>. */}
                           <td
-                            className={`sticky left-0 z-10 border-b border-tr-border ${stickyBg} p-0 ${rowSelected ? 'shadow-[inset_3px_0_0_var(--tr-primary)]' : ''} group-focus-visible:shadow-[inset_0_0_0_2px_var(--tr-primary)]`}
+                            className={`sticky left-0 z-10 border-b border-tr-border ${stickyBg} p-0 ${rowSelected ? 'shadow-[inset_3px_0_0_var(--tr-primary)]' : ''} group-focus-visible:shadow-[inset_3px_0_0_var(--tr-primary),inset_0_2px_0_var(--tr-primary),inset_0_-2px_0_var(--tr-primary)]`}
                           >
                             {/* O chon hang loat (VUONG) chi hien khi re chuot/focus vao dong hoac
                               khi da chon it nhat mot dong — truoc day no nam sat o "hoan

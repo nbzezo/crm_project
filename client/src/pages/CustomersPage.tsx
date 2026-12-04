@@ -725,10 +725,12 @@ function CustomerTable({
         <caption className="sr-only">Danh sách khách hàng và các tín hiệu cần chăm sóc</caption>
         <thead className="sticky top-0 z-10 bg-tr-surface text-left text-xs text-tr-subtle shadow-[0_1px_0_var(--tr-border)]">
           <tr>
-            <th scope="col" className="w-[22%] px-4 py-3">
+            {/* Cot ten khong dat % — no nhan phan rong con lai sau cot thao tac co
+                dinh (de nguyen thi phan du do roi vao cot thao tac). */}
+            <th scope="col" className="px-4 py-3">
               Khách hàng
             </th>
-            <th scope="col" className="w-[9%] px-3 py-3">
+            <th scope="col" className={`${compact ? 'w-[14%]' : 'w-[11%]'} px-3 py-3`}>
               Trạng thái
             </th>
             {!compact && (
@@ -736,23 +738,23 @@ function CustomerTable({
                 Sức khỏe
               </th>
             )}
-            <th scope="col" className="w-[10%] px-3 py-3 text-right">
+            <th scope="col" className={`${compact ? 'w-[15%]' : 'w-[10%]'} px-3 py-3 text-right`}>
               Cơ hội
             </th>
-            <th scope="col" className="w-[8%] px-3 py-3 text-right">
+            <th scope="col" className={`${compact ? 'w-[12%]' : 'w-[8%]'} px-3 py-3 text-right`}>
               Công việc
             </th>
             {!compact && (
-              <th scope="col" className="w-[11%] px-3 py-3">
+              <th scope="col" className="w-[10%] px-3 py-3">
                 Tương tác cuối
               </th>
             )}
             {!compact && (
-              <th scope="col" className="w-[16%] px-3 py-3">
+              <th scope="col" className="w-[14%] px-3 py-3">
                 Việc tiếp theo
               </th>
             )}
-            <th scope="col" className="w-[9%] px-3 py-3 text-right">
+            <th scope="col" className={`${compact ? 'w-[12%]' : 'w-[9%]'} px-3 py-3 text-right`}>
               Đã chốt
             </th>
             {/* Rong co dinh: ba nut 32px. Theo % (4%) cot bi ep, nut chi con ~14px. */}
