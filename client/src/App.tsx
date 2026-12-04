@@ -18,6 +18,7 @@ import { EmptyState } from './components/common/ui';
 import { t } from './i18n/vi';
 import { useViewportInsets } from './lib/useViewportInsets';
 import { useCrmConfigLoader } from './lib/crmConfig';
+import { useInspectorShortcut } from './lib/inspector';
 
 const CardModal = lazy(() =>
   import('./components/kanban/CardModal').then((module) => ({ default: module.CardModal }))
@@ -38,6 +39,7 @@ export default function App() {
   useRouteViewport(mainRef);
   useViewportInsets();
   useLockTriggers();
+  useInspectorShortcut();
   /* Danh muc va pipeline la du lieu cau hinh (1.24.0): cho nap xong roi moi ve trang,
      de nhan hien thi o moi noi la ban moi nhat ngay lan ve dau. */
   const configReady = useCrmConfigLoader();

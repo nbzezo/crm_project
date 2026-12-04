@@ -30,3 +30,6 @@ export function useMediaQuery(query: string): boolean {
 export const LG_QUERY = '(min-width: 1024px)';
 export const MD_QUERY = '(min-width: 768px)';
 export const COARSE_QUERY = '(pointer: coarse)';
+
+/** Tu moc nay cac trang danh sach mo chi tiet trong khung inspector canh bang. */
+export const INSPECTOR_QUERY = '(min-width: 1280px)';

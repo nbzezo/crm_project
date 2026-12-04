@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { api } from '../api/client';
 import { LG_QUERY, useMediaQuery } from '../lib/useMediaQuery';
+import { useInspectorMode } from '../lib/inspector';
 import { CustomerDrawer } from '../components/crm/CustomerDrawer';
 import {
   ContextMenu,
@@ -79,10 +80,6 @@ const DealForm = lazy(() =>
 
 type SortKey = 'name' | 'attention' | 'last-activity' | 'opportunities' | 'won';
 
-/* Tu 1280px "xem nhanh" neo thanh khung inspector canh bang (khong modal) thay vi
-   ngan keo phu len trang — du cho de bang va khung cung hien. */
-const INSPECTOR_QUERY = '(min-width: 1280px)';
-
 type RowMenu = ReturnType<typeof useContextMenu<Customer>>;
 
 const SMART_VIEWS: { value: CustomerSmartView; label: string }[] = [
@@ -112,7 +109,7 @@ const SMART_VIEW_COUNT: Record<
 
 export default function CustomersPage() {
   const isWide = useMediaQuery(LG_QUERY);
-  const docked = useMediaQuery(INSPECTOR_QUERY);
+  const docked = useInspectorMode();
   const navigate = useNavigate();
   const rowMenu = useContextMenu<Customer>();
   const queryClient = useQueryClient();
