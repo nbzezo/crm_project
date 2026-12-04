@@ -1369,8 +1369,14 @@ select.tr-field-control {
 }
 
 /* ---------- Hieu ung dung chung ---------- */
+/* Lop nay nam ngoai @layer nen thang moi tien ich Tailwind. Truoc 1.52.0 no ghi de
+   thang `box-shadow`, lam `ring-*` tren the (vien khi re chuot, vien do the bi chan)
+   khong bao gio hien. Gio ghep bong the vao cung chuoi bien ma Tailwind dung cho
+   ring/shadow, nen `ring-*` va bong the cung hien. */
 .tr-card-shadow {
-  box-shadow: var(--tr-card-shadow);
+  box-shadow:
+    var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000),
+    var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tr-card-shadow);
 }
 .tr-popover-shadow {
   box-shadow: var(--tr-popover-shadow);

@@ -1,3 +1,4 @@
+import { useDndMonitor } from '@dnd-kit/core';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { STALE_DAYS } from '@workflow/contracts';
@@ -78,7 +79,6 @@ export function dealMenuEntries(deal: Deal, actions: DealCardActions): ContextMe
   entries.push({
     label: t.contextMenu.openDetail,
     icon: ExternalLink,
-    shortcut: onInspect ? undefined : 'Enter',
     onSelect: onOpen,
   });
   if (onMoveStage) {
@@ -173,6 +173,10 @@ export function SortableDealCard({
     data: { type: 'deal', dealId: deal.id, stage: deal.stage },
   });
   const menu = useContextMenu<Deal>();
+  /* Cam ung: TouchSensor bat keo sau 200ms, som hon cham giu 500ms mo menu. Keo da
+     bat dau thi huy cham giu de menu khong bat len giua luc dang keo. Android van mo
+     menu qua su kien contextmenu goc; iOS chi co keo (bam the de mo chi tiet). */
+  useDndMonitor({ onDragStart: () => menu.cancelLongPress() });
 
   if (isDragging) {
     return (
@@ -245,7 +249,7 @@ export function SortableDealCard({
         data-deal-id={deal.id}
         aria-current={selected ? 'true' : undefined}
         onClick={onClick}
-        onContextMenu={(event) => menu.onContextMenu(event, deal)}
+        {...menu.bind(deal)}
         onKeyDown={(event) => {
           // Shift+F10 / phim ContextMenu mo menu truoc khi dnd-kit doc phim.
           if (menu.onKeyDown(event, deal)) return;
