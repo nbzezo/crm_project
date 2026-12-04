@@ -18,6 +18,24 @@ export const APP_UPDATED_AT = '2026-12-04';
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    version: '1.52.0',
+    date: '2026-12-04',
+    title: 'Khung chi tiết, menu chuột phải và thanh công cụ hợp nhất kiểu macOS',
+    changes: [
+      'Khung chi tiết bên phải (từ màn 1280px) có thêm ở Kanban Cơ hội và danh sách Công việc, giống trang Khách hàng: bấm một thẻ hoặc dòng để xem và sửa nhanh mà không rời trang. Phím ↑↓ chuyển mục, Space mở hoặc đóng khung, Esc đóng. Bấm ⌥⌘I (Ctrl Alt I trên Windows) để bật hoặc tắt khung ở cả ba trang.',
+      'Tên trang, mô tả và nút chuyển chế độ xem của Tổng quan, Công việc, Khách hàng, Cơ hội và Doanh thu nằm gọn trên thanh công cụ trên cùng khi màn hình rộng, nội dung bắt đầu cao hơn.',
+      'Menu chuột phải trên thẻ cơ hội có thêm "Chuyển sang giai đoạn kế tiếp" (⌘→), "Tạo việc tiếp theo" (⌥T) và "Đánh dấu thua"; "Sao chép liên kết" có phím ⌘L. Trên Windows dùng Ctrl thay cho ⌘ và Alt thay cho ⌥.',
+      'Menu chuột phải trên dòng và thẻ Công việc: mở, hoàn thành, đổi ưu tiên, đổi hạn (hôm nay, ngày mai, tuần sau, bỏ hạn), theo dõi, sao chép liên kết, xóa có hoàn tác. Phím tắt: ⌘↵ hoàn thành, ⌘L sao chép liên kết, Delete xóa.',
+      'Trên điện thoại, bấm giữ một khách hàng trong danh sách để mở menu thao tác nhanh.',
+      'Tìm nhanh ⌘K: khi đang trỏ vào một khách hàng hoặc cơ hội, ⌘↵ tạo việc gắn sẵn với nó, ⌥↵ mở trợ lý AI với câu hỏi về nó (chưa gửi để bạn sửa trước). Enter trong ô tìm kiếm mở kết quả đầu tiên. Có thêm lệnh ẩn/hiện khung chi tiết.',
+      'Bảng Khách hàng: dòng xen kẽ màu, dòng đang xem tô đặc màu nhấn chữ trắng. Thanh lọc nhanh dạng nút phân đoạn; ô trạng thái chỉ còn các trạng thái hợp tác không trùng với nút lọc.',
+      'Thanh bên: số đếm chuyển sang chữ xám nhỏ kiểu macOS thay cho huy hiệu xanh đặc.',
+      'Công việc: tab phạm vi không còn bị hai nút menu che ở màn hẹp và giao diện Đơn sắc; liên kết sao chép mở thẳng đúng công việc.',
+      'Dễ bấm hơn: số ngày và liên kết "+N lịch khác" trên Lịch, nút thao tác trên bảng Khách hàng, số điện thoại và email trong khung chi tiết đều có vùng bấm tối thiểu 24px.',
+      'Viền xanh khi trỏ chuột và viền đỏ của cơ hội bị chặn trên thẻ Kanban hiện lại đúng.',
+    ],
+  },
+  {
     version: '1.51.0',
     date: '2026-12-04',
     title: 'Hoàn thiện giao diện lai macOS: thanh công cụ, Công việc, Kanban, Khách hàng',
