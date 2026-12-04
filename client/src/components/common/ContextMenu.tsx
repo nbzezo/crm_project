@@ -372,7 +372,11 @@ function OpenMenu({
     const onPointerDown = (event: PointerEvent) => {
       if (!inside(event.target)) closeRef.current();
     };
+    /* Bam phai lam the nhan focus; trinh duyet cuon cot vai px de lo the (scroll-margin)
+       NGAY SAU khi menu mo — cu cuon do khong phai nguoi dung, bo qua trong 400ms dau. */
+    const openedAt = performance.now();
     const onScroll = (event: Event) => {
+      if (performance.now() - openedAt < 400) return;
       if (!inside(event.target)) closeRef.current();
     };
     const onDismiss = () => closeRef.current();

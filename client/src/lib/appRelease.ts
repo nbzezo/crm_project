@@ -18,6 +18,14 @@ export const APP_UPDATED_AT = '2026-12-04';
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
+    version: '1.52.2',
+    date: '2026-12-04',
+    title: 'Sửa menu chuột phải tự đóng trên cột dài',
+    changes: [
+      'Sửa lỗi bấm chuột phải vào thẻ cơ hội hoặc công việc trong một cột đủ dài để cuộn thì menu vừa hiện đã tự đóng.',
+    ],
+  },
+  {
     version: '1.52.1',
     date: '2026-12-04',
     title: 'Nút Tạo nhanh tự ẩn khi cuộn, menu "…" cho màn hình cảm ứng',
