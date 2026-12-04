@@ -14,12 +14,12 @@ export interface ReleaseNote {
  * một nguồn. Khi phát hành, cập nhật ngày và thêm ghi chú mới ở đầu danh sách.
  */
 export const APP_VERSION = clientPackage.version;
-export const APP_UPDATED_AT = '2026-12-03';
+export const APP_UPDATED_AT = '2026-12-04';
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
   {
     version: '1.51.0',
-    date: '2026-12-03',
+    date: '2026-12-04',
     title: 'Hoàn thiện giao diện lai macOS: thanh công cụ, Công việc, Kanban, Khách hàng',
     changes: [
       'Thanh trên cùng gọn hơn: nút nổi "Tạo nhanh" ở góc màn hình được thay bằng nút "Tạo" cạnh ô tìm kiếm (trên điện thoại vẫn ở thanh tab dưới). Nhạc, Ghi nhanh, Hướng dẫn, Cài đặt và Khóa màn hình gom vào nút "…"; nút nhạc chỉ hiện khi đang phát.',
