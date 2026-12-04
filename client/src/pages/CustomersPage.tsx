@@ -318,6 +318,7 @@ export default function CustomersPage() {
   return (
     <PageShell width="wide" spacing="none">
       <PageHeader
+        toolbar
         title="Khách hàng"
         description="Các tổ chức loại Khách hàng đang tham gia CRM, cơ hội và hoạt động chăm sóc"
         className="mb-5"

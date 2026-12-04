@@ -14,6 +14,7 @@ import { usePermissionCheck } from '../../lib/permissions';
 import { topbarIconButton } from './topbarStyles';
 import { QuickCreateButton } from './QuickCreateButton';
 import { TopbarMoreMenu } from './TopbarMoreMenu';
+import { usePageToolbarStore } from './pageToolbar';
 
 /** Vach ngan nhom nut tren thanh tren (chi hien tu md). */
 function TopbarDivider() {
@@ -28,6 +29,9 @@ export function Topbar({ title }: { title: string }) {
   const openQuickNotesBoard = useUiStore((s) => s.openQuickNotesBoard);
   const canReadNotes = usePermissionCheck()('notes:read');
   const [moreAnchor, setMoreAnchor] = useState<HTMLButtonElement | null>(null);
+  const setToolbarSlot = usePageToolbarStore((s) => s.setSlot);
+  /* Trang dang dua tieu de + thao tac len thanh tren (xl+, xem pageToolbar.ts). */
+  const toolbarFilled = usePageToolbarStore((s) => s.users > 0);
 
   return (
     <header className="tr-topbar flex h-14 shrink-0 items-center gap-1 border-b border-tr-border/70 bg-transparent px-2.5 sm:gap-2 sm:px-5">
@@ -51,14 +55,27 @@ export function Topbar({ title }: { title: string }) {
         </span>
       </Link>
 
+      {/* O thanh cong cu hop nhat (1.52.0): PageHeader `toolbar` portal tieu de, mo ta
+          va thao tac chinh vao day tu xl. Rong thi an han (khong de lai khoang gap). */}
+      <div
+        ref={setToolbarSlot}
+        className="tr-toolbar-slot hidden min-w-0 flex-1 items-center gap-3 border-l border-tr-border/70 pl-3 xl:ml-2 xl:flex xl:empty:hidden"
+      />
+
       <span className="min-w-0 flex-1 truncate text-lg font-bold tracking-[-0.02em] text-tr-text md:hidden">
         {title}
       </span>
 
       {/* O tim kiem an tren dien thoai: khong chia flex-1 voi tieu de, keo tieu de bi cat ("Tổng q…"). */}
       {/* Nut "Tạo" nam sat ben phai o tim kiem (tu md) — thay nut noi o goc phai duoi. */}
-      <div className="min-w-0 md:ml-1 md:flex md:flex-1 md:items-center md:gap-2">
-        <SearchBox />
+      {/* Khi o thanh cong cu dang dung: o tim kiem ve be rong co dinh, nhuong cho cho
+          tieu de; bam van mo bang lenh Ctrl/⌘+K nhu cu. */}
+      <div
+        className={`min-w-0 md:ml-1 md:flex md:flex-1 md:items-center md:gap-2 ${toolbarFilled ? 'xl:flex-none' : ''}`}
+      >
+        <div className={`min-w-0 md:w-full md:max-w-lg ${toolbarFilled ? 'xl:w-56 2xl:w-72' : ''}`}>
+          <SearchBox />
+        </div>
         <QuickCreateButton />
       </div>
       <button

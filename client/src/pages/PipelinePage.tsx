@@ -457,6 +457,7 @@ export default function PipelinePage() {
       className={`flex flex-col pb-4 ${view === 'board' ? 'h-full' : 'md:h-full'}`}
     >
       <PageHeader
+        toolbar
         title={t.nav.pipeline}
         description="Theo dõi cơ hội bán hàng theo từng giai đoạn."
         actions={
@@ -483,7 +484,7 @@ export default function PipelinePage() {
           </div>
         }
       />
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 pt-4">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 pt-4 xl:pt-0">
         <div className="flex flex-wrap items-stretch gap-2 max-md:w-full">
           <Metric label="Cơ hội đang mở" value={String(openTotal.count)} />
           {/* Dang RUT GON, khong phai day du: chan moi cot Kanban ngay ben duoi cung

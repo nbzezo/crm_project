@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Activity,
@@ -29,7 +30,8 @@ import { Combobox } from '../common/Combobox';
 import { LoadMoreSentinel } from '../common/LoadMoreSentinel';
 import { useTaskCounts } from '../../hooks/useTaskCounts';
 import { Popover, usePopover } from '../common/Popover';
-import { PAGE_TITLE_CLASS, PageShell } from '../common/PageShell';
+import { PAGE_TITLE_CLASS, PageShell, ToolbarHeading } from '../common/PageShell';
+import { usePageToolbar } from '../layout/pageToolbar';
 import {
   AddButton,
   Button,
@@ -568,6 +570,60 @@ export function TasksWorkspace() {
   };
   const filterCount = countActiveTaskFilters(filters);
   useCardDeepLink();
+  const toolbarTarget = usePageToolbar();
+  const pageTitle =
+    scope === 'activity'
+      ? 'Hoạt động công việc'
+      : scope === 'completed'
+        ? 'Công việc hoàn thành'
+        : scope === 'watching'
+          ? 'Đang theo dõi'
+          : scope === 'created'
+            ? 'Tôi đã tạo'
+            : scope === 'assigned'
+              ? 'Được giao cho tôi'
+              : scope === 'all'
+                ? 'Tất cả công việc'
+                : 'Công việc';
+  const pageSubtitle =
+    scope === 'activity'
+      ? 'Dòng thời gian thay đổi trên các công việc bạn có quyền xem'
+      : progress
+        ? `Đang tải ${progress.loaded.toLocaleString('vi-VN')} / ${progress.total.toLocaleString('vi-VN')} công việc`
+        : `${isLoading ? 'Đang tải' : tasks.length} công việc`;
+  const pageActions = (
+    <>
+      {scope !== 'activity' && (
+        <Segmented
+          label="Kiểu hiển thị công việc"
+          value={mode}
+          onChange={setMode}
+          options={[
+            {
+              value: 'list',
+              label: 'Danh sách',
+              icon: <List size={16} aria-hidden="true" />,
+            },
+            {
+              value: 'kanban',
+              label: 'Kanban',
+              icon: <KanbanSquare size={16} aria-hidden="true" />,
+            },
+            {
+              value: 'calendar',
+              label: 'Lịch',
+              icon: <CalendarDays size={16} aria-hidden="true" />,
+            },
+          ]}
+        />
+      )}
+      <AddButton
+        label="Thêm công việc"
+        aria-expanded={adding}
+        onClick={() => setAdding((value) => !value)}
+      />
+    </>
+  );
 
   return (
     <PageShell width="default" spacing="none" className="!p-0">
@@ -576,86 +632,47 @@ export function TasksWorkspace() {
           className="flex min-w-0 flex-1 flex-col overflow-hidden"
           aria-label="Nội dung công việc"
         >
-          <header className="shrink-0 border-b border-tr-border bg-tr-panel">
-            <div className="flex min-h-14 flex-wrap items-center justify-between gap-3 px-3 lg:px-5">
-              <div className="flex min-w-0 items-center gap-2">
-                <select
-                  value={scope}
-                  onChange={(event) => applyScope(event.target.value as TaskScope)}
-                  aria-label="Phạm vi công việc"
-                  className="tr-field-control min-h-11 max-w-[15rem] truncate rounded-control border border-tr-border bg-tr-panel px-2 text-base font-semibold text-tr-text lg:hidden"
-                >
-                  <option value="owned">Đang mở</option>
-                  <option value="assigned">Được giao cho tôi</option>
-                  <option value="created">Tôi đã tạo</option>
-                  <option value="watching">Đang theo dõi</option>
-                  <option value="completed">Công việc hoàn thành</option>
-                  <option value="activity">Hoạt động công việc</option>
-                  <option value="all">Tất cả công việc</option>
-                </select>
-                <div className="min-w-0">
-                  {/* sr-only (khong phai `hidden`) duoi lg: header mobile da du cho, nhung
+          {/* Tu xl (1.52.0): tieu de, so viec, che do xem va nut Them len thanh tren
+              (thanh cong cu hop nhat); khoi header nay chi con duoi xl. */}
+          {toolbarTarget ? (
+            createPortal(
+              <ToolbarHeading title={pageTitle} description={pageSubtitle} actions={pageActions} />,
+              toolbarTarget
+            )
+          ) : (
+            <header className="shrink-0 border-b border-tr-border bg-tr-panel">
+              <div className="flex min-h-14 flex-wrap items-center justify-between gap-3 px-3 lg:px-5">
+                <div className="flex min-w-0 items-center gap-2">
+                  <select
+                    value={scope}
+                    onChange={(event) => applyScope(event.target.value as TaskScope)}
+                    aria-label="Phạm vi công việc"
+                    className="tr-field-control min-h-11 max-w-[15rem] truncate rounded-control border border-tr-border bg-tr-panel px-2 text-base font-semibold text-tr-text lg:hidden"
+                  >
+                    <option value="owned">Đang mở</option>
+                    <option value="assigned">Được giao cho tôi</option>
+                    <option value="created">Tôi đã tạo</option>
+                    <option value="watching">Đang theo dõi</option>
+                    <option value="completed">Công việc hoàn thành</option>
+                    <option value="activity">Hoạt động công việc</option>
+                    <option value="all">Tất cả công việc</option>
+                  </select>
+                  <div className="min-w-0">
+                    {/* sr-only (khong phai `hidden`) duoi lg: header mobile da du cho, nhung
                       trang van can mot <h1> cho trinh doc man hinh va dieu huong theo
                       tieu de — App chi chen h1 du phong khi route khong khai visibleHeading. */}
-                  <h1 className={`${PAGE_TITLE_CLASS} truncate max-lg:sr-only`}>
-                    {scope === 'activity'
-                      ? 'Hoạt động công việc'
-                      : scope === 'completed'
-                        ? 'Công việc hoàn thành'
-                        : scope === 'watching'
-                          ? 'Đang theo dõi'
-                          : scope === 'created'
-                            ? 'Tôi đã tạo'
-                            : scope === 'assigned'
-                              ? 'Được giao cho tôi'
-                              : scope === 'all'
-                                ? 'Tất cả công việc'
-                                : 'Công việc'}
-                  </h1>
-                  <p className="text-xs text-tr-muted">
-                    {scope === 'activity'
-                      ? 'Dòng thời gian thay đổi trên các công việc bạn có quyền xem'
-                      : progress
-                        ? `Đang tải ${progress.loaded.toLocaleString('vi-VN')} / ${progress.total.toLocaleString('vi-VN')} công việc`
-                        : `${isLoading ? 'Đang tải' : tasks.length} công việc`}
-                  </p>
+                    <h1 className={`${PAGE_TITLE_CLASS} truncate max-lg:sr-only`}>{pageTitle}</h1>
+                    <p className="text-xs text-tr-muted">{pageSubtitle}</p>
+                  </div>
+                </div>
+                {/* Che do xem la cung du lieu, khac cach xem -> Segmented (1.47.0), dat canh
+                  nut chinh nhu cac trang Co hoi / Lich / Bang. */}
+                <div className="flex flex-wrap items-center gap-2 max-sm:w-full max-sm:justify-between">
+                  {pageActions}
                 </div>
               </div>
-              {/* Che do xem la cung du lieu, khac cach xem -> Segmented (1.47.0), dat canh
-                  nut chinh nhu cac trang Co hoi / Lich / Bang. */}
-              <div className="flex flex-wrap items-center gap-2 max-sm:w-full max-sm:justify-between">
-                {scope !== 'activity' && (
-                  <Segmented
-                    label="Kiểu hiển thị công việc"
-                    value={mode}
-                    onChange={setMode}
-                    options={[
-                      {
-                        value: 'list',
-                        label: 'Danh sách',
-                        icon: <List size={16} aria-hidden="true" />,
-                      },
-                      {
-                        value: 'kanban',
-                        label: 'Kanban',
-                        icon: <KanbanSquare size={16} aria-hidden="true" />,
-                      },
-                      {
-                        value: 'calendar',
-                        label: 'Lịch',
-                        icon: <CalendarDays size={16} aria-hidden="true" />,
-                      },
-                    ]}
-                  />
-                )}
-                <AddButton
-                  label="Thêm công việc"
-                  aria-expanded={adding}
-                  onClick={() => setAdding((value) => !value)}
-                />
-              </div>
-            </div>
-          </header>
+            </header>
+          )}
 
           <TaskScopeBar
             scope={scope}

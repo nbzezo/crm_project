@@ -44,6 +44,7 @@ import { RevenueChartEmpty } from '../components/crm/RevenueChartEmpty';
 import { usePermissionCheck } from '../lib/permissions';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
 import { PageHeader, PageShell } from '../components/common/PageShell';
+import { usePageToolbar } from '../components/layout/pageToolbar';
 import { Badge, type BadgeTone } from '../components/common/Badge';
 import { Tabs } from '../components/common/Tabs';
 import { Popover, PopoverItem, usePopover } from '../components/common/Popover';
@@ -764,36 +765,43 @@ export default function RevenuePage() {
     </tr>
   );
 
+  const inToolbar = usePageToolbar() !== null;
+  const secondaryActions = (
+    <>
+      <a
+        href="/api/export/revenues.csv"
+        className={`inline-flex items-center gap-1.5 rounded-control px-3 py-1.5 text-sm font-medium text-tr-subtle transition hover:bg-tr-hover ${focusRing}`}
+      >
+        <Download size={16} aria-hidden="true" /> Xuất CSV
+      </a>
+      <Button onClick={() => setImportOpen(true)}>
+        <FileSpreadsheet size={16} aria-hidden="true" /> Nhập Excel
+      </Button>
+      <Button onClick={() => setCatalogOpen(true)}>
+        <Settings2 size={16} aria-hidden="true" /> {t.service.manage}
+      </Button>
+    </>
+  );
+  const addLineButton = (
+    <AddButton label={t.revenue.newLine} onClick={() => setLineForm({ open: true, line: null })} />
+  );
+
   return (
     <PageShell width="wide">
       <PageHeader
+        toolbar
         title={t.nav.revenue}
         description={VIEW_DESCRIPTION[view]}
         align="center"
+        toolbarActions={addLineButton}
         actions={
           <div className="flex items-center gap-2">
             {/* Dien thoai: thao tac phu gom vao menu "…", chi con nut Them chinh (1.47.0). */}
-            <div className="flex items-center gap-2 max-md:hidden">
-              <a
-                href="/api/export/revenues.csv"
-                className={`inline-flex items-center gap-1.5 rounded-control px-3 py-1.5 text-sm font-medium text-tr-subtle transition hover:bg-tr-hover ${focusRing}`}
-              >
-                <Download size={16} aria-hidden="true" /> Xuất CSV
-              </a>
-              <Button onClick={() => setImportOpen(true)}>
-                <FileSpreadsheet size={16} aria-hidden="true" /> Nhập Excel
-              </Button>
-              <Button onClick={() => setCatalogOpen(true)}>
-                <Settings2 size={16} aria-hidden="true" /> {t.service.manage}
-              </Button>
-            </div>
+            <div className="flex items-center gap-2 max-md:hidden">{secondaryActions}</div>
             <IconButton label="Thao tác doanh thu" className="md:hidden" onClick={moreMenu.show}>
               <MoreHorizontal size={16} aria-hidden="true" />
             </IconButton>
-            <AddButton
-              label={t.revenue.newLine}
-              onClick={() => setLineForm({ open: true, line: null })}
-            />
+            {addLineButton}
           </div>
         }
       />
@@ -819,6 +827,10 @@ export default function RevenuePage() {
         idPrefix="revenue-view"
         activation="manual"
         panelClassName="space-y-4"
+        /* Tu xl (1.52.0) nut Them len thanh tren; ba thao tac phu ve cuoi hang tab. */
+        actions={
+          inToolbar ? <div className="flex items-center gap-2">{secondaryActions}</div> : undefined
+        }
       >
         {view === 'new' && (
           <Segmented label="Loại hợp đồng" value={kind} onChange={setKind} options={KIND_OPTIONS} />

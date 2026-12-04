@@ -197,7 +197,9 @@ test('chon va luu giao dien, quet a11y tren tung theme', async ({ page }) => {
 
 test('theme Don sac tai font rieng, in hoa tieu de va khong bat che do toi', async ({ page }) => {
   await page.evaluate(() => localStorage.setItem('workflow-theme', 'mono'));
-  await page.goto('/');
+  /* Tu xl (1.52.0) Tong quan dua tieu de len thanh cong cu (co nho, khong in hoa):
+     do tieu de lon tren mot trang khong dung thanh cong cu. */
+  await page.goto('/contracts');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'mono');
   await expect(page.locator('link#tr-font-mono')).toHaveCount(1);
   await page.evaluate(() => document.fonts.ready);
@@ -1580,12 +1582,9 @@ test('them khach hang: tra MST bang AI roi chon truong de dien vao form', async 
   );
   await page.goto('/customers');
   await page.waitForLoadState('networkidle');
-  // Tren mobile nut tieu de chi con chu "Thêm".
-  await page
-    .getByRole('main')
-    .getByRole('button', { name: /^Thêm( khách hàng)?$/ })
-    .first()
-    .click();
+  /* Ten truy cap luon la nhan day du (AddButton). Khong khoanh trong <main>: tu xl
+     nut nam tren thanh cong cu (1.52.0). */
+  await page.getByRole('button', { name: 'Thêm khách hàng', exact: true }).first().click();
   const dialog = page.getByRole('dialog', { name: /Thêm khách hàng/ });
   await expect(dialog).toBeVisible();
 

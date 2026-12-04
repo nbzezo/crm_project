@@ -1,4 +1,4 @@
-import { Suspense, lazy, type ReactNode } from 'react';
+import { Suspense, lazy, useState, type ReactNode } from 'react';
 import { useIsFetching, useQuery, useQueryClient } from '@tanstack/react-query';
 import { BarChart3, CalendarDays, Crosshair, LayoutDashboard, RefreshCw } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router';
@@ -33,6 +33,7 @@ import { todayStr } from '../lib/format';
 import { computedAtOf, freshUrl, refreshFresh } from '../lib/freshFetch';
 import { stampLabel } from '../components/common/DataFreshness';
 import { Spinner } from '../components/common/Spinner';
+import { usePageToolbar } from '../components/layout/pageToolbar';
 
 /**
  * Ket qua AI cua ky Trong tam mac dinh (loai ky + pham vi lan truoc, tinh tu hom
@@ -107,10 +108,13 @@ function DashboardTabs({
   view,
   onChange,
   children,
+  listTarget,
 }: {
   view: DashboardView;
   onChange: (view: DashboardView) => void;
   children: ReactNode;
+  /** Tu xl: o tren thanh tren de dai tab (dang Segmented) portal vao. */
+  listTarget?: HTMLElement | null;
 }) {
   const staleReason = useFocusPlanStale(view !== 'focus');
   const canReport = usePermission('report.tasks', 'read');
@@ -144,6 +148,7 @@ function DashboardTabs({
       ariaLabel="Chế độ Tổng quan"
       idPrefix="dashboard"
       className="print:hidden"
+      listTarget={listTarget}
     >
       {children}
     </Tabs>
@@ -174,6 +179,7 @@ function DashboardHeader({
   overdueCount,
   showBrief = true,
   computedAt,
+  onTabsHost,
 }: {
   refreshing: boolean;
   onRefresh: () => void;
@@ -181,45 +187,63 @@ function DashboardHeader({
   showBrief?: boolean;
   /** Thoi diem may chu tinh so lieu (ban luu dem toi da 5 phut). */
   computedAt?: string;
+  /** Nhan phan tu tren thanh tren de dai tab che do xem portal vao (xl+). */
+  onTabsHost: (element: HTMLElement | null) => void;
 }) {
+  /* Tu xl (1.52.0): tieu de + dai tab che do xem len thanh tren; ngay, Tom tat AI,
+     lam moi va dong "Số liệu lúc" o lai noi dung thanh mot hang gon. */
+  const inToolbar = usePageToolbar() !== null;
+  const stamp = computedAt && (
+    <span className="block text-xs">
+      Số liệu lúc {stampLabel(computedAt)} · bấm nút làm mới để tính lại ngay
+    </span>
+  );
+  const secondary = (
+    <div className="flex shrink-0 items-center gap-2">
+      <span className="hidden min-h-9 items-center gap-1.5 rounded-control border border-tr-border bg-tr-panel px-3 text-xs text-tr-subtle shadow-sm sm:inline-flex">
+        <CalendarDays size={14} className="text-tr-muted" aria-hidden="true" />
+        {currentDateLabel()}
+      </span>
+      {showBrief && <AiBrief contextType="today" />}
+      <button
+        type="button"
+        onClick={onRefresh}
+        disabled={refreshing}
+        className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control border border-tr-border bg-tr-panel text-tr-subtle shadow-sm transition hover:border-tr-primary/20 hover:text-tr-text disabled:cursor-wait disabled:opacity-60 fine:h-9 fine:w-9 ${focusRing}`}
+        aria-label={refreshing ? 'Đang làm mới Tổng quan' : 'Làm mới Tổng quan'}
+        title="Làm mới dữ liệu"
+      >
+        <Spinner icon={RefreshCw} size={16} spinning={refreshing} />
+      </button>
+    </div>
+  );
   return (
-    <PageHeader
-      className="print:hidden"
-      description={
-        <>
-          <span className="block">Toàn cảnh công việc &amp; kinh doanh của bạn</span>
-          {/* Dien thoai: ngay nam ngay duoi phu de, nut lam moi len canh tieu de — bot mot hang trong. */}
-          <span className="block truncate text-xs sm:hidden">
-            {shortDateLabel()}
-            {overdueCount != null && ` · ${overdueCount} việc quá hạn`}
-          </span>
-          {computedAt && (
-            <span className="block text-xs">
-              Số liệu lúc {stampLabel(computedAt)} · bấm nút làm mới để tính lại ngay
+    <>
+      <PageHeader
+        className="print:hidden"
+        toolbar
+        toolbarDescription="Toàn cảnh công việc & kinh doanh của bạn"
+        toolbarActions={<div ref={onTabsHost} className="flex" />}
+        description={
+          <>
+            <span className="block">Toàn cảnh công việc &amp; kinh doanh của bạn</span>
+            {/* Dien thoai: ngay nam ngay duoi phu de, nut lam moi len canh tieu de — bot mot hang trong. */}
+            <span className="block truncate text-xs sm:hidden">
+              {shortDateLabel()}
+              {overdueCount != null && ` · ${overdueCount} việc quá hạn`}
             </span>
-          )}
-        </>
-      }
-      actions={
-        <div className="flex shrink-0 items-center gap-2">
-          <span className="hidden min-h-9 items-center gap-1.5 rounded-control border border-tr-border bg-tr-panel px-3 text-xs text-tr-subtle shadow-sm sm:inline-flex">
-            <CalendarDays size={14} className="text-tr-muted" aria-hidden="true" />
-            {currentDateLabel()}
-          </span>
-          {showBrief && <AiBrief contextType="today" />}
-          <button
-            type="button"
-            onClick={onRefresh}
-            disabled={refreshing}
-            className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control border border-tr-border bg-tr-panel text-tr-subtle shadow-sm transition hover:border-tr-primary/20 hover:text-tr-text disabled:cursor-wait disabled:opacity-60 fine:h-9 fine:w-9 ${focusRing}`}
-            aria-label={refreshing ? 'Đang làm mới Tổng quan' : 'Làm mới Tổng quan'}
-            title="Làm mới dữ liệu"
-          >
-            <Spinner icon={RefreshCw} size={16} spinning={refreshing} />
-          </button>
+            {stamp}
+          </>
+        }
+        actions={secondary}
+      />
+      {inToolbar && (
+        <div className="flex items-center justify-between gap-3 print:hidden">
+          <div className="min-w-0 text-tr-muted">{stamp}</div>
+          {secondary}
         </div>
-      }
-    />
+      )}
+    </>
   );
 }
 
@@ -228,6 +252,7 @@ export default function DashboardPage() {
   const queryClient = useQueryClient();
   const focusFetching = useIsFetching({ queryKey: ['focus'] }) > 0;
   const reportsFetching = useIsFetching({ queryKey: ['reports'] }) > 0;
+  const [tabsHost, setTabsHost] = useState<HTMLElement | null>(null);
 
   if (view === 'report')
     return (
@@ -236,8 +261,9 @@ export default function DashboardPage() {
           refreshing={reportsFetching}
           onRefresh={() => void refreshFresh(queryClient, 'reports')}
           showBrief={false}
+          onTabsHost={setTabsHost}
         />
-        <DashboardTabs view={view} onChange={setView}>
+        <DashboardTabs view={view} onChange={setView} listTarget={tabsHost}>
           <Suspense fallback={<Skeleton className="h-64 rounded-panel" />}>
             <ReportsContent />
           </Suspense>
@@ -252,8 +278,9 @@ export default function DashboardPage() {
           refreshing={focusFetching}
           onRefresh={() => void queryClient.invalidateQueries({ queryKey: ['focus'] })}
           showBrief={false}
+          onTabsHost={setTabsHost}
         />
-        <DashboardTabs view={view} onChange={setView}>
+        <DashboardTabs view={view} onChange={setView} listTarget={tabsHost}>
           <FocusView />
         </DashboardTabs>
       </PageShell>
@@ -261,8 +288,9 @@ export default function DashboardPage() {
 
   return (
     <OverviewDashboard
+      onTabsHost={setTabsHost}
       withTabs={(content) => (
-        <DashboardTabs view={view} onChange={setView}>
+        <DashboardTabs view={view} onChange={setView} listTarget={tabsHost}>
           {content}
         </DashboardTabs>
       )}
@@ -270,7 +298,13 @@ export default function DashboardPage() {
   );
 }
 
-function OverviewDashboard({ withTabs }: { withTabs: (content: ReactNode) => ReactNode }) {
+function OverviewDashboard({
+  withTabs,
+  onTabsHost,
+}: {
+  withTabs: (content: ReactNode) => ReactNode;
+  onTabsHost: (element: HTMLElement | null) => void;
+}) {
   const navigate = useNavigate();
   const openCard = useUiStore((state) => state.openCard);
   const setTaskFilters = useUiStore((state) => state.setTaskFilters);
@@ -296,7 +330,11 @@ function OverviewDashboard({ withTabs }: { withTabs: (content: ReactNode) => Rea
   if (error)
     return (
       <PageShell width="wide">
-        <DashboardHeader refreshing={isFetching} onRefresh={() => void refetch()} />
+        <DashboardHeader
+          refreshing={isFetching}
+          onRefresh={() => void refetch()}
+          onTabsHost={onTabsHost}
+        />
         {withTabs(
           <section>
             <ErrorState onRetry={() => void refetch()} />
@@ -308,7 +346,7 @@ function OverviewDashboard({ withTabs }: { withTabs: (content: ReactNode) => Rea
   if (isLoading || !data)
     return (
       <PageShell width="wide" role="status" aria-label={t.common.loading}>
-        <DashboardHeader refreshing onRefresh={() => void refetch()} />
+        <DashboardHeader refreshing onRefresh={() => void refetch()} onTabsHost={onTabsHost} />
         {withTabs(
           <section className="space-y-4">
             <div className="grid grid-cols-2 gap-3 md:grid-cols-12">
@@ -351,6 +389,7 @@ function OverviewDashboard({ withTabs }: { withTabs: (content: ReactNode) => Rea
         onRefresh={refreshDashboard}
         overdueCount={data.kpi.overdue_task_count}
         computedAt={computedAtOf(data)}
+        onTabsHost={onTabsHost}
       />
       {withTabs(
         <div className="space-y-3 sm:space-y-4">

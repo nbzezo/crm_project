@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { focusRing } from './ui';
 
 interface TabItem<T extends string> {
@@ -24,6 +25,7 @@ export function Tabs<T extends string>({
   actions,
   activation = 'auto',
   before,
+  listTarget,
 }: {
   value: T;
   onChange: (value: T) => void;
@@ -54,6 +56,11 @@ export function Tabs<T extends string>({
   activation?: 'auto' | 'manual';
   /** Noi dung dat tren danh sach tab o huong doc (vd. o tim cai dat). */
   before?: ReactNode;
+  /**
+   * Thanh cong cu hop nhat (1.52.0): dai tab (dang Segmented, van role=tab) duoc
+   * portal vao phan tu nay tren thanh tren; panel van o cho cu. Chi huong ngang.
+   */
+  listTarget?: Element | null;
 }) {
   const listRef = useRef<HTMLDivElement>(null);
   /* Dai tab ngang tran (dien thoai): mo thang mot tab nam ngoai mep — vd.
@@ -74,6 +81,7 @@ export function Tabs<T extends string>({
   }, [value, orientation]);
   const panelId = `${idPrefix}-panel`;
   const vertical = orientation === 'vertical';
+  const segmented = !vertical && Boolean(listTarget);
 
   const moveFocus = (event: KeyboardEvent<HTMLButtonElement>, nextIndex: number) => {
     event.preventDefault();
@@ -102,9 +110,11 @@ export function Tabs<T extends string>({
       aria-label={ariaLabel}
       aria-orientation={vertical ? 'vertical' : undefined}
       className={
-        vertical
-          ? `tr-tabs flex flex-col gap-0.5 ${className}`
-          : `tr-tabs tr-scroll tr-scroll-x-fade flex flex-nowrap gap-1 overflow-x-auto border-b border-tr-border ${className}`
+        segmented
+          ? `tr-segmented inline-flex rounded-control border border-tr-border bg-tr-panel p-1 shadow-sm ${className}`
+          : vertical
+            ? `tr-tabs flex flex-col gap-0.5 ${className}`
+            : `tr-tabs tr-scroll tr-scroll-x-fade flex flex-nowrap gap-1 overflow-x-auto border-b border-tr-border ${className}`
       }
     >
       {items.map((item, index) => {
@@ -121,17 +131,23 @@ export function Tabs<T extends string>({
             onClick={() => onChange(item.value)}
             onKeyDown={(event) => onKeyDown(event, index)}
             className={
-              vertical
-                ? `tr-tab flex min-h-[44px] w-full items-center gap-2 rounded-control px-2.5 text-left text-sm font-medium transition fine:min-h-9 ${focusRing} ${
+              segmented
+                ? `tr-segmented-option inline-flex items-center gap-1.5 rounded-control-inner px-3 py-1 text-sm whitespace-nowrap transition ${focusRing} ${
                     selected
-                      ? 'bg-tr-surface text-tr-primary'
-                      : 'text-tr-subtle hover:bg-tr-hover hover:text-tr-text'
+                      ? 'bg-tr-primary font-medium text-tr-on-primary'
+                      : 'text-tr-subtle hover:bg-tr-hover'
                   }`
-                : `tr-tab -mb-px inline-flex min-h-[44px] shrink-0 items-center gap-1.5 border-b-2 px-3 text-sm font-medium transition fine:min-h-0 sm:py-2 ${focusRing} ${
-                    selected
-                      ? 'border-tr-primary text-tr-primary'
-                      : 'border-transparent text-tr-subtle hover:text-tr-text'
-                  }`
+                : vertical
+                  ? `tr-tab flex min-h-[44px] w-full items-center gap-2 rounded-control px-2.5 text-left text-sm font-medium transition fine:min-h-9 ${focusRing} ${
+                      selected
+                        ? 'bg-tr-surface text-tr-primary'
+                        : 'text-tr-subtle hover:bg-tr-hover hover:text-tr-text'
+                    }`
+                  : `tr-tab -mb-px inline-flex min-h-[44px] shrink-0 items-center gap-1.5 border-b-2 px-3 text-sm font-medium transition fine:min-h-0 sm:py-2 ${focusRing} ${
+                      selected
+                        ? 'border-tr-primary text-tr-primary'
+                        : 'border-transparent text-tr-subtle hover:text-tr-text'
+                    }`
             }
           >
             {item.icon}
@@ -171,6 +187,15 @@ export function Tabs<T extends string>({
       {children}
     </div>
   );
+
+  if (segmented && listTarget) {
+    return (
+      <>
+        {createPortal(list, listTarget)}
+        {panel}
+      </>
+    );
+  }
 
   if (!vertical) {
     return (

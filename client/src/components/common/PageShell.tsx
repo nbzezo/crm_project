@@ -1,5 +1,8 @@
 import type { HTMLAttributes, ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { useMatches } from 'react-router';
+import { usePageToolbar, TOOLBAR_WIDE_QUERY } from '../layout/pageToolbar';
+import { useMediaQuery } from '../../lib/useMediaQuery';
 
 type PageWidth = 'default' | 'wide' | 'content' | 'narrow';
 type PageSpacing = 'none' | 'sm' | 'md' | 'lg';
@@ -46,6 +49,37 @@ export function PageShell({
 export const PAGE_TITLE_CLASS =
   'tr-display tr-display-page text-xl font-semibold tracking-tight text-tr-text md:text-2xl';
 
+/** <h1> khi nam tren thanh tren (1.52.0): 15px, mot dong; Don sac xem `.tr-toolbar-title`. */
+export const TOOLBAR_TITLE_CLASS =
+  'tr-toolbar-title truncate text-[15px] leading-5 font-semibold tracking-tight text-tr-text';
+
+/**
+ * Noi dung o thanh cong cu hop nhat: tieu de + mo ta mot dong ben trai, thao tac
+ * gon ben phai. Dung `div` (khong phai `header`): nam trong banner cua thanh tren,
+ * them mot landmark header nua la thua.
+ */
+export function ToolbarHeading({
+  title,
+  description,
+  actions,
+}: {
+  title: ReactNode;
+  description?: ReactNode;
+  actions?: ReactNode;
+}) {
+  return (
+    <>
+      <div className="min-w-0 flex-1">
+        <h1 className={TOOLBAR_TITLE_CLASS}>{title}</h1>
+        {description && <p className="truncate text-xs leading-4 text-tr-muted">{description}</p>}
+      </div>
+      {actions && (
+        <div className="tr-toolbar-actions flex shrink-0 items-center gap-2">{actions}</div>
+      )}
+    </>
+  );
+}
+
 /**
  * Tieu de trang dung chung. Bo `title` thi tu lay ten tu `handle.title` cua
  * route dang mo — cung mot nguon voi sidebar va document.title, nen khong the
@@ -57,13 +91,27 @@ export function PageHeader({
   actions,
   align = 'start',
   className = '',
+  toolbar = false,
+  toolbarDescription,
+  toolbarActions,
+  toolbarActionsFrom = 'xl',
 }: {
   title?: ReactNode;
   description?: ReactNode;
   actions?: ReactNode;
   align?: 'start' | 'center';
   className?: string;
+  /** Tu xl: dua tieu de, mo ta va thao tac chinh len thanh tren (1.52.0). */
+  toolbar?: boolean;
+  /** Mo ta mot dong tren thanh tren (mac dinh `description`). */
+  toolbarDescription?: ReactNode;
+  /** Thao tac dua len thanh tren (mac dinh `actions`); phan con lai trang tu dat. */
+  toolbarActions?: ReactNode;
+  /** '2xl': trang nhieu nut, duoi 2xl nut van o noi dung, chi tieu de len thanh tren. */
+  toolbarActionsFrom?: 'xl' | '2xl';
 }) {
+  const target = usePageToolbar(toolbar);
+  const wide = useMediaQuery(TOOLBAR_WIDE_QUERY);
   const matches = useMatches();
   const routeTitle = [...matches]
     .reverse()
@@ -75,6 +123,26 @@ export function PageHeader({
      trinh doc man hinh (.tr-title-dup trong index.css). Tieu de rieng (ten ban ghi,
      "Trợ lý công việc & CRM"…) van hien. */
   const duplicatesTopbar = title === undefined || title === routeTitle;
+
+  if (target) {
+    const shownActions = toolbarActions ?? actions;
+    const actionsUp = toolbarActionsFrom === 'xl' || wide;
+    return (
+      <>
+        {createPortal(
+          <ToolbarHeading
+            title={shownTitle}
+            description={toolbarDescription ?? description}
+            actions={actionsUp ? shownActions : undefined}
+          />,
+          target
+        )}
+        {!actionsUp && shownActions && (
+          <div className={`flex justify-end ${className}`}>{shownActions}</div>
+        )}
+      </>
+    );
+  }
 
   return (
     <header
