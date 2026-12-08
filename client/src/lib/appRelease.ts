@@ -14,9 +14,15 @@ export interface ReleaseNote {
  * một nguồn. Khi phát hành, cập nhật ngày và thêm ghi chú mới ở đầu danh sách.
  */
 export const APP_VERSION = clientPackage.version;
-export const APP_UPDATED_AT = '2026-12-04';
+export const APP_UPDATED_AT = '2026-12-08';
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  {
+    version: '1.52.3',
+    date: '2026-12-08',
+    title: 'Dọn dẹp dự án',
+    changes: ['Chuyển tài liệu kế hoạch đã hoàn tất vào mục lưu trữ; không thay đổi tính năng.'],
+  },
   {
     version: '1.52.2',
     date: '2026-12-04',
