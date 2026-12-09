@@ -14,9 +14,17 @@ export interface ReleaseNote {
  * một nguồn. Khi phát hành, cập nhật ngày và thêm ghi chú mới ở đầu danh sách.
  */
 export const APP_VERSION = clientPackage.version;
-export const APP_UPDATED_AT = '2026-12-08';
+export const APP_UPDATED_AT = '2026-12-09';
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  {
+    version: '1.52.4',
+    date: '2026-12-09',
+    title: 'Mở lại kênh cập nhật',
+    changes: [
+      'Ghi nhận và đánh giá các cảnh báo bảo mật mới của thư viện đọc/ghi Excel để bản cập nhật được phát hành; không thay đổi tính năng.',
+    ],
+  },
   {
     version: '1.52.3',
     date: '2026-12-08',

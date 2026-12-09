@@ -7,14 +7,20 @@
     "@excalidraw/excalidraw",
     "@excalidraw/mermaid-to-excalidraw",
     "@mermaid-js/parser",
+    "archiver",
+    "archiver-utils",
     "chevrotain",
     "chevrotain-allstar",
     "exceljs",
+    "glob",
     "katex",
     "langium",
     "lodash-es",
     "mermaid",
     "nanoid",
-    "uuid"
+    "rimraf",
+    "unzipper",
+    "uuid",
+    "zip-stream"
   ]
 }
