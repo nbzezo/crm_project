@@ -23,7 +23,8 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
     title: 'Tự dọn ổ đĩa máy chủ',
     changes: [
       'Sau mỗi lần cập nhật thành công, máy chủ tự xóa các bản dựng cũ để ổ đĩa không đầy dần; không thay đổi tính năng.',
-      'Cập nhật hai thư viện có cảnh báo bảo mật mới (es-toolkit, semver).',
+      'Cập nhật các thư viện có cảnh báo bảo mật, gồm phần đọc/ghi Excel và phần vẽ sơ đồ.',
+      'Hộp "Văn bản thành sơ đồ" dựng được thêm sơ đồ lớp, ER, trạng thái, Gantt và lưu đồ có nhóm thành hình chỉnh sửa được, thay vì ảnh tĩnh.',
     ],
   },
   {

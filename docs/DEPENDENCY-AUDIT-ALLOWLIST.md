@@ -1,24 +1,23 @@
 # Nợ kỹ thuật: dependency audit allowlist
 
-Ngày rà soát: 2026-12-02 (lần đầu 2026-10-31). Hết hạn: **2026-12-31**.
+Ngày rà soát: 2026-12-26 (lần đầu 2026-10-31). Hết hạn: **2027-03-31**. Danh sách hiện **trống**.
 
 Danh sách máy đọc được nằm ở `audit-allowlist.json`; `scripts/audit-gate.mjs` chạy trong CI
 (Quality) và **làm trượt** khi có lỗ hổng moderate trở lên ngoài danh sách, hoặc khi danh sách
-quá hạn. Sửa bảng dưới đây thì sửa cả file JSON.
+quá hạn (kể cả khi trống: đến hạn thì rà lại `overrides` dưới đây rồi gia hạn).
 
-Rà soát 2026-12-02 (bản 1.44.4): `npm audit fix` đã vá `cross-spawn` (critical) và các gói dev;
-nâng `react-router` lên 7.18.7 (vá DoS). Thử ép `lodash-es` lên 4.18.1 bằng `overrides` không
-được: chevrotain ghim cứng `4.17.21`, npm bỏ hẳn gói khỏi cây — nên giữ trong allowlist.
+## Rà soát 2026-12-26 (bản 1.52.5): gỡ toàn bộ 20 mục
 
-Allowlist này chỉ áp dụng cho 13 cảnh báo còn lại sau `npm audit fix` không breaking. Không dùng
-`npm audit fix --force`; phải rà soát lại trước ngày hết hạn hoặc ngay khi upstream có bản vá tương
-thích.
+`npm audit --omit=dev` về 0 cảnh báo nhờ `overrides` trong `package.json`:
 
-| Dependency gốc | Cảnh báo được chấp nhận tạm thời | Lý do và giới hạn |
+| Override | Lý do | Khi nào gỡ được |
 | --- | --- | --- |
-| `@excalidraw/excalidraw@0.18.1` | `@chevrotain/cst-dts-gen`, `@chevrotain/gast`, `@excalidraw/excalidraw`, `@excalidraw/mermaid-to-excalidraw`, `@mermaid-js/parser`, `chevrotain`, `katex`, `langium`, `lodash-es`, `mermaid`, `nanoid` | **Lý do cũ không còn đúng:** từ 1.43.0, `FlowchartCanvas.tsx` dùng `TTDDialog` (Văn bản thành sơ đồ), tức là CÓ chạy Mermaid converter. Đánh giá lại: mọi gói này chạy trong trình duyệt của chính người dùng, đầu vào là văn bản họ gõ hoặc Mermaid do AI trả về; không mã nào gọi `_.template`, KaTeX chỉ dựng công thức, nanoid chỉ sinh id nội bộ — rủi ro thấp nhưng không bằng 0. Hạn ngắn (2026-12-31): thử thay `@excalidraw/mermaid-to-excalidraw` 3.x (không còn phụ thuộc mermaid/langium/lodash-es) qua `overrides`, kiểm hộp Văn bản thành sơ đồ; không được thì tách TTDDialog ra hoặc chấp nhận có thời hạn. |
-| `exceljs@4.4.0` | `exceljs`, `uuid`, `archiver`, `archiver-utils`, `zip-stream`, `glob`, `unzipper`, `rimraf` | Ứng dụng chỉ dùng `ExcelJS.Workbook`; không gọi UUID v3/v5/v6 với buffer do bên ngoài cung cấp. npm chỉ đề xuất hạ xuống `3.4.0`, có nguy cơ hồi quy import/export Excel. Thêm ngày 2026-12-09: `unzipper` (Zip Slip) và `fstream`/`rimraf` chỉ chạy khi giải nén ra đĩa, máy chủ chỉ gọi `xlsx.load(buffer)` trong bộ nhớ (đã qua chặn bom ZIP ở `lib/zipEntries.ts`); `archiver`/`zip-stream`/`glob` chỉ dùng để `writeBuffer` tệp do máy chủ tự tạo. Ép `archiver` 8 qua `overrides` là nhảy 3 bản chính, chưa thử. |
+| `@excalidraw/mermaid-to-excalidraw` 3.6.0, kèm `nanoid` ^5.1.16 | Bản 3.x không còn phụ thuộc mermaid/langium/chevrotain/lodash-es. `@excalidraw/excalidraw@0.18.1` ghim cứng 2.2.2 | Excalidraw tự dùng 3.x trở lên |
+| `@excalidraw/excalidraw` → `nanoid` ^3.3.18 | Excalidraw ghim 3.3.3 có lỗ hổng; cùng bản chính 3 | Excalidraw nâng nanoid |
+| `exceljs` → `unzipper` ^0.12.5, `uuid` ^11.1.1 | `exceljs@4.4.0` là bản mới nhất nhưng còn dùng bản cũ | exceljs phát hành bản mới |
 
-Điều kiện gỡ allowlist: upstream phát hành bản tương thích không còn advisory, hoặc test hồi quy xác
-nhận được một bản thay thế/hạ phiên bản an toàn. Nếu code bắt đầu dùng Mermaid conversion hay UUID
-trực tiếp, allowlist tương ứng mất hiệu lực ngay.
+`archiver`, `archiver-utils`, `zip-stream`, `glob`, `rimraf` không còn bị cảnh báo nên chỉ gỡ khỏi
+danh sách. Khi nâng Excalidraw hoặc exceljs phải thử lại hộp Văn bản thành sơ đồ và nhập/xuất Excel.
+
+Không dùng `npm audit fix --force`. Có cảnh báo mới chưa vá được thì thêm tên gói vào
+`audit-allowlist.json` và ghi lý do, giới hạn vào tài liệu này.
