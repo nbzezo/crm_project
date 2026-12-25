@@ -14,9 +14,17 @@ export interface ReleaseNote {
  * một nguồn. Khi phát hành, cập nhật ngày và thêm ghi chú mới ở đầu danh sách.
  */
 export const APP_VERSION = clientPackage.version;
-export const APP_UPDATED_AT = '2026-12-09';
+export const APP_UPDATED_AT = '2026-12-26';
 
 export const RELEASE_NOTES: readonly ReleaseNote[] = [
+  {
+    version: '1.52.5',
+    date: '2026-12-26',
+    title: 'Tự dọn ổ đĩa máy chủ',
+    changes: [
+      'Sau mỗi lần cập nhật thành công, máy chủ tự xóa các bản dựng cũ để ổ đĩa không đầy dần; không thay đổi tính năng.',
+    ],
+  },
   {
     version: '1.52.4',
     date: '2026-12-09',

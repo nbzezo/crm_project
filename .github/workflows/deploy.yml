@@ -92,6 +92,15 @@ jobs:
           echo "Health check failed"
           exit 1
 
+      - name: Prune old images and build cache
+        # Moi lan build de lai mot anh ~1,5 GB khong ten va them build cache; khong don thi o day
+        # dan (91% ngay 2026-12-26) va SQLite khong ghi duoc. Chi chay khi health check dat. Anh co
+        # ten (crm-app:current, crm-app:prev) va volume du lieu khong bi dong toi. Don loi thi
+        # khong lam truot deploy.
+        continue-on-error: true
+        run: |
+          ssh root@10.10.10.5 'docker image prune -f && docker builder prune -f --max-used-space 5GB && df -h /'
+
       - name: Notify Telegram on failure
         # Tuy chon: dat repo secrets TELEGRAM_BOT_TOKEN va TELEGRAM_CHAT_ID thi nguoi quan tri
         # nhan tin ngay khi deploy hong, khong phai mo GitHub. Thieu secret thi bo qua.
