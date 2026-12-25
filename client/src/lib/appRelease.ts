@@ -23,6 +23,7 @@ export const RELEASE_NOTES: readonly ReleaseNote[] = [
     title: 'Tự dọn ổ đĩa máy chủ',
     changes: [
       'Sau mỗi lần cập nhật thành công, máy chủ tự xóa các bản dựng cũ để ổ đĩa không đầy dần; không thay đổi tính năng.',
+      'Cập nhật hai thư viện có cảnh báo bảo mật mới (es-toolkit, semver).',
     ],
   },
   {
